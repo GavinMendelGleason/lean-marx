@@ -56,23 +56,37 @@ its import and its `#print axioms` lines; merges are textual glue.
       "id": "OBSK",
       "name": "downward closure K of the admissible prices and its separation characterisation",
       "owner": "G1",
-      "surface": ["LeanMarx/Production/Observable.lean"]
+      "surface": [
+        "LeanMarx/Production/Observable.lean"
+      ]
     },
     {
       "id": "SPARSEK",
       "name": "sparse-order closure K_k and its coordinate-projection characterisation",
       "owner": "G3A",
-      "surface": ["LeanMarx/Production/Projections.lean"]
+      "surface": [
+        "LeanMarx/Production/Projections.lean"
+      ]
     }
   ],
-  "settlements": [],
+  "settlements": [
+    {
+      "interface": "OBSK",
+      "commit": "da6b89bb2a5136fc42fcf5ba598675b056f8af1d",
+      "reason": "G1 merged via PR #9 (requires convex P)"
+    }
+  ],
   "items": [
     {
       "id": "G1",
       "title": "Downward closure and its separation characterisation",
       "outcome": "For a nonempty compact price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K.",
       "dependsOn": [],
-      "ownedPaths": ["LeanMarx/Production/Observable.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "ownedPaths": [
+        "LeanMarx/Production/Observable.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -90,7 +104,11 @@ its import and its `#print axioms` lines; merges are textual glue.
       "title": "Indistinguishable economies and bundle distances",
       "outcome": "P = [0,1]^2 and P' = {0 ≤ p₁ ≤ p₂ ≤ 1} (from the zero-labour conversion of good 2 into good 1) have equal support functions on every d ≥ 0; d_P(x,y) = max_{p∈P} |pᵀ(x-y)| is a seminorm whose kernel is the orthogonal complement of span P; d_P((2,0),(0,1)) = 2 and d_P'((2,0),(0,1)) = 1, so distances between bundles separate economies that nonnegative demand costs cannot.",
       "dependsOn": [],
-      "ownedPaths": ["LeanMarx/Production/Indistinguishable.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "ownedPaths": [
+        "LeanMarx/Production/Indistinguishable.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -107,9 +125,17 @@ its import and its `#print axioms` lines; merges are textual glue.
       "id": "G3A",
       "title": "Sparse-order closure via coordinate projections",
       "outcome": "K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
-      "dependsOn": ["G1"],
-      "consumes": ["OBSK"],
-      "ownedPaths": ["LeanMarx/Production/Projections.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "dependsOn": [
+        "G1"
+      ],
+      "consumes": [
+        "OBSK"
+      ],
+      "ownedPaths": [
+        "LeanMarx/Production/Projections.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -125,9 +151,18 @@ its import and its `#print axioms` lines; merges are textual glue.
       "id": "G3B",
       "title": "Facet criterion for recovery from sparse orders",
       "outcome": "For K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0 and full-dimensional K, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately.",
-      "dependsOn": ["G3A"],
-      "consumes": ["OBSK", "SPARSEK"],
-      "ownedPaths": ["LeanMarx/Production/Facets.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "dependsOn": [
+        "G3A"
+      ],
+      "consumes": [
+        "OBSK",
+        "SPARSEK"
+      ],
+      "ownedPaths": [
+        "LeanMarx/Production/Facets.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -145,7 +180,11 @@ its import and its `#print axioms` lines; merges are textual glue.
       "title": "Binary splitting trees hide the capped cube",
       "outcome": "For every 1 ≤ k and every binary tree with n leaves, the economy with a root intermediate costing k labour, zero-labour splits of each intermediate into its two children, and single-good techniques of labour 1 has admissible price set whose projection onto the n final goods is exactly the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k}; every activity has at most two outputs.",
       "dependsOn": [],
-      "ownedPaths": ["LeanMarx/Production/HiddenIntermediates.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "ownedPaths": [
+        "LeanMarx/Production/HiddenIntermediates.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -163,7 +202,9 @@ its import and its `#print axioms` lines; merges are textual glue.
       "title": "Splitting-cost experiment on projected price sets",
       "outcome": "experiments/hidden_intermediates/driver.py builds splitting-tree economies (balanced and caterpillar trees, n ≤ 8, splitting cost c ∈ {0, 1/4, 1/2, 1}, plus cyclic variants), eliminates intermediate prices, enumerates the upper facets of the projected price set with exact rational arithmetic, and reports the minimum sufficient observation order k against shape, depth and c; --check reproduces the zero-cost capped cube and exits nonzero on any failed certificate, saving the smallest failing case.",
       "dependsOn": [],
-      "ownedPaths": ["experiments/hidden_intermediates/"],
+      "ownedPaths": [
+        "experiments/hidden_intermediates/"
+      ],
       "profile": "Standard",
       "workflow": "build-first",
       "evidence": [
@@ -179,7 +220,11 @@ its import and its `#print axioms` lines; merges are textual glue.
       "title": "Transport spreads equal shortest directed distances",
       "outcome": "On a finite strongly connected directed network with conversion costs c_ij ≥ 0, the price constraints p_j - p_i ≤ c_ij give sup{p_t - p_s} equal to the shortest directed distance from s to t, attained by the distances from s.",
       "dependsOn": [],
-      "ownedPaths": ["LeanMarx/Production/Transport.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "ownedPaths": [
+        "LeanMarx/Production/Transport.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
@@ -196,7 +241,11 @@ its import and its `#print axioms` lines; merges are textual glue.
       "title": "Error bound for the additive labour valuation",
       "outcome": "For a nonempty compact P ⊆ ℝⁿ with support function C, u = (C(e₁), …, C(eₙ)) and Δ = Σᵢ C(eᵢ) − C(1), every d ≥ 0 satisfies 0 ≤ uᵀd − C(d) ≤ ‖d‖∞ · Δ; Δ ≥ 0; the bound is attained with equality by the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k} at d = 1 for every 1 ≤ k ≤ n; and Δ = 0 gives C(d) = uᵀd for all d ≥ 0, recovering the last clause of one_valuation_diagnostic.",
       "dependsOn": [],
-      "ownedPaths": ["LeanMarx/Production/AdditiveError.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "ownedPaths": [
+        "LeanMarx/Production/AdditiveError.lean",
+        "LeanMarx.lean",
+        "LeanMarxAudit.lean"
+      ],
       "overlap": "advisory",
       "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
