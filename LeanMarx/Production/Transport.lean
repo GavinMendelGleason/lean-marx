@@ -58,7 +58,7 @@ def threeNodeCycle : TransportNetwork (Fin 3) where
   edge i j := j = i + 1
   cost i _ := threeNodeCycleCost i
   cost_nonneg := by
-    intro i j _
+    intro i j _h
     unfold threeNodeCycleCost
     split_ifs <;> norm_num
 
@@ -202,35 +202,35 @@ theorem threeNodeCycle_witness :
         (if (0 : Fin 3) = 0 then (1 : ℝ) else
           if (0 : Fin 3) = 1 then 2 else 4) := rfl
     rw [h]
-    exact if_pos rfl
+    exact ite_eq_left rfl
   have hc12 : threeNodeCycle.cost 1 2 = 2 := by
     have h : threeNodeCycle.cost 1 2 =
         (if (1 : Fin 3) = 0 then (1 : ℝ) else
           if (1 : Fin 3) = 1 then 2 else 4) := rfl
-    rw [h, if_neg h10]
-    exact if_pos rfl
+    rw [h, ite_eq_right h10]
+    exact ite_eq_left rfl
   have hc20 : threeNodeCycle.cost 2 0 = 4 := by
     have h : threeNodeCycle.cost 2 0 =
         (if (2 : Fin 3) = 0 then (1 : ℝ) else
           if (2 : Fin 3) = 1 then 2 else 4) := rfl
-    rw [h, if_neg h20]
-    exact if_neg h21
+    rw [h, ite_eq_right h20]
+    exact ite_eq_right h21
   let p : Fin 3 → ℝ := fun i => if i = 0 then 0 else if i = 1 then 1 else 3
   have hp0 : p 0 = 0 := by
     have h : p 0 = (if (0 : Fin 3) = 0 then (0 : ℝ) else
         if (0 : Fin 3) = 1 then 1 else 3) := rfl
     rw [h]
-    exact if_pos rfl
+    exact ite_eq_left rfl
   have hp1 : p 1 = 1 := by
     have h : p 1 = (if (1 : Fin 3) = 0 then (0 : ℝ) else
         if (1 : Fin 3) = 1 then 1 else 3) := rfl
-    rw [h, if_neg h10]
-    exact if_pos rfl
+    rw [h, ite_eq_right h10]
+    exact ite_eq_left rfl
   have hp2 : p 2 = 3 := by
     have h : p 2 = (if (2 : Fin 3) = 0 then (0 : ℝ) else
         if (2 : Fin 3) = 1 then 1 else 3) := rfl
-    rw [h, if_neg h20]
-    exact if_neg h21
+    rw [h, ite_eq_right h20]
+    exact ite_eq_right h21
   have hp_spread : p 2 - p 0 = 3 := by
     rw [hp2, hp0]
     norm_num
