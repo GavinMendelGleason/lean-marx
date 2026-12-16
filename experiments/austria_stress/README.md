@@ -12,8 +12,11 @@ product-by-product input structure and compares model exposure rankings with
 observed domestic producer price changes (2022 annual mean over 2021) and
 calendar-adjusted production volume changes (2023 annual mean over 2021). It
 makes no causal claim, no forecast and no claim about what was known in 2021.
-The later monthly timing experiment and the physical capacity exercise are not
-part of this directory.
+The later experiments live in sibling directories, each with its own README:
+`timing/panel/` (frozen design `DESIGN.md` and the 2016–2025 monthly panel),
+`timing/scorecard/` (the supplier-identity scorecard and decision-rule verdict),
+`physical/inventory/` (paper and printing data inventory) and
+`physical/capacity/` (capacity scenarios and fulfilment curves).
 
 ## Layout
 

@@ -25,9 +25,13 @@ nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
 nix develop -i -k HOME -c python experiments/hidden_intermediates/driver.py --check
 ```
 
-The dev shell also provides Python 3 with NumPy and SciPy for the experiments
-in `experiments/sparse_demand/` and `experiments/hidden_intermediates/` (see
-their `README.md` files).
+The dev shell also provides Python 3 with NumPy, SciPy and openpyxl for the
+experiments in `experiments/sparse_demand/`, `experiments/hidden_intermediates/`
+and `experiments/austria_stress/` (see their `README.md` files). The Austria
+experiments cover the energy-stress pilot (`pilot/`, shared readers in
+`common/`), the supplier-timing panel and scorecard (`timing/panel/`,
+`timing/scorecard/`) and the paper-and-printing capacity work
+(`physical/inventory/`, `physical/capacity/`).
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which

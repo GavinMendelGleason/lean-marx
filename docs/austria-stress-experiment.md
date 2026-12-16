@@ -129,6 +129,8 @@ Here the shadow price measures additional feasible basket units per extra unit o
 | 4 · Investigate physical constraints in parallel | Paper and printing data inventory, units and ranges | Each capacity has a source or an explicit scenario range. Check material balances. |
 | 5 · Run capacity scenarios | Fulfilment curves and bottleneck switches | Validate the baseline and compare shadow prices with finite changes. |
 
+Status in this repository: step 1 is reconstructed from public sources in `experiments/austria_stress/pilot/` (all 50 published figures match); step 2 is `experiments/austria_stress/timing/panel/`, whose design was committed before any post-2023 price observation was stored; step 3 is `experiments/austria_stress/timing/scorecard/`, where the decision rule keeps Model 1 — the network term cuts fresh-period MAE by 0.12% rather than 5% and beats 828 rather than 950 of 1,000 shuffles, although it improves in both 2024 and 2025; steps 4 and 5 are `experiments/austria_stress/physical/inventory/` and `experiments/austria_stress/physical/capacity/`, where printing capacity is the only robust choke point.
+
 The most valuable next data purchase would depend on the result of step 3. First seek public observations of import dependence, industrial energy use and inventories. Pay for finer supplier or contract data only where the missing distinction would change a model decision.
 
 ## Data and reproduction
@@ -136,6 +138,6 @@ The most valuable next data purchase would depend on the result of step 3. First
 - [Statistics Austria input–output statistics](https://www.statistik.at/en/statistics/national-economy-and-public-finance/national-accounts/input-output-statistics) and the [2019 ZIP archive](https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip), English tables 32 and 34. Domestic product-by-product coefficients and official inverse.
 - [Eurostat domestic producer prices](https://ec.europa.eu/eurostat/databrowser/product/view/STS_INPPD_M), `sts_inppd_m`, Austria, PRC_PRR_DOM, NSA, I21.
 - [Eurostat industrial production](https://ec.europa.eu/eurostat/databrowser/product/view/STS_INPR_M), `sts_inpr_m`, Austria, PRD, CA, I21. Volumes cover total production while the price series covers domestic sales.
-- The accompanying `austria-stress-pilot.zip` contains the frozen extracts, inputs and outputs, original download URLs and SHA-256 hashes, scripts and run instructions. Run `python3 pilot.py` and `python3 verify.py` from the extracted directory with dependencies installed. The second experiment has not been run.
+- The accompanying `austria-stress-pilot.zip` contains the frozen extracts, inputs and outputs, original download URLs and SHA-256 hashes, scripts and run instructions. Run `python3 pilot.py` and `python3 verify.py` from the extracted directory with dependencies installed. That archive is not in this repository; `experiments/austria_stress/pilot/` rebuilds the pilot from the public sources above.
 
 All correlations, scenarios and rankings are calculations for this pilot from the cited sources. They are descriptive and have no official endorsement.
