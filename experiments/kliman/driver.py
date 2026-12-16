@@ -160,6 +160,31 @@ def _draw_metadata(array: np.ndarray, label: str) -> dict[str, Any]:
     }
 
 
+def _canonical_float_bytes(values: np.ndarray) -> bytes:
+    arr = np.asarray(values, dtype=float)
+    if arr.ndim != 1:
+        raise ValueError("digest array must be one-dimensional")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("digest array contains non-finite values")
+    return np.ascontiguousarray(arr, dtype="<f8").tobytes(order="C")
+
+
+def _float_array_digest(values: np.ndarray) -> dict[str, Any]:
+    arr = np.asarray(values, dtype=float)
+    if arr.ndim != 1:
+        raise ValueError("digest array must be one-dimensional")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("digest array contains non-finite values")
+    return {
+        "shape": [int(arr.size)],
+        "dtype": "float64",
+        "endianness": "little",
+        "order": "C",
+        "serialization": "little-endian C-order float64 tobytes()",
+        "sha256": _sha256_bytes(_canonical_float_bytes(arr)),
+    }
+
+
 def _jsonable(obj: Any) -> Any:
     if isinstance(obj, dict):
         return {str(key): _jsonable(value) for key, value in obj.items()}
@@ -183,8 +208,55 @@ def _jsonable(obj: Any) -> Any:
     raise TypeError(f"cannot serialize object of type {type(obj)!r}")
 
 
+def _json_descendants_are_scalars(value: Any) -> bool:
+    if isinstance(value, dict):
+        return all(_json_descendants_are_scalars(item) for item in value.values())
+    if isinstance(value, list):
+        return all(_json_descendants_are_scalars(item) for item in value)
+    return not isinstance(value, (dict, list))
+
+
+def _render_canonical_json(value: Any, level: int = 0) -> str:
+    limit = 160
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        if _json_descendants_are_scalars(value):
+            compact = json.dumps(
+                value, sort_keys=True, separators=(",", ": "), allow_nan=False
+            )
+            if len(compact) <= limit:
+                return compact
+        indent = "  " * (level + 1)
+        items = sorted(value.items())
+        rendered = [
+            f"{indent}{json.dumps(key)}: "
+            f"{_render_canonical_json(item, level + 1)}"
+            + ("," if index < len(items) - 1 else "")
+            for index, (key, item) in enumerate(items)
+        ]
+        return "{\n" + "\n".join(rendered) + "\n" + "  " * level + "}"
+    if isinstance(value, list):
+        if not value:
+            return "[]"
+        if _json_descendants_are_scalars(value):
+            compact = json.dumps(
+                value, sort_keys=True, separators=(",", ": "), allow_nan=False
+            )
+            if len(compact) <= limit:
+                return compact
+        indent = "  " * (level + 1)
+        rendered = [
+            f"{indent}{_render_canonical_json(item, level + 1)}"
+            + ("," if index < len(value) - 1 else "")
+            for index, item in enumerate(value)
+        ]
+        return "[\n" + "\n".join(rendered) + "\n" + "  " * level + "]"
+    return json.dumps(value, allow_nan=False)
+
+
 def _canonical_json(data: Any) -> str:
-    return json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    return _render_canonical_json(data, 0) + "\n"
 
 
 def _close(lhs: float, rhs: float) -> bool:
@@ -254,6 +326,110 @@ def _summarize_null(
         result["p_value"] = float(1 + count_le) / float(arr.size + 1)
         result["p_value_formula"] = "(1 + #{D* <= D_observed}) / 10000"
     return result
+
+
+def _compact_D_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    quantiles = summary.get("quantiles") or {}
+    return {
+        "observed": summary.get("observed"),
+        "p_value": summary.get("p_value"),
+        "null_median": summary.get("null_median"),
+        "quantiles": {
+            "2.5": quantiles.get("2.5"),
+            "50": quantiles.get("50"),
+            "97.5": quantiles.get("97.5"),
+        },
+        "median_gap": summary.get("median_gap"),
+        "close_fraction": summary.get("close_fraction"),
+    }
+
+
+def _compact_e2_block(e2: dict[str, Any]) -> dict[str, Any]:
+    defined = bool(
+        e2["availability"].get("all_scored_denominators_positive", False)
+    )
+    reason = (
+        None
+        if defined
+        else e2["availability"].get("reason", "unavailable denominator")
+    )
+    correlations: dict[str, Any] = {}
+    for name in ("raw_level", "raw_log", "adjusted_level", "adjusted_log"):
+        item = e2["correlations"][name]
+        correlations[name] = item.get("value")
+    dispersion = e2["dispersion"]
+    k2 = e2["k2"]
+    regressions: dict[str, Any] = {}
+    for name in (
+        "main_log_price_on_log_value_log_cost",
+        "adjusted_margin_log_ratio",
+    ):
+        regression = e2["regressions"][name]
+        regressions[name] = {"rank": regression.get("rank")}
+        if regression.get("reason") is not None:
+            regressions[name]["reason"] = regression.get("reason")
+    return {
+        "defined": defined,
+        "reason": reason,
+        "D": dispersion.get("D"),
+        "D_squared": dispersion.get("D_squared"),
+        "max_relative_deviation": dispersion.get("max_relative_deviation"),
+        "correlations": correlations,
+        "k2": {
+            "applicable": k2.get("applicable"),
+            "holds": k2.get("holds"),
+            "rhs": k2.get("rhs"),
+        },
+        "regressions": regressions,
+    }
+
+
+def _compact_control_a_block(control_a: dict[str, Any]) -> dict[str, Any]:
+    defined = bool(control_a.get("defined", True))
+    reason = None if defined else control_a.get("reason")
+    d_test = control_a.get("D_test", {})
+    raw_survival = control_a.get("raw_survival", {})
+    level = raw_survival.get("raw_level", {})
+    log = raw_survival.get("raw_log", {})
+    classification = control_a.get("classification", {})
+
+    def quantiles(source: dict[str, Any], key: str) -> dict[str, Any]:
+        block = source.get(key) or {}
+        return {
+            "2.5": block.get("2.5"),
+            "50": block.get("50"),
+            "97.5": block.get("97.5"),
+        }
+
+    def raw_item(block: dict[str, Any], survival_key: str) -> dict[str, Any]:
+        return {
+            "observed": block.get("observed"),
+            "null_median": block.get("null_median"),
+            "quantiles": quantiles(block, "null_quantiles"),
+            "null_substantial": block.get("null_substantial"),
+            "observed_within_null_bulk": block.get("observed_within_null_bulk"),
+            survival_key: block.get(survival_key),
+        }
+
+    return {
+        "defined": defined,
+        "reason": reason,
+        "p_A": classification.get("p_A"),
+        "p_A_le_0_05": classification.get("p_A_le_0_05"),
+        "D": {
+            "observed": d_test.get("observed"),
+            "null_median": d_test.get("null_median"),
+            "p_value": d_test.get("p_value"),
+            "quantiles": quantiles(d_test, "quantiles"),
+            "median_gap": d_test.get("median_gap"),
+            "close_fraction": d_test.get("close_fraction"),
+        },
+        "raw_level": raw_item(level, "survives_A_raw_level"),
+        "raw_log": raw_item(log, "survives_A_raw_log"),
+        "raw_survives_A": classification.get("raw_survives_A"),
+        "survives_A_raw_level": classification.get("survives_A_raw_level"),
+        "survives_A_raw_log": classification.get("survives_A_raw_log"),
+    }
 
 
 def _series_summary(values: np.ndarray) -> dict[str, Any]:
@@ -1086,6 +1262,13 @@ def _undefined_control_a_block(
         "defined": False,
         "reason": reason,
         "unavailable_observations": observations,
+        "null_score_digests": {
+            "D_star": None,
+            "raw_level_correlation": None,
+            "raw_log_correlation": None,
+            "adjusted_level_correlation": None,
+            "adjusted_log_correlation": None,
+        },
         "primary_D_test": _undefined_null_summary(reason, True),
         "statistics": {
             name: _undefined_null_summary(reason, False) for name in stat_names
@@ -1645,6 +1828,17 @@ def _control_a_block(
         "draw_count": DRAW_COUNT,
         "draw_metadata": draw_meta,
         "draw_usage": "same per-sample draw array for C0, C_tax and C_imp",
+        "null_score_digests": {
+            "D_star": _float_array_digest(d_star),
+            "raw_level_correlation": _float_array_digest(rho_raw_level),
+            "raw_log_correlation": _float_array_digest(rho_raw_log),
+            "adjusted_level_correlation": _float_array_digest(
+                rho_adjusted_level
+            ),
+            "adjusted_log_correlation": _float_array_digest(
+                rho_adjusted_log
+            ),
+        },
         "primary_D_test": d_summary,
         "statistics": statistics,
         "raw_survival": raw_survival,
@@ -1921,7 +2115,15 @@ def _undefined_control_b_block(
             "definition": "observed D_obs(M) - D_obs(I) and shuffled D_b(M) - D_b(I)",
             **_undefined_null_summary(reason, False),
         },
-        "direct_dispersion": _undefined_null_summary(reason, False),
+        "null_digests": {
+            "D": None,
+            "H": None,
+            "dispersion_change_from_I": None,
+        },
+        "direct_dispersion": {
+            **_undefined_null_summary(reason, False),
+            "null_digest": None,
+        },
     }
 
 
@@ -1947,7 +2149,7 @@ def _undefined_control_b_panel(
         full_idx = np.asarray(sample_indices[sample_name], dtype=int)
         sample_block: dict[str, Any] = {}
         for family in DRAW_FAMILIES:
-            sample_block[family] = {
+            family_block = {
                 matrix_name: _undefined_control_b_block(
                     sample_name,
                     family,
@@ -1957,6 +2159,11 @@ def _undefined_control_b_panel(
                 )
                 for matrix_name in MATRIX_NAMES
             }
+            family_block["direct_dispersion"] = {
+                **_undefined_null_summary(reason, False),
+                "null_digest": None,
+            }
+            sample_block[family] = family_block
         sample_block["classification"] = {
             "p_B": None,
             "p_B_le_0_05": None,
@@ -1975,14 +2182,27 @@ def _undefined_control_b_panel(
         for cpa, omission in omissions.items():
             omission["control_b"] = {
                 family: {
-                    matrix_name: _undefined_control_b_block(
-                        sample_name,
-                        family,
-                        matrix_name,
-                        int(omission["remaining_sample_size"]),
-                        reason,
-                    )
-                    for matrix_name in MATRIX_NAMES
+                    "defined": False,
+                    "reason": reason,
+                    "direct_dispersion": {
+                        "observed": None,
+                        "null_median": None,
+                        "quantiles": {
+                            "2.5": None,
+                            "50": None,
+                            "97.5": None,
+                        },
+                    },
+                    **{
+                        matrix_name: {
+                            "defined": False,
+                            "reason": reason,
+                            "D": _compact_D_summary(
+                                _undefined_null_summary(reason, True)
+                            ),
+                        }
+                        for matrix_name in MATRIX_NAMES
+                    },
                 }
                 for family in DRAW_FAMILIES
             }
@@ -2098,6 +2318,11 @@ def _build_control_b(
         _check_finite(direct_draw, "control_b_direct_dispersion", family)
         direct_disp_arrays[family] = direct_draw
         direct_summary = _summarize_null(direct_obs, direct_draw, False)
+        direct_digest = _float_array_digest(direct_draw)
+        family_direct_dispersion = {
+            **direct_summary,
+            "null_digest": direct_digest,
+        }
 
         log_matrices: dict[str, np.ndarray] = {}
         ratio_matrices: dict[str, np.ndarray] = {}
@@ -2195,26 +2420,54 @@ def _build_control_b(
                         },
                     }
                     if omitted_cpa is None:
-                        block["direct_dispersion"] = direct_summary
+                        block["null_digests"] = {
+                            "D": _float_array_digest(
+                                context_d[matrix_name]
+                            ),
+                            "H": _float_array_digest(
+                                context_h[matrix_name]
+                            ),
+                            "dispersion_change_from_I": _float_array_digest(
+                                change_draw
+                            ),
+                        }
+                        block["direct_dispersion"] = {
+                            **direct_summary,
+                            "null_digest": direct_digest,
+                        }
                         if sample_name == "primary_21":
                             block["membership_codes"] = [
                                 codes[int(i)] for i in idx
                             ]
                         panel_samples[sample_name][family][matrix_name] = block
+                        panel_samples[sample_name][family][
+                            "direct_dispersion"
+                        ] = family_direct_dispersion
                     else:
-                        block["direct_dispersion"] = direct_summary
                         if sample_name not in panel_samples:
                             raise RuntimeError("missing panel sample")
-                        loo_panel["samples"][sample_name]["omissions"][omitted_cpa][
-                            "control_b"
-                        ][family] = (
-                            loo_panel["samples"][sample_name]["omissions"][omitted_cpa][
-                                "control_b"
-                            ].get(family, {})
+                        omission = loo_panel["samples"][sample_name][
+                            "omissions"
+                        ][omitted_cpa]
+                        family_block = omission["control_b"].setdefault(
+                            family, {}
                         )
-                        loo_panel["samples"][sample_name]["omissions"][omitted_cpa][
-                            "control_b"
-                        ][family][matrix_name] = block
+                        if "direct_dispersion" not in family_block:
+                            family_block["direct_dispersion"] = {
+                                "observed": float(direct_summary["observed"]),
+                                "null_median": float(
+                                    direct_summary["null_median"]
+                                ),
+                                "quantiles": {
+                                    key: float(value)
+                                    for key, value in direct_summary[
+                                        "quantiles"
+                                    ].items()
+                                },
+                            }
+                        family_block[matrix_name] = {
+                            "D": _compact_D_summary(d_summary),
+                        }
 
     for sample_name in SAMPLE_NAMES:
         panel = panel_samples[sample_name]
@@ -2383,9 +2636,9 @@ def _build_overlap_diagnostics(
                 "supplier_column_count": n_suppliers,
                 "supplier_columns_retained": True,
                 "pair_count": int(values_arr.size),
-                "overlap_distribution_sorted": [
-                    float(value) for value in sorted_values
-                ],
+                "overlap_distribution_digest": _float_array_digest(
+                    sorted_values
+                ),
                 "count": int(values_arr.size),
                 "min": float(np.min(values_arr)),
                 "max": float(np.max(values_arr)),
@@ -2559,7 +2812,7 @@ def _loo_classification_switches(
         ):
             omission = omissions[cpa]
             for cost_name in COST_CONVENTIONS:
-                current = omission["control_a"][cost_name]["classification"]
+                current = omission["control_a"][cost_name]
                 base = baseline_a[sample_name][cost_name]
                 for variable in control_a_variables:
                     current_value = optional_bool(current.get(variable))
@@ -2687,9 +2940,9 @@ def _summarize_loo(
                 omission["control_a"][cost_name]
                 for omission in omissions.values()
             ]
-            p_values = [entry["classification"]["p_A"] for entry in entries]
+            p_values = [entry["p_A"] for entry in entries]
             d_values = [
-                entry["control_a"]["D_test"]["observed"] for entry in entries
+                entry["D"]["observed"] for entry in entries
             ]
             flip_map: dict[str, list[str]] = {}
             for variable in switch_info["control_a_variables"]:
@@ -3249,6 +3502,7 @@ def build_scorecard() -> dict[str, Any]:
                 "omitted_local_position": int(local_position),
                 "sample_index_table": int(idx[local_position]),
                 "remaining_sample_size": int(idx.size - 1),
+                "e2": {},
                 "control_a": {},
                 "control_b": {},
             }
@@ -3338,11 +3592,10 @@ def build_scorecard() -> dict[str, Any]:
                         reduced_draws,
                         e2_sub,
                     )
-                omission["control_a"][cost_name] = {
-                    "e2": e2_sub,
-                    "control_a": control_a_sub,
-                    "classification": control_a_sub["classification"],
-                }
+                omission["e2"][cost_name] = _compact_e2_block(e2_sub)
+                omission["control_a"][cost_name] = _compact_control_a_block(
+                    control_a_sub
+                )
 
     control_b_observations = _control_b_unavailable_observations(
         codes, p_all, design["ell"]
@@ -3613,8 +3866,9 @@ def build_report(scorecard: dict[str, Any]) -> str:
     add(
         "Deterministic report generated from the same computation that writes "
         "`results/scorecard.json`. Complete per-draw statistics are represented "
-        "by compact summaries and canonical draw-index SHA-256 hashes; full draw "
-        "arrays are not stored."
+        "by compact summaries and canonical SHA-256 digests of draw indices, "
+        "null-score arrays and sorted overlap distributions; full draw and "
+        "null-score arrays are not stored."
     )
     add("")
     unavailable_top = scorecard.get("unavailable_observations")
@@ -4116,10 +4370,12 @@ def build_report(scorecard: dict[str, Any]) -> str:
                 f"least pair ({pair['index_a']}, {pair['index_b']}) = "
                 f"(`{pair['cpa_a']}`, `{pair['cpa_b']}`) overlap {_fmt(pair['overlap'])}"
             )
+            digest = item["overlap_distribution_digest"]
             add(
                 f"  - histogram bins {item['histogram']['bins']} over [0,1]: "
-                f"{_fmt(item['histogram']['counts'])}; complete sorted distribution has "
-                f"{item['count']} values in scorecard.json"
+                f"{_fmt(item['histogram']['counts'])}; overlap distribution digest "
+                f"`{digest['sha256']}`; shape {_fmt(digest['shape'])}; "
+                f"dtype {digest['dtype']}; serialization {digest['serialization']}"
             )
         add("")
 
@@ -4136,7 +4392,6 @@ def build_report(scorecard: dict[str, Any]) -> str:
     )
     add("")
     for sample_name in SAMPLE_NAMES:
-        sample_omissions = loo["samples"][sample_name].get("omissions")
         add(f"### Leave-one-output-out: {sample_name}")
         add("")
         summary = loo_summary["samples"][sample_name]
@@ -4163,82 +4418,81 @@ def build_report(scorecard: dict[str, Any]) -> str:
         add(f"- Control B flips by variable: {_fmt(summary['control_b_flips_by_variable'])}")
         add(f"- Influential omissions: {_fmt(summary['influential_omissions'])}")
         add("")
-        if sample_omissions is not None:
-            add("#### Per-omission control A summary")
-            add("")
+
+    add("### Compact leave-one-output-out summary")
+    add("")
+    omission_switches = loo.get("classification_switches", {}).get(
+        "omission_switches", []
+    )
+
+    def switch_indication(
+        sample_name: str, omitted_cpa: str, cost_name: str
+    ) -> str:
+        labels: list[str] = []
+        for item in omission_switches:
+            if (
+                item["sample"] != sample_name
+                or item["omitted_cpa"] != omitted_cpa
+            ):
+                continue
+            if (
+                item["classification_group"] == "control_a"
+                and item["cost_convention"] == cost_name
+            ):
+                labels.append(str(item["variable"]))
+            elif item["classification_group"] == "control_b":
+                labels.append(f"B:{item['variable']}")
+        return ", ".join(sorted(labels)) if labels else "none"
+
+    loo_rows: list[list[str]] = []
+    for sample_name in SAMPLE_NAMES:
+        sample_omissions = loo["samples"][sample_name].get("omissions")
+        if not sample_omissions:
+            continue
+        ordered_codes = sorted(
+            sample_omissions,
+            key=lambda cpa: int(sample_omissions[cpa]["sample_index_table"]),
+        )
+        for cpa in ordered_codes:
+            omission = sample_omissions[cpa]
+            cls_b = omission["control_b_classification"]
             for cost_name in COST_CONVENTIONS:
-                add(f"##### Cost convention {cost_name}")
-                add("")
-                rows: list[list[str]] = []
-                ordered_codes = sorted(
-                    sample_omissions,
-                    key=lambda cpa: int(
-                        sample_omissions[cpa]["sample_index_table"]
-                    ),
-                )
-                for cpa in ordered_codes:
-                    omission = sample_omissions[cpa]
-                    e2_sub = omission["control_a"][cost_name]["e2"]
-                    ca_sub = omission["control_a"][cost_name]["control_a"]
-                    cls = ca_sub["classification"]
-                    corr = e2_sub["correlations"]
-                    rows.append(
-                        [
-                            f"`{cpa}`",
-                            str(e2_sub["sample_size"]),
-                            _fmt(corr["raw_level"]["value"]),
-                            _fmt(corr["raw_log"]["value"]),
-                            _fmt(corr["adjusted_level"]["value"]),
-                            _fmt(corr["adjusted_log"]["value"]),
-                            _fmt(e2_sub["dispersion"]["D"]),
-                            _fmt(cls["p_A"]),
-                            _fmt(cls["survives_A_raw_level"]),
-                            _fmt(cls["survives_A_raw_log"]),
-                            _fmt(cls["raw_survives_A"]),
-                            _fmt(cls["p_A_le_0_05"]),
-                        ]
-                    )
-                lines.extend(
-                    _table(
-                        ["omitted", "n", "raw_level", "raw_log", "adj_level", "adj_log", "D", "p_A", "surv_level", "surv_log", "raw_survives_A", "p_A<=0.05"],
-                        rows,
-                    )
-                )
-                add("")
-            add("#### Per-omission control B summary")
-            add("")
-            rows_b: list[list[str]] = []
-            ordered_codes = sorted(
-                sample_omissions,
-                key=lambda cpa: int(
-                    sample_omissions[cpa]["sample_index_table"]
-                ),
-            )
-            for cpa in ordered_codes:
-                omission = sample_omissions[cpa]
-                cb = omission["control_b"]
-                cls_b = omission["control_b_classification"]
-                rows_b.append(
+                ca = omission["control_a"][cost_name]
+                d = ca["D"]
+                loo_rows.append(
                     [
+                        sample_name,
                         f"`{cpa}`",
-                        _fmt(cb["within_stratum_primary"]["G"]["D"]["observed"]),
-                        _fmt(cb["within_stratum_primary"]["G"]["D"]["p_value"]),
-                        _fmt(cb["unrestricted_74"]["G"]["D"]["p_value"]),
-                        _fmt(cb["within_stratum_primary"]["I"]["D"]["p_value"]),
-                        _fmt(cb["unrestricted_74"]["I"]["D"]["p_value"]),
-                        _fmt(cb["within_stratum_primary"]["I_plus_A_T"]["D"]["p_value"]),
-                        _fmt(cb["unrestricted_74"]["I_plus_A_T"]["D"]["p_value"]),
-                        _fmt(cls_b["p_B_le_0_05"]),
+                        cost_name,
+                        _fmt(ca["p_A"]),
+                        _fmt(d["observed"]),
+                        _fmt(d["null_median"]),
+                        _fmt(d["median_gap"]),
+                        _fmt(ca["raw_survives_A"]),
+                        _fmt(cls_b["p_B"]),
                         _fmt(cls_b["trigger"]),
+                        switch_indication(sample_name, cpa, cost_name),
                     ]
                 )
-            lines.extend(
-                _table(
-                    ["omitted", "D_obs_G", "p_wsp_G", "p_unres_G", "p_wsp_I", "p_unres_I", "p_wsp_IplusAT", "p_unres_IplusAT", "p_B<=0.05", "trigger"],
-                    rows_b,
-                )
-            )
-            add("")
+    lines.extend(
+        _table(
+            [
+                "sample",
+                "omitted CPA",
+                "cost",
+                "p_A",
+                "D_observed",
+                "D_null_median",
+                "D_median_gap",
+                "raw_survives_A",
+                "p_B",
+                "trigger",
+                "switch",
+            ],
+            loo_rows,
+        )
+    )
+    add("")
 
     add("## Interpretation table mapping, adverse results and 5% trigger")
     add("")
