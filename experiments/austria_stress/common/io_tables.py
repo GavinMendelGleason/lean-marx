@@ -30,11 +30,18 @@ class ProductTable:
     coefficients: np.ndarray
 
 
-def _read_product_codes(worksheet, table_path: Path) -> tuple[str, ...]:
+def _cell_value(row_values: tuple, column: int):
+    index = column - 1
+    if index < len(row_values):
+        return row_values[index]
+    return None
+
+
+def _read_product_codes(row_values: tuple, table_path: Path) -> tuple[str, ...]:
     codes: list[str] = []
     for offset in range(PRODUCT_COUNT):
         column = FIRST_PRODUCT_COL + offset
-        value = worksheet.cell(row=HEADER_ROW, column=column).value
+        value = _cell_value(row_values, column)
         if value is None:
             raise ValueError(
                 f"{table_path}: missing product code at row {HEADER_ROW}, "
@@ -59,11 +66,14 @@ def _read_product_codes(worksheet, table_path: Path) -> tuple[str, ...]:
     return tuple(codes)
 
 
-def _read_coefficients(worksheet, table_path: Path, codes: tuple[str, ...]) -> np.ndarray:
+def _read_coefficients(
+    row_values_list: list[tuple], table_path: Path, codes: tuple[str, ...]
+) -> np.ndarray:
     rows: list[list[float]] = []
     for i in range(PRODUCT_COUNT):
         row_index = FIRST_PRODUCT_ROW + i
-        row_code_value = worksheet.cell(row=row_index, column=1).value
+        row_values = row_values_list[i]
+        row_code_value = _cell_value(row_values, 1)
         if row_code_value is not None:
             row_code = str(row_code_value).strip()
             if row_code != codes[i]:
@@ -74,7 +84,7 @@ def _read_coefficients(worksheet, table_path: Path, codes: tuple[str, ...]) -> n
         row: list[float] = []
         for j in range(PRODUCT_COUNT):
             column = FIRST_PRODUCT_COL + j
-            value = worksheet.cell(row=row_index, column=column).value
+            value = _cell_value(row_values, column)
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(
                     f"{table_path}: non-numeric coefficient at row {row_index}, "
@@ -106,8 +116,26 @@ def load_product_table(path: Union[str, Path]) -> ProductTable:
     workbook = openpyxl.load_workbook(table_path, data_only=True, read_only=True)
     try:
         worksheet = workbook.active
-        codes = _read_product_codes(worksheet, table_path)
-        coefficients = _read_coefficients(worksheet, table_path, codes)
+        header_values: tuple = ()
+        coefficient_rows: list[tuple] = [()] * PRODUCT_COUNT
+        last_row = FIRST_PRODUCT_ROW + PRODUCT_COUNT - 1
+        last_column = FIRST_PRODUCT_COL + PRODUCT_COUNT - 1
+        for row_index, row_values in enumerate(
+            worksheet.iter_rows(
+                min_row=HEADER_ROW,
+                max_row=last_row,
+                min_col=1,
+                max_col=last_column,
+                values_only=True,
+            ),
+            start=HEADER_ROW,
+        ):
+            if row_index == HEADER_ROW:
+                header_values = row_values
+            elif FIRST_PRODUCT_ROW <= row_index <= last_row:
+                coefficient_rows[row_index - FIRST_PRODUCT_ROW] = row_values
+        codes = _read_product_codes(header_values, table_path)
+        coefficients = _read_coefficients(coefficient_rows, table_path, codes)
     finally:
         workbook.close()
     return ProductTable(product_codes=codes, coefficients=coefficients)
