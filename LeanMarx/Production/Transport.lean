@@ -71,7 +71,7 @@ theorem walkCost_nonneg {V : Type*} (N : TransportNetwork V)
     {i j : V} (w : Walk N.edge i j) :
     0 ≤ Walk.cost N.cost w := by
   induction w with
-  | nil i => simp [Walk.cost]
+  | nil => simp [Walk.cost]
   | snoc w h ih =>
       simp only [Walk.cost]
       exact add_nonneg ih (N.cost_nonneg h)
@@ -81,7 +81,7 @@ theorem spread_le_walkCost {V : Type*} (N : TransportNetwork V)
     (w : Walk N.edge i j) :
     p j - p i ≤ Walk.cost N.cost w := by
   induction w with
-  | nil i => simp [Walk.cost]
+  | nil => simp [Walk.cost]
   | snoc w h ih =>
       have hh := hp h
       simp only [Walk.cost]
@@ -95,7 +95,7 @@ theorem distance_le_snoc_cost {V : Type*} (N : TransportNetwork V)
     rintro r ⟨w', rfl⟩
     exact walkCost_nonneg N w'
   have hmem : Walk.cost N.cost w + N.cost i j ∈ walkCostSet N s j :=
-    ⟨Walk.snoc w h, rfl⟩
+    ⟨Walk.snoc w h, by simp [Walk.cost]⟩
   unfold distance
   exact csInf_le hbdd hmem
 
@@ -109,7 +109,7 @@ theorem distance_edge_le {V : Type*} (N : TransportNetwork V)
   have hle : ∀ a ∈ walkCostSet N s i, distance N s j - N.cost i j ≤ a := by
     rintro a ⟨w, rfl⟩
     have hmem : Walk.cost N.cost w + N.cost i j ∈ walkCostSet N s j :=
-      ⟨Walk.snoc w h, rfl⟩
+      ⟨Walk.snoc w h, by simp [Walk.cost]⟩
     have h1 : distance N s j ≤ Walk.cost N.cost w + N.cost i j := by
       unfold distance
       exact csInf_le hbdd hmem
@@ -128,7 +128,7 @@ theorem distance_self {V : Type*} (N : TransportNetwork V) (s : V) :
     refine ⟨0, ?_⟩
     rintro r ⟨w, rfl⟩
     exact walkCost_nonneg N w
-  have hmem : (0 : ℝ) ∈ walkCostSet N s s := ⟨Walk.nil s, rfl⟩
+  have hmem : (0 : ℝ) ∈ walkCostSet N s s := ⟨Walk.nil s, by simp [Walk.cost]⟩
   have hne : (walkCostSet N s s).Nonempty := ⟨0, hmem⟩
   unfold distance
   apply le_antisymm
@@ -237,7 +237,9 @@ theorem threeNodeCycle_witness :
   have hp : FeasiblePrice threeNodeCycle p := by
     intro i j hij
     have hij' : j = i + 1 := hij
-    fin_cases i
+    have hi : i = 0 ∨ i = 1 ∨ i = 2 := by
+      fin_cases i <;> decide
+    rcases hi with rfl | rfl | rfl
     · have h : (0 : Fin 3) + 1 = 1 := by decide
       rw [h] at hij'
       subst j
@@ -282,16 +284,7 @@ theorem threeNodeCycle_witness :
       | exact ⟨w21⟩
       | exact ⟨Walk.nil _⟩
   have hcost02 : Walk.cost threeNodeCycle.cost w02 = 3 := by
-    have hnil : Walk.cost threeNodeCycle.cost (Walk.nil 0) = 0 := rfl
-    have h1 : Walk.cost threeNodeCycle.cost w01 =
-        Walk.cost threeNodeCycle.cost (Walk.nil 0) + threeNodeCycle.cost 0 1 := rfl
-    have h1' : Walk.cost threeNodeCycle.cost w01 = 1 := by
-      rw [h1, hnil, hc01]
-      norm_num
-    have h2 : Walk.cost threeNodeCycle.cost w02 =
-        Walk.cost threeNodeCycle.cost w01 + threeNodeCycle.cost 1 2 := rfl
-    rw [h2, h1', hc12]
-    norm_num
+    simp [w02, w01, Walk.cost, hc01, hc12]
   have h3mem : (3 : ℝ) ∈ spreadSet threeNodeCycle 0 2 := by
     refine ⟨p, hp, ?_⟩
     exact hp_spread.symm
