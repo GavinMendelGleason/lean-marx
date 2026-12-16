@@ -21,7 +21,11 @@ The toolchain comes from Nix; Mathlib is pinned by revision in
 ```bash
 nix develop -c lake exe cache get   # prebuilt Mathlib oleans
 nix develop -c lake build
+nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
 ```
+
+The dev shell also provides Python 3 with NumPy and SciPy for the LP
+experiment in `experiments/sparse_demand/` (see its `README.md`).
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which
@@ -1007,6 +1011,7 @@ LeanMarx/Production/Leontief.lean     greatest Leontief price, one-valuation dia
 LeanMarx/Production/SparseBound.lean  costs from sparse orders: k·C(d) ≤ n·D(d)
 LeanMarx/Production/SharpExample.lean capped-cube economy attains the n/k factor
 docs/production/notation.md           production-geometry notation and models
+experiments/sparse_demand/            LP primal/dual certificate driver and tests
 LeanMarx.lean                library root with overview
 LeanMarxDemo.lean            worked tables (single product, joint production)
 LeanMarxAudit.lean           #print axioms audit

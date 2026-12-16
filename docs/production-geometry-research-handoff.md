@@ -105,6 +105,8 @@ Every pair of goods has the same projected feasible price set in these two econo
 
 Create one deterministic driver that solves both primal and dual programmes, retains the optimisers and checks the certificates independently of the solver status.
 
+**Status.** Implemented as `experiments/sparse_demand/driver.py`; run `nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check`. It checks the 3,045 binary pairs, 132 general demands and the exact rational certificates for the table in section 2 (see `experiments/sparse_demand/README.md`).
+
 1. For $n=3,\dots,8$ and $k=1,\dots,n-1$, construct Economy II with net production matrix $[I_n\mid\mathbf1]$ and labour vector $(1,\ldots,1,k)$.
 2. Enumerate every nonempty binary demand $d=\mathbf1_S$. Economy I has cost $|S|$. Check Economy II against $\min(k,|S|)$.
 3. For each demand check $x,p\ge0$, $Mx\ge d$, $M^\top p\le\ell$ and $\ell^\top x=p^\top d$. Record maximum violations and the primal–dual gap. Use exact rational certificates for the named examples.
