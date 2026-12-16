@@ -57,7 +57,7 @@ def annual_mean(values: Mapping[str, float], year: Union[int, str]) -> float:
 
 @dataclass(frozen=True)
 class EurostatRow:
-    """One monthly series: non-time dimension codes and period values."""
+    """One monthly row: non-time dimension codes and period values."""
 
     dimensions: dict[str, str]
     values: dict[str, float]
@@ -72,30 +72,6 @@ class EurostatExtract:
 
     dimensions: tuple[str, ...]
     rows: tuple[EurostatRow, ...]
-
-    def series(self, **filters: str) -> tuple[EurostatRow, ...]:
-        """Return the rows matching every given non-time dimension code."""
-
-        allowed = set(self.dimensions) - {TIME_DIMENSION}
-        for name in filters:
-            if name == TIME_DIMENSION:
-                raise ValueError(
-                    "series filters select non-time dimensions; periods are "
-                    "keys of EurostatRow.values"
-                )
-            if name not in allowed:
-                raise ValueError(
-                    f"unknown dimension {name!r}; available dimensions: "
-                    f"{sorted(allowed)}"
-                )
-        matches = tuple(
-            row
-            for row in self.rows
-            if all(row.dimensions.get(name) == value for name, value in filters.items())
-        )
-        if not matches:
-            raise ValueError(f"no series matches filters {filters!r}")
-        return matches
 
 
 def _category_codes(

@@ -194,8 +194,8 @@ from experiments.austria_stress.common import (
   dimensions. `EurostatRow.dimensions` maps dimension names to codes and
   `EurostatRow.values` maps period strings such as `"2016-01"` to floats,
   omitting absent, `null`, status-flagged and non-numeric cells without
-  interpolation. `EurostatExtract.series(**filters)` selects rows by non-time
-  dimension code and raises `ValueError` on unknown dimensions or no match.
+  interpolation. Consumers select rows by iterating `EurostatExtract.rows` and
+  matching `EurostatRow.dimensions` on non-time dimension codes.
   Both stored extracts decode to 22 rows of 129 month cells.
 - `annual_mean(values, year) -> float` — free function returning the arithmetic
   mean of the twelve monthly values `"YYYY-01"`..`"YYYY-12"` for a four-digit
