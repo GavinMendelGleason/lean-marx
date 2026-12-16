@@ -34,6 +34,7 @@ import LeanMarx.Production.Indistinguishable
 import LeanMarx.Production.Observable
 import LeanMarx.Production.AdditiveError
 import LeanMarx.Production.Projections
+import LeanMarx.Production.Facets
 
 /-!
 # Marxian economics in Lean 4: production tables, prices, distribution
