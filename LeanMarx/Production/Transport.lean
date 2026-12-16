@@ -12,8 +12,10 @@ structure TransportNetwork (V : Type*) where
   /-- Every conversion edge has nonnegative cost. -/
   cost_nonneg : ∀ {i j : V}, edge i j → 0 ≤ cost i j
 
+universe u
+
 /-- Directed walks in a conversion network. -/
-inductive Walk {V : Type*} (E : V → V → Prop) : V → V → Type* where
+inductive Walk {V : Type u} (E : V → V → Prop) : V → V → Type u where
   | nil (i : V) : Walk E i i
   | snoc {i j k : V} (w : Walk E i j) (h : E j k) : Walk E i k
 
