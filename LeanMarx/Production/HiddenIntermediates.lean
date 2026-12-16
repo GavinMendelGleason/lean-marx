@@ -410,8 +410,35 @@ private lemma treeModel_mulVec_apply (t : BTree) (k : ℕ) (p : BTree.Node t →
         BTree.useEntry t a ((BTree.nodeEquiv t).symm i) := by
       simp only [treeModel, Equiv.symm_apply_apply]
     rw [hB, hA]
-  rw [Matrix.mulVec_apply_eq_sum, Matrix.transpose_apply]
+  have hvec : ((treeModel t k).M.transpose *ᵥ
+        (fun i : Fin (BTree.nodeCount t) => p ((BTree.nodeEquiv t).symm i)))
+      (BTree.activityEquiv t a) =
+      ∑ i : Fin (BTree.nodeCount t),
+        p ((BTree.nodeEquiv t).symm i) *
+          (treeModel t k).M i (BTree.activityEquiv t a) := by
+    calc
+      ((treeModel t k).M.transpose *ᵥ
+          (fun i : Fin (BTree.nodeCount t) => p ((BTree.nodeEquiv t).symm i)))
+          (BTree.activityEquiv t a)
+          = ((fun i : Fin (BTree.nodeCount t) => p ((BTree.nodeEquiv t).symm i)) ᵥ*
+              (treeModel t k).M) (BTree.activityEquiv t a) := by
+              rw [Matrix.mulVec_transpose]
+      _ = ∑ i : Fin (BTree.nodeCount t),
+            p ((BTree.nodeEquiv t).symm i) *
+              (treeModel t k).M i (BTree.activityEquiv t a) :=
+          Matrix.vecMul_apply_eq_sum _ (treeModel t k).M (BTree.activityEquiv t a)
+  rw [hvec]
   simp_rw [hm]
+  have hcomm : ∀ i : Fin (BTree.nodeCount t),
+      p ((BTree.nodeEquiv t).symm i) *
+          (BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) -
+            BTree.useEntry t a ((BTree.nodeEquiv t).symm i)) =
+        (BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) -
+            BTree.useEntry t a ((BTree.nodeEquiv t).symm i)) *
+          p ((BTree.nodeEquiv t).symm i) := by
+    intro i
+    ring
+  simp_rw [hcomm]
   rw [← Equiv.sum_comp (BTree.nodeEquiv t)
     (fun i : Fin (BTree.nodeCount t) =>
       (BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) -
@@ -660,7 +687,9 @@ theorem tree_projection_eq_cappedCube (t : BTree) {k : ℕ} (hk : 1 ≤ k) : lea
     · intro i
       have hleaf : leafEmbed t i =
           BTree.nodeEquiv t (Sum.inl ((BTree.leafEquiv t).symm i)) := rfl
-      rw [hleaf, Equiv.symm_apply_apply, subtreePrice_leaf]
+      rw [hleaf]
+      dsimp only
+      rw [Equiv.symm_apply_apply, subtreePrice_leaf]
       simp [q]
 
 private lemma card_filter_le_two_of_forall_mem {α β : Type*} [Fintype α]
