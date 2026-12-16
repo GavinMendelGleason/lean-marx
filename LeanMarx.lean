@@ -28,6 +28,9 @@ import LeanMarx.Production.Basic
 import LeanMarx.Production.Leontief
 import LeanMarx.Production.SparseBound
 import LeanMarx.Production.SharpExample
+import LeanMarx.Production.HiddenIntermediates
+import LeanMarx.Production.Transport
+import LeanMarx.Production.Indistinguishable
 import LeanMarx.Production.Observable
 import LeanMarx.Production.AdditiveError
 import LeanMarx.Production.Projections
