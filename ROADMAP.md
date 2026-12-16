@@ -92,6 +92,11 @@ Waves: {K0, K5, E1} → {K1, K2, K3, K6, E23} → {K4} → {K7}.
       "interface": "MOMENTS",
       "commit": "7d54f8ce2795180a4b93c9de4cd116211a9a23a8",
       "reason": "moments landed via #25"
+    },
+    {
+      "interface": "FOUR",
+      "commit": "36c089ab2920ec709b0c7faa0fa4e030e980ae7c",
+      "reason": "four-industry family landed via #26"
     }
   ],
   "items": [
