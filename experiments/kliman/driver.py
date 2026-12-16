@@ -517,6 +517,263 @@ def _ols_report(
     }
 
 
+def _denominator_unavailable_observations(
+    idx: np.ndarray,
+    codes: tuple[str, ...],
+    p_all: np.ndarray,
+    v_all: np.ndarray,
+    c_vec: np.ndarray,
+    sample_name: str,
+    cost_name: str,
+) -> list[dict[str, Any]]:
+    idx = np.asarray(idx, dtype=int)
+    observations: list[dict[str, Any]] = []
+    for label, arr in (("P", p_all), ("V", v_all), ("C", c_vec)):
+        values = np.asarray(arr, dtype=float)[idx]
+        for position in range(idx.size):
+            value = float(values[position])
+            if math.isfinite(value) and value > 0.0:
+                continue
+            reason = "nonpositive" if math.isfinite(value) else "nonfinite"
+            code = codes[int(idx[position])]
+            entry: dict[str, Any] = {
+                "denominator": label,
+                "product": code,
+                "cpa": code,
+                "product_index": int(idx[position]),
+                "sample": sample_name,
+                "sample_index": int(position),
+                "cost_convention": cost_name,
+                "value": value if math.isfinite(value) else None,
+                "reason": reason,
+            }
+            if label == "C":
+                entry["cost_denominator"] = cost_name
+            observations.append(entry)
+    return observations
+
+
+def _unavailable_reason(observations: list[dict[str, Any]]) -> str:
+    parts: list[str] = []
+    for obs in observations:
+        parts.append(
+            f"{obs['denominator']} {obs['reason']} for product {obs['product']} "
+            f"(sample {obs['sample']}, cost {obs['cost_convention']}, "
+            f"value {obs['value']!r})"
+        )
+    if not parts:
+        return "unavailable denominator"
+    return "unavailable denominator: " + "; ".join(parts)
+
+
+def _undefined_series_summary(n: int, reason: str) -> dict[str, Any]:
+    return {
+        "n": int(n),
+        "min": None,
+        "max": None,
+        "mean": None,
+        "sum_squares": None,
+        "centered_sum_of_squares": None,
+        "constant": None,
+        "numerically_near_degenerate": None,
+        "defined": False,
+        "reason": reason,
+    }
+
+
+def _undefined_correlation_report(reason: str) -> dict[str, Any]:
+    return {
+        "value": None,
+        "defined": False,
+        "reason": reason,
+        "near_degenerate": None,
+        "constant_operand": None,
+        "B_ab": None,
+        "S_a": None,
+        "S_b": None,
+    }
+
+
+def _undefined_k2_block(reason: str) -> dict[str, Any]:
+    return {
+        "defined": False,
+        "reason": reason,
+        "applicable": None,
+        "applicable_condition": "S(e) < S(x) and S(y) > 0",
+        "condition_terms": {
+            "S_e_lt_S_x": None,
+            "S_y_gt_0": None,
+        },
+        "not_applicable_reason": reason,
+        "S_x": None,
+        "S_y": None,
+        "S_e": None,
+        "rho_xy": None,
+        "rhs": None,
+        "positive_rhs": None,
+        "holds": None,
+        "equality": None,
+        "equality_condition": "B(y,e) == 0 within tolerance",
+        "B_ye": None,
+        "equality_residual": None,
+        "polynomial_residuals": {
+            "first": {
+                "formula": "2*B(x,y) - (S(x) + S(y) - S(e))",
+                "lhs": None,
+                "rhs": None,
+                "residual": None,
+                "within_tolerance": None,
+            },
+            "second": {
+                "formula": "B(x,y)^2 - S(y)*(S(x) - S(e)) - (S(y) - B(x,y))^2",
+                "lhs": None,
+                "rhs": None,
+                "residual": None,
+                "within_tolerance": None,
+            },
+        },
+        "zero_correlation_condition": {
+            "formula": "S(e) == S(x) + S(y) when both series vary",
+            "S_e": None,
+            "S_x_plus_S_y": None,
+            "residual": None,
+            "both_series_vary": None,
+            "zero_requires": None,
+            "zero_requires_reason": reason,
+        },
+    }
+
+
+def _undefined_ols_report(
+    n: int,
+    column_names: list[str],
+    response_name: str,
+    reason: str,
+) -> dict[str, Any]:
+    return {
+        "response": response_name,
+        "column_names": list(column_names),
+        "n": int(n),
+        "defined": False,
+        "reason": reason,
+        "rank": None,
+        "rank_tolerance": None,
+        "rank_deficient": None,
+        "singular_values": None,
+        "condition_number": None,
+        "condition_number_reason": reason,
+        "collinear_columns": None,
+        "null_space": [],
+        "coefficients": None,
+        "coefficients_reason": reason,
+        "residual_sum_of_squares": None,
+        "total_sum_of_squares": None,
+        "explained_sum_of_squares": None,
+        "fitted_values_sum_of_squares": None,
+        "r_squared": None,
+        "r_squared_reason": reason,
+        "projection": "least-squares projection onto the design column space from the SVD",
+    }
+
+
+def _undefined_e2_block(
+    idx: np.ndarray,
+    codes: tuple[str, ...],
+    sample_name: str,
+    cost_name: str,
+    observations: list[dict[str, Any]],
+    reason: str,
+    include_membership: bool = True,
+) -> dict[str, Any]:
+    idx = np.asarray(idx, dtype=int)
+    n = int(idx.size)
+    series_names = (
+        "P",
+        "V",
+        "log_P",
+        "log_V",
+        "P_over_C",
+        "V_over_C",
+        "x",
+        "y",
+        "e",
+    )
+    series = {
+        name: _undefined_series_summary(n, reason) for name in series_names
+    }
+    correlations = {
+        name: _undefined_correlation_report(reason)
+        for name in ("raw_level", "raw_log", "adjusted_level", "adjusted_log")
+    }
+    block: dict[str, Any] = {
+        "sample": sample_name,
+        "cost_convention": cost_name,
+        "sample_size": n,
+        "availability": {
+            "all_scored_denominators_positive": False,
+            "unavailable_codes": sorted(
+                {obs["product"] for obs in observations}
+            ),
+            "checked_denominators": ["P", "V", "C"],
+            "no_epsilon_or_log_substitution": True,
+            "defined": False,
+            "reason": reason,
+            "unavailable_observations": observations,
+        },
+        "unavailable_observations": observations,
+        "series": series,
+        "correlations": correlations,
+        "dispersion": {
+            "D": None,
+            "D_squared": None,
+            "D_formula": "sd(e) = sqrt(S(e)/n), population denominator n",
+            "max_relative_deviation": None,
+            "max_relative_deviation_formula": "max_i |P_i/V_i - 1|",
+            "max_relative_deviation_defined": False,
+            "defined": False,
+            "reason": reason,
+        },
+        "sums": {
+            "S_x": None,
+            "S_y": None,
+            "S_e": None,
+            "B_xy": None,
+            "B_ye": None,
+            "defined": False,
+            "reason": reason,
+        },
+        "k2": _undefined_k2_block(reason),
+        "flags": {
+            "constant_series": None,
+            "near_degenerate_series": None,
+            "near_degenerate_correlations": None,
+            "undefined_correlations": None,
+            "any_constant_series": None,
+            "any_near_degenerate_series": None,
+            "any_near_degenerate_correlation": None,
+            "defined": False,
+            "reason": reason,
+        },
+        "regressions": {
+            "main_log_price_on_log_value_log_cost": _undefined_ols_report(
+                n,
+                ["intercept", "log_V", "log_C"],
+                "log_P",
+                reason,
+            ),
+            "adjusted_margin_log_ratio": _undefined_ols_report(
+                n,
+                ["intercept", "log_V_over_C"],
+                "log_P_over_C",
+                reason,
+            ),
+        },
+    }
+    if include_membership:
+        block["membership_codes"] = [codes[int(i)] for i in idx]
+    return block
+
+
 def _e2_block(
     idx: np.ndarray,
     codes: tuple[str, ...],
@@ -533,14 +790,18 @@ def _e2_block(
     c = c_vec[idx]
     n = int(idx.size)
 
-    bad_codes: dict[str, list[str]] = {}
-    for label, arr in (("P", p), ("V", v), ("C", c)):
-        bad_mask = (~np.isfinite(arr)) | (arr <= 0.0)
-        if np.any(bad_mask):
-            bad_codes[label] = [codes[int(idx[k])] for k in np.flatnonzero(bad_mask)]
-    if bad_codes:
-        raise RuntimeError(
-            f"unavailable denominator in E2 sample={sample_name} cost={cost_name}: {bad_codes}"
+    observations = _denominator_unavailable_observations(
+        idx, codes, p_all, v_all, c_vec, sample_name, cost_name
+    )
+    if observations:
+        return _undefined_e2_block(
+            idx,
+            codes,
+            sample_name,
+            cost_name,
+            observations,
+            _unavailable_reason(observations),
+            include_membership=include_membership,
         )
 
     log_p = np.log(p)
@@ -736,6 +997,203 @@ def _check_finite(arr: np.ndarray, label: str, context: str) -> None:
         )
 
 
+def _undefined_null_summary(
+    reason: str,
+    include_p_value: bool,
+) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "observed": None,
+        "draw_count": DRAW_COUNT,
+        "min": None,
+        "max": None,
+        "mean": None,
+        "null_median": None,
+        "median_gap": None,
+        "quantiles": {"2.5": None, "50": None, "97.5": None},
+        "gap_quantiles": {"2.5": None, "50": None, "97.5": None},
+        "defined": False,
+        "reason": reason,
+    }
+    if include_p_value:
+        result["count_le_observed"] = None
+        result["close_fraction"] = None
+        result["p_value"] = None
+        result["p_value_formula"] = "(1 + #{D* <= D_observed}) / 10000"
+    return result
+
+
+def _undefined_raw_survival_block(reason: str) -> dict[str, Any]:
+    def one(key: str) -> dict[str, Any]:
+        return {
+            "observed": None,
+            "null_median": None,
+            "null_quantiles": {"2.5": None, "50": None, "97.5": None},
+            "magnitude_threshold_M_raw": M_RAW_THRESHOLD,
+            "null_substantial": None,
+            "observed_le_2_5": None,
+            "observed_ge_97_5": None,
+            "observed_le_null_97_5": None,
+            "observed_ge_null_2_5": None,
+            "observed_within_null_bulk": None,
+            key: None,
+            "defined": False,
+            "reason": reason,
+        }
+
+    return {
+        "threshold_M_raw": M_RAW_THRESHOLD,
+        "raw_level": one("survives_A_raw_level"),
+        "raw_log": one("survives_A_raw_log"),
+        "raw_survives_A": None,
+        "defined": False,
+        "reason": reason,
+    }
+
+
+def _undefined_control_a_block(
+    sample_name: str,
+    cost_name: str,
+    e2: dict[str, Any],
+    draw_meta: dict[str, Any],
+) -> dict[str, Any]:
+    reason = e2["availability"].get("reason", "unavailable denominator")
+    observations = e2.get(
+        "unavailable_observations",
+        e2["availability"].get("unavailable_observations", []),
+    )
+    stat_names = (
+        "raw_level_correlation",
+        "raw_log_correlation",
+        "adjusted_level_correlation",
+        "adjusted_log_correlation",
+        "D",
+        "D_squared",
+        "max_relative_deviation",
+        "S_x_star",
+        "S_y",
+        "S_e_star",
+        "B_xy_star",
+        "B_ye_star",
+    )
+    return {
+        "sample": sample_name,
+        "cost_convention": cost_name,
+        "seed": SEED_A,
+        "generator": GENERATOR_NAME,
+        "draw_count": DRAW_COUNT,
+        "draw_metadata": draw_meta,
+        "draw_usage": "same per-sample draw array for C0, C_tax and C_imp",
+        "defined": False,
+        "reason": reason,
+        "unavailable_observations": observations,
+        "primary_D_test": _undefined_null_summary(reason, True),
+        "statistics": {
+            name: _undefined_null_summary(reason, False) for name in stat_names
+        },
+        "raw_survival": _undefined_raw_survival_block(reason),
+        "k6_expectation_identity": {
+            "n": None,
+            "variance_x": None,
+            "variance_y": None,
+            "covariance_xy": None,
+            "D_squared_observed": None,
+            "theoretical_E_D_squared": None,
+            "theoretical_E_D_squared_minus_D_squared": None,
+            "two_covariance_xy": None,
+            "observed_D_squared_plus_2_cov_xy": None,
+            "identity_residual": None,
+            "identity_residual_within_tolerance": None,
+            "var_y_minus_x": None,
+            "variance_identity_residual": None,
+            "variance_identity_within_tolerance": None,
+            "empirical_mean_D_squared": None,
+            "empirical_mean_minus_theory": None,
+            "empirical_mean_minus_observed_plus_2cov": None,
+            "draw_count": DRAW_COUNT,
+            "defined": False,
+            "reason": reason,
+        },
+        "k6_rank_equivalence": {
+            "checked_draw_count": None,
+            "excluded_draw_count": None,
+            "fixed_variances_positive": None,
+            "algebraic_defect_violation_count": None,
+            "ordering_violation_count": None,
+            "rank_equivalence_violation_count": None,
+            "max_abs_algebraic_residual": None,
+            "identity": "rho(x*,y) = (Var(x)+Var(y)-D*^2)/(2*sqrt(Var(x)*Var(y))) and lower D*^2 iff higher rho(x*,y)",
+            "defined": False,
+            "reason": reason,
+        },
+        "k2_draw_summary": {
+            "draw_count": DRAW_COUNT,
+            "applicable_count": None,
+            "not_applicable_count": None,
+            "condition_S_e_lt_S_x_count": None,
+            "condition_S_y_gt_0_count": None,
+            "positive_rhs_count": None,
+            "holds_count": None,
+            "holds_violation_count": None,
+            "equality_B_ye_zero_count": None,
+            "equality_bound_consistency_violation_count": None,
+            "zero_condition_checked_count": None,
+            "zero_requires_count": None,
+            "polynomial_identity_1_within_tolerance_count": None,
+            "polynomial_identity_1_violation_count": None,
+            "max_abs_polynomial_residual_1": None,
+            "polynomial_identity_2_within_tolerance_count": None,
+            "polynomial_identity_2_violation_count": None,
+            "max_abs_polynomial_residual_2": None,
+            "defined": False,
+            "reason": reason,
+        },
+        "flags_draw_summary": {
+            "draw_count": DRAW_COUNT,
+            "constant_series_draw_counts": None,
+            "near_degenerate_series_draw_counts": None,
+            "near_degenerate_correlation_draw_counts": None,
+            "defined": False,
+            "reason": reason,
+        },
+    }
+
+
+def _undefined_control_a_reduced_block(
+    sample_name: str,
+    cost_name: str,
+    sample_size: int,
+    e2: dict[str, Any],
+) -> dict[str, Any]:
+    reason = e2["availability"].get("reason", "unavailable denominator")
+    observations = e2.get(
+        "unavailable_observations",
+        e2["availability"].get("unavailable_observations", []),
+    )
+    return {
+        "sample": sample_name,
+        "cost_convention": cost_name,
+        "sample_size": int(sample_size),
+        "defined": False,
+        "reason": reason,
+        "unavailable_observations": observations,
+        "D_test": _undefined_null_summary(reason, True),
+        "statistics": {
+            "raw_level_correlation": _undefined_null_summary(reason, False),
+            "raw_log_correlation": _undefined_null_summary(reason, False),
+        },
+        "raw_survival": _undefined_raw_survival_block(reason),
+        "classification": {
+            "p_A": None,
+            "p_A_le_0_05": None,
+            "survives_A_raw_level": None,
+            "survives_A_raw_log": None,
+            "raw_survives_A": None,
+            "defined": False,
+            "reason": reason,
+        },
+    }
+
+
 def _control_a_block(
     idx: np.ndarray,
     sample_name: str,
@@ -747,6 +1205,8 @@ def _control_a_block(
     e2: dict[str, Any],
     draw_meta: dict[str, Any],
 ) -> dict[str, Any]:
+    if not e2["availability"]["all_scored_denominators_positive"]:
+        return _undefined_control_a_block(sample_name, cost_name, e2, draw_meta)
     idx = np.asarray(idx, dtype=int)
     n = int(idx.size)
     p = p_all[idx]
@@ -1221,6 +1681,10 @@ def _control_a_reduced_block(
 ) -> dict[str, Any]:
     idx_sub = np.asarray(idx_sub, dtype=int)
     n = int(idx_sub.size)
+    if not e2_sub["availability"]["all_scored_denominators_positive"]:
+        return _undefined_control_a_reduced_block(
+            sample_name, cost_name, n, e2_sub
+        )
     p = p_all[idx_sub]
     v = v_all[idx_sub]
     c = c_vec[idx_sub]
@@ -1381,6 +1845,184 @@ def _generate_control_b_draws(
     return {
         "within_stratum_primary": within,
         "unrestricted_74": unrestricted,
+    }
+
+
+def _control_b_unavailable_observations(
+    codes: tuple[str, ...],
+    p_all: np.ndarray,
+    ell: np.ndarray,
+) -> list[dict[str, Any]]:
+    observations: list[dict[str, Any]] = []
+    p_values = np.asarray(p_all, dtype=float)
+    ell_values = np.asarray(ell, dtype=float)
+    invalid_p = np.zeros(p_values.size, dtype=bool)
+    for index in range(p_values.size):
+        value = float(p_values[index])
+        if math.isfinite(value) and value > 0.0:
+            continue
+        invalid_p[index] = True
+        code = codes[index]
+        observations.append(
+            {
+                "denominator": "P",
+                "product": code,
+                "cpa": code,
+                "product_index": int(index),
+                "sample": "all_suppliers",
+                "cost_convention": "not_cost_dependent",
+                "value": value if math.isfinite(value) else None,
+                "reason": "nonpositive" if math.isfinite(value) else "nonfinite",
+            }
+        )
+    for index in range(ell_values.size):
+        if invalid_p[index]:
+            continue
+        value = float(ell_values[index])
+        if math.isfinite(value) and value > 0.0:
+            continue
+        code = codes[index]
+        observations.append(
+            {
+                "denominator": "ell",
+                "product": code,
+                "cpa": code,
+                "product_index": int(index),
+                "sample": "all_suppliers",
+                "cost_convention": "not_cost_dependent",
+                "value": value if math.isfinite(value) else None,
+                "reason": "nonpositive" if math.isfinite(value) else "nonfinite",
+            }
+        )
+    return observations
+
+
+def _undefined_control_b_block(
+    sample_name: str,
+    family: str,
+    matrix_name: str,
+    n_scored: int,
+    reason: str,
+) -> dict[str, Any]:
+    return {
+        "sample": sample_name,
+        "draw_family": family,
+        "matrix": matrix_name,
+        "matrix_label": MATRIX_LABELS[matrix_name],
+        "n_scored": int(n_scored),
+        "defined": False,
+        "reason": reason,
+        "D": _undefined_null_summary(reason, True),
+        "H": {
+            "definition": "H(Mb, M1) = log(max_i((Mb)_i/(M1)_i) / min_i((Mb)_i/(M1)_i)) on scored rows, reference c = 1",
+            **_undefined_null_summary(reason, False),
+        },
+        "dispersion_change_from_I": {
+            "definition": "observed D_obs(M) - D_obs(I) and shuffled D_b(M) - D_b(I)",
+            **_undefined_null_summary(reason, False),
+        },
+        "direct_dispersion": _undefined_null_summary(reason, False),
+    }
+
+
+def _undefined_control_b_panel(
+    codes: tuple[str, ...],
+    sample_indices: dict[str, np.ndarray],
+    draws_b_meta: dict[str, dict[str, Any]],
+    loo_panel: dict[str, Any],
+    observations: list[dict[str, Any]],
+) -> dict[str, Any]:
+    reason = _unavailable_reason(observations)
+    n_suppliers = len(codes)
+    matrices = {
+        "G": {"label": MATRIX_LABELS["G"], "shape": [n_suppliers, n_suppliers]},
+        "I": {"label": MATRIX_LABELS["I"], "shape": [n_suppliers, n_suppliers]},
+        "I_plus_A_T": {
+            "label": MATRIX_LABELS["I_plus_A_T"],
+            "shape": [n_suppliers, n_suppliers],
+        },
+    }
+    panel_samples: dict[str, Any] = {}
+    for sample_name in SAMPLE_NAMES:
+        full_idx = np.asarray(sample_indices[sample_name], dtype=int)
+        sample_block: dict[str, Any] = {}
+        for family in DRAW_FAMILIES:
+            sample_block[family] = {
+                matrix_name: _undefined_control_b_block(
+                    sample_name,
+                    family,
+                    matrix_name,
+                    int(full_idx.size),
+                    reason,
+                )
+                for matrix_name in MATRIX_NAMES
+            }
+        sample_block["classification"] = {
+            "p_B": None,
+            "p_B_le_0_05": None,
+            "B_unusual": None,
+            "D_obs_G": None,
+            "unrestricted_D_median": None,
+            "unrestricted_same_direction": None,
+            "trigger": None,
+            "defined": False,
+            "reason": reason,
+        }
+        panel_samples[sample_name] = sample_block
+
+    for sample_name in SAMPLE_NAMES:
+        omissions = loo_panel["samples"][sample_name]["omissions"]
+        for cpa, omission in omissions.items():
+            omission["control_b"] = {
+                family: {
+                    matrix_name: _undefined_control_b_block(
+                        sample_name,
+                        family,
+                        matrix_name,
+                        int(omission["remaining_sample_size"]),
+                        reason,
+                    )
+                    for matrix_name in MATRIX_NAMES
+                }
+                for family in DRAW_FAMILIES
+            }
+            omission["control_b_classification"] = {
+                "p_B": None,
+                "p_B_le_0_05": None,
+                "D_obs_G": None,
+                "unrestricted_D_median": None,
+                "unrestricted_same_direction": None,
+                "trigger": None,
+                "defined": False,
+                "reason": reason,
+            }
+
+    return {
+        "seed": SEED_B,
+        "generator": GENERATOR_NAME,
+        "draw_count": DRAW_COUNT,
+        "draw_metadata": draws_b_meta,
+        "draw_families": list(DRAW_FAMILIES),
+        "matrices": matrices,
+        "definitions": {
+            "D_b": "sd(log(M b)) over scored rows with population denominator n_scored",
+            "observed_D": "sd(log(M ell)) over scored rows",
+            "direct_dispersion": "sd(log b) over all 74 supplier positions; observed sd(log ell) over all 74 suppliers",
+            "H": "H(Mb,M1) = log(max_i((Mb)_i/(M1)_i)/min_i((Mb)_i/(M1)_i)) on scored rows with c = 1",
+            "dispersion_change_from_I": "observed D_obs(M)-D_obs(I); shuffled D_b(M)-D_b(I)",
+            "same_draws": "same draw array used for G, I and I + A^T",
+        },
+        "direct_dispersion_observed": {
+            "value": None,
+            "definition": "sd(log ell) over all 74 supplier positions",
+            "series": _undefined_series_summary(n_suppliers, reason),
+            "defined": False,
+            "reason": reason,
+        },
+        "samples": panel_samples,
+        "defined": False,
+        "reason": reason,
+        "unavailable_observations": observations,
     }
 
 
@@ -1839,33 +2481,45 @@ def _loo_classification_switches(
         "survives_A_raw_log",
     )
     control_b_variables = ("p_B_le_0_05", "trigger")
-    baseline_a: dict[str, dict[str, dict[str, bool]]] = {}
+
+    def optional_bool(value: Any) -> bool | None:
+        return None if value is None else bool(value)
+
+    baseline_a: dict[str, dict[str, dict[str, bool | None]]] = {}
     for sample_name in SAMPLE_NAMES:
         baseline_a[sample_name] = {}
         for cost_name in COST_CONVENTIONS:
             panel = control_a_panel[sample_name][cost_name]
-            p_a = float(panel["primary_D_test"]["p_value"])
+            p_a_raw = panel["primary_D_test"].get("p_value")
+            p_a_le = (
+                None
+                if p_a_raw is None
+                else bool(float(p_a_raw) <= SIGNIFICANCE_LEVEL)
+            )
             raw = panel["raw_survival"]
             baseline_a[sample_name][cost_name] = {
-                "p_A_le_0_05": bool(p_a <= SIGNIFICANCE_LEVEL),
-                "survives_A_raw_level": bool(
-                    raw["raw_level"]["survives_A_raw_level"]
+                "p_A_le_0_05": p_a_le,
+                "survives_A_raw_level": optional_bool(
+                    raw["raw_level"].get("survives_A_raw_level")
                 ),
-                "survives_A_raw_log": bool(
-                    raw["raw_log"]["survives_A_raw_log"]
+                "survives_A_raw_log": optional_bool(
+                    raw["raw_log"].get("survives_A_raw_log")
                 ),
-                "raw_survives_A": bool(raw["raw_survives_A"]),
+                "raw_survives_A": optional_bool(raw.get("raw_survives_A")),
             }
-    baseline_b: dict[str, dict[str, bool]] = {}
+    baseline_b: dict[str, dict[str, bool | None]] = {}
     for sample_name in SAMPLE_NAMES:
         classification = control_b_panel["samples"][sample_name][
             "classification"
         ]
         baseline_b[sample_name] = {
-            "p_B_le_0_05": bool(classification["p_B_le_0_05"]),
-            "trigger": bool(classification["trigger"]),
+            "p_B_le_0_05": optional_bool(
+                classification.get("p_B_le_0_05")
+            ),
+            "trigger": optional_bool(classification.get("trigger")),
         }
 
+    undefined_comparisons: list[dict[str, Any]] = []
     cost_switches: list[dict[str, Any]] = []
     for sample_name in SAMPLE_NAMES:
         for variable in control_a_variables:
@@ -1873,6 +2527,17 @@ def _loo_classification_switches(
                 cost_name: baseline_a[sample_name][cost_name][variable]
                 for cost_name in COST_CONVENTIONS
             }
+            if any(value is None for value in values.values()):
+                undefined_comparisons.append(
+                    {
+                        "sample": sample_name,
+                        "variable": variable,
+                        "classification_group": "control_a",
+                        "values_by_cost": values,
+                        "reason": "classification boolean undefined for at least one cost convention due to unavailable denominator",
+                    }
+                )
+                continue
             if len(set(values.values())) > 1:
                 cost_switches.append(
                     {
@@ -1897,30 +2562,62 @@ def _loo_classification_switches(
                 current = omission["control_a"][cost_name]["classification"]
                 base = baseline_a[sample_name][cost_name]
                 for variable in control_a_variables:
-                    if bool(current[variable]) != bool(base[variable]):
+                    current_value = optional_bool(current.get(variable))
+                    base_value = base[variable]
+                    if current_value is None or base_value is None:
+                        undefined_comparisons.append(
+                            {
+                                "sample": sample_name,
+                                "cost_convention": cost_name,
+                                "omitted_cpa": cpa,
+                                "variable": variable,
+                                "baseline_value": base_value,
+                                "omitted_value": current_value,
+                                "classification_group": "control_a",
+                                "reason": "classification boolean undefined due to unavailable denominator",
+                            }
+                        )
+                        continue
+                    if current_value != base_value:
                         omission_switches.append(
                             {
                                 "sample": sample_name,
                                 "cost_convention": cost_name,
                                 "omitted_cpa": cpa,
                                 "variable": variable,
-                                "baseline_value": bool(base[variable]),
-                                "omitted_value": bool(current[variable]),
+                                "baseline_value": bool(base_value),
+                                "omitted_value": bool(current_value),
                                 "classification_group": "control_a",
                             }
                         )
             cb_current = omission["control_b_classification"]
             cb_base = baseline_b[sample_name]
             for variable in control_b_variables:
-                if bool(cb_current[variable]) != bool(cb_base[variable]):
+                current_value = optional_bool(cb_current.get(variable))
+                base_value = cb_base[variable]
+                if current_value is None or base_value is None:
+                    undefined_comparisons.append(
+                        {
+                            "sample": sample_name,
+                            "cost_convention": "not_cost_dependent",
+                            "omitted_cpa": cpa,
+                            "variable": variable,
+                            "baseline_value": base_value,
+                            "omitted_value": current_value,
+                            "classification_group": "control_b",
+                            "reason": "classification boolean undefined due to unavailable denominator",
+                        }
+                    )
+                    continue
+                if current_value != base_value:
                     omission_switches.append(
                         {
                             "sample": sample_name,
                             "cost_convention": "not_cost_dependent",
                             "omitted_cpa": cpa,
                             "variable": variable,
-                            "baseline_value": bool(cb_base[variable]),
-                            "omitted_value": bool(cb_current[variable]),
+                            "baseline_value": bool(base_value),
+                            "omitted_value": bool(current_value),
                             "classification_group": "control_b",
                         }
                     )
@@ -1933,7 +2630,7 @@ def _loo_classification_switches(
         | {item["variable"] for item in omission_switches}
     )
     switching = bool(cost_switches or omission_switches)
-    return {
+    result = {
         "baseline_control_a": baseline_a,
         "baseline_control_b": baseline_b,
         "control_a_variables": list(control_a_variables),
@@ -1946,12 +2643,36 @@ def _loo_classification_switches(
         "cost_convention_switch_exists": bool(cost_switches),
         "omission_switch_exists": bool(omission_switches),
     }
+    if undefined_comparisons:
+        result["undefined_comparisons"] = undefined_comparisons
+        result["comparisons_undefined"] = True
+    return result
 
 
 def _summarize_loo(
     loo_panel: dict[str, Any],
     switch_info: dict[str, Any],
 ) -> dict[str, Any]:
+    def value_range(values: list[Any]) -> dict[str, Any]:
+        defined = [float(value) for value in values if value is not None]
+        if len(defined) == len(values) and defined:
+            return {"min": float(min(defined)), "max": float(max(defined))}
+        if not defined:
+            return {
+                "min": None,
+                "max": None,
+                "defined": False,
+                "reason": "all entries undefined due to unavailable denominator",
+            }
+        return {
+            "min": float(min(defined)),
+            "max": float(max(defined)),
+            "defined": False,
+            "defined_count": len(defined),
+            "total_count": len(values),
+            "reason": "some entries undefined due to unavailable denominator",
+        }
+
     per_sample: dict[str, Any] = {}
     for sample_name in SAMPLE_NAMES:
         omissions = loo_panel["samples"][sample_name]["omissions"]
@@ -1983,14 +2704,8 @@ def _summarize_loo(
                 )
                 flip_map[variable] = flips
             control_a_ranges[cost_name] = {
-                "p_A": {
-                    "min": float(min(p_values)),
-                    "max": float(max(p_values)),
-                },
-                "D_observed": {
-                    "min": float(min(d_values)),
-                    "max": float(max(d_values)),
-                },
+                "p_A": value_range(p_values),
+                "D_observed": value_range(d_values),
                 "flips_by_variable": flip_map,
                 "switch_count": int(
                     sum(1 for item in sample_switch_items
@@ -2010,18 +2725,9 @@ def _summarize_loo(
                 p_values = [entry["D"]["p_value"] for entry in entries]
                 close_fractions = [entry["D"]["close_fraction"] for entry in entries]
                 control_b_ranges[family][matrix_name] = {
-                    "D_observed": {
-                        "min": float(min(d_observed)),
-                        "max": float(max(d_observed)),
-                    },
-                    "p_value": {
-                        "min": float(min(p_values)),
-                        "max": float(max(p_values)),
-                    },
-                    "close_fraction": {
-                        "min": float(min(close_fractions)),
-                        "max": float(max(close_fractions)),
-                    },
+                    "D_observed": value_range(d_observed),
+                    "p_value": value_range(p_values),
+                    "close_fraction": value_range(close_fractions),
                 }
         b_flips: dict[str, list[str]] = {}
         for variable in switch_info["control_b_variables"]:
@@ -2066,64 +2772,167 @@ def _build_interpretation(
     switch_info: dict[str, Any],
 ) -> dict[str, Any]:
     primary_a = control_a_panel["primary_21"]["C0"]
-    p_a = float(primary_a["primary_D_test"]["p_value"])
-    adjusted_ordinary = bool(p_a > SIGNIFICANCE_LEVEL)
-    p_a_le = bool(p_a <= SIGNIFICANCE_LEVEL)
+    p_a_raw = primary_a["primary_D_test"].get("p_value")
+    if p_a_raw is None:
+        p_a = None
+        a_reason = primary_a.get("reason") or (
+            primary_a.get("availability", {}).get(
+                "reason", "unavailable denominator"
+            )
+        )
+        adjusted_ordinary = None
+        p_a_le = None
+    else:
+        p_a = float(p_a_raw)
+        adjusted_ordinary = bool(p_a > SIGNIFICANCE_LEVEL)
+        p_a_le = bool(p_a <= SIGNIFICANCE_LEVEL)
+        a_reason = None
 
     primary_b_class = control_b_panel["samples"]["primary_21"]["classification"]
-    p_b = float(primary_b_class["p_B"])
-    b_unusual = bool(p_b <= SIGNIFICANCE_LEVEL)
-    p_b_le = bool(p_b <= SIGNIFICANCE_LEVEL)
-    unrestricted_same_direction = bool(
-        primary_b_class["unrestricted_same_direction"]
+    p_b_raw = primary_b_class.get("p_B")
+    if p_b_raw is None:
+        p_b = None
+        b_reason = primary_b_class.get(
+            "reason",
+            control_b_panel.get("reason", "unavailable denominator"),
+        )
+        b_unusual = None
+        p_b_le = None
+    else:
+        p_b = float(p_b_raw)
+        b_unusual = bool(p_b <= SIGNIFICANCE_LEVEL)
+        p_b_le = bool(p_b <= SIGNIFICANCE_LEVEL)
+        b_reason = None
+    usd_raw = primary_b_class.get("unrestricted_same_direction")
+    unrestricted_same_direction = (
+        None if usd_raw is None else bool(usd_raw)
     )
-    trigger = bool(p_b_le and unrestricted_same_direction)
+    if p_b_le is None or unrestricted_same_direction is None:
+        trigger = None
+        trigger_reason = (
+            b_reason
+            if b_reason is not None
+            else "unrestricted direction or p_B undefined"
+        )
+    else:
+        trigger = bool(p_b_le and unrestricted_same_direction)
+        trigger_reason = None
 
     raw_survival = primary_a["raw_survival"]
-    raw_survives_a = bool(raw_survival["raw_survives_A"])
-    survives_level = bool(
-        raw_survival["raw_level"]["survives_A_raw_level"]
+    raw_survives_a = (
+        None
+        if raw_survival.get("raw_survives_A") is None
+        else bool(raw_survival["raw_survives_A"])
     )
-    survives_log = bool(raw_survival["raw_log"]["survives_A_raw_log"])
+    survives_level = (
+        None
+        if raw_survival["raw_level"].get("survives_A_raw_level") is None
+        else bool(raw_survival["raw_level"]["survives_A_raw_level"])
+    )
+    survives_log = (
+        None
+        if raw_survival["raw_log"].get("survives_A_raw_log") is None
+        else bool(raw_survival["raw_log"]["survives_A_raw_log"])
+    )
 
-    dstar_g = control_b_internal["full_dstar"][
-        ("primary_21", "within_stratum_primary", "G")
-    ]
-    dstar_i = control_b_internal["full_dstar"][(
-        "primary_21",
-        "within_stratum_primary",
-        "I",
-    )]
-    direct_disp = control_b_internal["direct_disp"]["within_stratum_primary"]
-    primary_g = control_b_panel["samples"]["primary_21"][
-        "within_stratum_primary"
-    ]["G"]
-    d_obs = float(primary_g["D"]["observed"])
-    close_fraction = float(primary_g["D"]["close_fraction"])
-    many_draws_close = bool(close_fraction >= CLOSE_FRACTION_THRESHOLD)
-    median_gap = float(primary_g["D"]["median_gap"])
-    null_quantiles = {
-        "2.5": float(primary_g["D"]["quantiles"]["2.5"]),
-        "50": float(primary_g["D"]["quantiles"]["50"]),
-        "97.5": float(primary_g["D"]["quantiles"]["97.5"]),
-    }
-    propagation_reduction_count = int(np.sum(dstar_g < direct_disp))
-    propagation_reduction_fraction = float(
-        propagation_reduction_count
-    ) / float(DRAW_COUNT)
-    direct_minus_g = direct_disp - dstar_g
-    direct_minus_g_quantiles = _quantile_dict(direct_minus_g)
-    direct_minus_g_median = float(np.median(direct_minus_g))
-    i_minus_g = dstar_i - dstar_g
-    i_minus_g_quantiles = _quantile_dict(i_minus_g)
-    i_minus_g_median = float(np.median(i_minus_g))
+    if not control_b_internal.get("defined", True):
+        internal_reason = control_b_internal.get(
+            "reason", "unavailable denominator"
+        )
+        d_obs = None
+        close_fraction = None
+        many_draws_close = None
+        median_gap = None
+        null_quantiles = {"2.5": None, "50": None, "97.5": None}
+        propagation_reduction_count = None
+        propagation_reduction_fraction = None
+        direct_minus_g_quantiles = {
+            "2.5": None,
+            "50": None,
+            "97.5": None,
+        }
+        direct_minus_g_median = None
+        i_minus_g_quantiles = {"2.5": None, "50": None, "97.5": None}
+        i_minus_g_median = None
+    else:
+        internal_reason = None
+        dstar_g = control_b_internal["full_dstar"][
+            ("primary_21", "within_stratum_primary", "G")
+        ]
+        dstar_i = control_b_internal["full_dstar"][(
+            "primary_21",
+            "within_stratum_primary",
+            "I",
+        )]
+        direct_disp = control_b_internal["direct_disp"]["within_stratum_primary"]
+        primary_g = control_b_panel["samples"]["primary_21"][
+            "within_stratum_primary"
+        ]["G"]
+        d_obs = float(primary_g["D"]["observed"])
+        close_fraction = float(primary_g["D"]["close_fraction"])
+        many_draws_close = bool(close_fraction >= CLOSE_FRACTION_THRESHOLD)
+        median_gap = float(primary_g["D"]["median_gap"])
+        null_quantiles = {
+            "2.5": float(primary_g["D"]["quantiles"]["2.5"]),
+            "50": float(primary_g["D"]["quantiles"]["50"]),
+            "97.5": float(primary_g["D"]["quantiles"]["97.5"]),
+        }
+        propagation_reduction_count = int(np.sum(dstar_g < direct_disp))
+        propagation_reduction_fraction = float(
+            propagation_reduction_count
+        ) / float(DRAW_COUNT)
+        direct_minus_g = direct_disp - dstar_g
+        direct_minus_g_quantiles = _quantile_dict(direct_minus_g)
+        direct_minus_g_median = float(np.median(direct_minus_g))
+        i_minus_g = dstar_i - dstar_g
+        i_minus_g_quantiles = _quantile_dict(i_minus_g)
+        i_minus_g_median = float(np.median(i_minus_g))
 
     rows: list[dict[str, Any]] = []
-    r1 = bool(raw_survives_a and adjusted_ordinary)
-    r2 = bool((not b_unusual) and many_draws_close)
-    r3 = bool(b_unusual and adjusted_ordinary)
-    r4 = bool(b_unusual and (not adjusted_ordinary))
-    r5 = bool(switch_info["any_switch"])
+    r1 = (
+        None
+        if raw_survives_a is None or adjusted_ordinary is None
+        else bool(raw_survives_a and adjusted_ordinary)
+    )
+    r2 = (
+        None
+        if b_unusual is None or many_draws_close is None
+        else bool((not b_unusual) and many_draws_close)
+    )
+    r3 = (
+        None
+        if b_unusual is None or adjusted_ordinary is None
+        else bool(b_unusual and adjusted_ordinary)
+    )
+    r4 = (
+        None
+        if b_unusual is None or adjusted_ordinary is None
+        else bool(b_unusual and (not adjusted_ordinary))
+    )
+    undefined_comparisons = switch_info.get("undefined_comparisons", [])
+    if undefined_comparisons:
+        r5 = None
+        r5_reason = (
+            "classification comparison undefined due to unavailable denominator"
+        )
+    else:
+        r5 = bool(switch_info["any_switch"])
+        r5_reason = None
+    row_reasons = {
+        "R1": a_reason or (
+            "raw survival or adjusted control A boolean undefined"
+        ),
+        "R2": b_reason or internal_reason or (
+            "control B boolean undefined"
+        ),
+        "R3": b_reason or a_reason or (
+            "control B or control A boolean undefined"
+        ),
+        "R4": b_reason or a_reason or (
+            "control B or control A boolean undefined"
+        ),
+        "R5": r5_reason,
+    }
     conditions = {
         "R1": {
             "raw_survives_A": raw_survives_a,
@@ -2156,16 +2965,111 @@ def _build_interpretation(
     }
     applicable_map = {"R1": r1, "R2": r2, "R3": r3, "R4": r4, "R5": r5}
     for row_id, finding, interpretation in INTERPRETATION_ROWS:
-        rows.append(
-            {
-                "id": row_id,
-                "finding": finding,
-                "interpretation": interpretation,
-                "applicable": bool(applicable_map[row_id]),
-                "conditions": conditions[row_id],
-            }
+        applicable_value = applicable_map[row_id]
+        row: dict[str, Any] = {
+            "id": row_id,
+            "finding": finding,
+            "interpretation": interpretation,
+            "applicable": (
+                None if applicable_value is None else bool(applicable_value)
+            ),
+            "conditions": conditions[row_id],
+        }
+        if applicable_value is None:
+            row["undefined_reason"] = row_reasons[row_id]
+        rows.append(row)
+    applicable_rows = [
+        row["id"] for row in rows if row["applicable"] is True
+    ]
+
+    median_unrestricted_raw = primary_b_class.get("unrestricted_D_median")
+    median_unrestricted_value = (
+        None
+        if median_unrestricted_raw is None
+        else float(median_unrestricted_raw)
+    )
+    many_draws_block: dict[str, Any] = {
+        "close_fraction": close_fraction,
+        "close_fraction_definition": "#{D* <= D_obs}/9999",
+        "many_draws_close": many_draws_close,
+        "close_fraction_threshold": CLOSE_FRACTION_THRESHOLD,
+        "median_gap": median_gap,
+        "null_quantiles": null_quantiles,
+        "propagation_reduction_fraction": propagation_reduction_fraction,
+        "propagation_reduction_count": propagation_reduction_count,
+        "propagation_reduction_formula": "#{D_G* < sd(log b)}/9999 with sd(log b) over all 74 suppliers",
+        "sd_log_b_minus_D_G_star": {
+            "median": direct_minus_g_median,
+            "quantiles": direct_minus_g_quantiles,
+            "note": "positive values are propagation reductions",
+        },
+        "D_I_star_minus_D_G_star": {
+            "median": i_minus_g_median,
+            "quantiles": i_minus_g_quantiles,
+        },
+    }
+    if many_draws_close is None:
+        many_draws_block["defined"] = False
+        many_draws_block["reason"] = (
+            internal_reason
+            or b_reason
+            or "control B values undefined due to unavailable denominator"
         )
-    applicable_rows = [row["id"] for row in rows if row["applicable"]]
+    trigger_block: dict[str, Any] = {
+        "p_B_le_0_05": p_b_le,
+        "unrestricted_same_direction": unrestricted_same_direction,
+        "trigger": trigger,
+    }
+    if trigger is None:
+        trigger_block["defined"] = False
+        trigger_block["reason"] = (
+            trigger_reason or "trigger undefined due to unavailable denominator"
+        )
+    classification: dict[str, Any] = {
+        "p_A": p_a,
+        "p_A_le_0_05": p_a_le,
+        "adjusted_ordinary": adjusted_ordinary,
+        "p_B": p_b,
+        "p_B_le_0_05": p_b_le,
+        "B_unusual": b_unusual,
+        "D_obs_primary_control_b": d_obs,
+        "median_unrestricted_D_star": median_unrestricted_value,
+        "unrestricted_same_direction": unrestricted_same_direction,
+        "raw_survives_A": raw_survives_a,
+        "raw_survival": raw_survival,
+        "many_draws_close": many_draws_block,
+        "trigger": trigger_block,
+    }
+    if p_a is None:
+        classification["p_A_reason"] = a_reason
+    if p_a_le is None:
+        classification["p_A_le_0_05_reason"] = a_reason
+    if adjusted_ordinary is None:
+        classification["adjusted_ordinary_reason"] = a_reason
+    if p_b is None:
+        classification["p_B_reason"] = b_reason
+    if p_b_le is None:
+        classification["p_B_le_0_05_reason"] = b_reason
+    if b_unusual is None:
+        classification["B_unusual_reason"] = b_reason
+    if d_obs is None:
+        classification["D_obs_primary_control_b_reason"] = (
+            internal_reason
+            or b_reason
+            or "control B observed D undefined"
+        )
+    if median_unrestricted_value is None:
+        classification["median_unrestricted_D_star_reason"] = (
+            b_reason or "unrestricted control B median undefined"
+        )
+    if unrestricted_same_direction is None:
+        classification["unrestricted_same_direction_reason"] = (
+            b_reason or "unrestricted direction undefined"
+        )
+    if raw_survives_a is None:
+        classification["raw_survives_A_reason"] = a_reason
+    if trigger is None:
+        classification["trigger_reason"] = trigger_block["reason"]
 
     return {
         "primary_specification": {
@@ -2174,46 +3078,7 @@ def _build_interpretation(
             "control_a": "PCG64 seed 3519 permutations of x = log(V/C) on primary_21 and C0; lower-tail D test",
             "control_b": "PCG64 seed 3520 within_stratum_primary permutations of ell with full G on primary_21; cost convention does not enter B",
         },
-        "classification": {
-            "p_A": p_a,
-            "p_A_le_0_05": p_a_le,
-            "adjusted_ordinary": adjusted_ordinary,
-            "p_B": p_b,
-            "p_B_le_0_05": p_b_le,
-            "B_unusual": b_unusual,
-            "D_obs_primary_control_b": d_obs,
-            "median_unrestricted_D_star": float(
-                primary_b_class["unrestricted_D_median"]
-            ),
-            "unrestricted_same_direction": unrestricted_same_direction,
-            "raw_survives_A": raw_survives_a,
-            "raw_survival": raw_survival,
-            "many_draws_close": {
-                "close_fraction": close_fraction,
-                "close_fraction_definition": "#{D* <= D_obs}/9999",
-                "many_draws_close": many_draws_close,
-                "close_fraction_threshold": CLOSE_FRACTION_THRESHOLD,
-                "median_gap": median_gap,
-                "null_quantiles": null_quantiles,
-                "propagation_reduction_fraction": propagation_reduction_fraction,
-                "propagation_reduction_count": propagation_reduction_count,
-                "propagation_reduction_formula": "#{D_G* < sd(log b)}/9999 with sd(log b) over all 74 suppliers",
-                "sd_log_b_minus_D_G_star": {
-                    "median": direct_minus_g_median,
-                    "quantiles": direct_minus_g_quantiles,
-                    "note": "positive values are propagation reductions",
-                },
-                "D_I_star_minus_D_G_star": {
-                    "median": i_minus_g_median,
-                    "quantiles": i_minus_g_quantiles,
-                },
-            },
-            "trigger": {
-                "p_B_le_0_05": p_b_le,
-                "unrestricted_same_direction": unrestricted_same_direction,
-                "trigger": trigger,
-            },
-        },
+        "classification": classification,
         "rows": rows,
         "applicable_rows": applicable_rows,
         "switch_details": switch_info,
@@ -2257,20 +3122,29 @@ def _load_design() -> dict[str, Any]:
     g_matrix = np.asarray(tables.G, dtype=float)
     v_embodied = np.asarray(tables.v, dtype=float)
     h_embodied = np.asarray(tables.H, dtype=float)
-    if not np.all(np.isfinite(p)) or np.any(p <= 0.0):
-        raise RuntimeError("P has nonpositive or non-finite entries")
-    if not np.all(np.isfinite(h)) or np.any(h <= 0.0):
-        raise RuntimeError("h has nonpositive or non-finite entries")
-    if not np.all(np.isfinite(h_embodied)) or np.any(h_embodied <= 0.0):
-        raise RuntimeError("H has nonpositive or non-finite entries")
-    if not np.allclose(ell, h / p, rtol=0.0, atol=0.0):
-        raise RuntimeError("tables.ell does not equal h/P")
+    valid_p = np.isfinite(p) & (p > 0.0)
+    valid_h = np.isfinite(h) & (h > 0.0)
+    check_mask = valid_p & valid_h
+    if np.all(check_mask):
+        if not np.allclose(ell, h / p, rtol=0.0, atol=0.0):
+            raise RuntimeError("tables.ell does not equal h/P")
+    elif np.any(check_mask):
+        ratio = h[check_mask] / p[check_mask]
+        if not np.allclose(ell[check_mask], ratio, rtol=0.0, atol=0.0):
+            raise RuntimeError("tables.ell does not equal h/P")
     alpha_numerator = float(np.sum(p[primary_idx]))
     alpha_denominator = float(np.sum(h_embodied[primary_idx]))
-    alpha = alpha_numerator / alpha_denominator
-    v_value = alpha * h_embodied
-    if not np.all(np.isfinite(v_value)) or np.any(v_value <= 0.0):
-        raise RuntimeError("V has nonpositive or non-finite entries")
+    if (
+        math.isfinite(alpha_numerator)
+        and math.isfinite(alpha_denominator)
+        and alpha_denominator != 0.0
+    ):
+        alpha = alpha_numerator / alpha_denominator
+        with np.errstate(all="ignore"):
+            v_value = alpha * h_embodied
+    else:
+        alpha = float("nan")
+        v_value = np.full_like(h_embodied, np.nan, dtype=float)
 
     costs = {
         "C0": np.asarray(tables.C0, dtype=float),
@@ -2280,8 +3154,6 @@ def _load_design() -> dict[str, Any]:
     for name, values in costs.items():
         if values.shape != (74,):
             raise RuntimeError(f"cost vector {name} has wrong shape")
-        if not np.all(np.isfinite(values)) or np.any(values <= 0.0):
-            raise RuntimeError(f"cost vector {name} has nonpositive or non-finite entries")
 
     strata = np.asarray(tables.strata, dtype=int)
     if strata.shape != (74,):
@@ -2419,42 +3291,85 @@ def build_scorecard() -> dict[str, Any]:
             omission = loo_panel["samples"][sample_name]["omissions"][cpa]
             for cost_name in COST_CONVENTIONS:
                 c_vec = costs[cost_name]
-                e2_sub = _e2_block(
-                    idx_sub,
-                    codes,
-                    p_all,
-                    v_all,
-                    c_vec,
-                    sample_name,
-                    cost_name,
-                    include_membership=False,
-                )
-                control_a_sub = _control_a_reduced_block(
-                    idx_sub,
-                    sample_name,
-                    cost_name,
-                    c_vec,
-                    p_all,
-                    v_all,
-                    reduced_draws,
-                    e2_sub,
-                )
+                parent_e2 = e2_panel[sample_name][cost_name]
+                if not parent_e2["availability"]["all_scored_denominators_positive"]:
+                    parent_obs = parent_e2.get(
+                        "unavailable_observations",
+                        parent_e2["availability"].get(
+                            "unavailable_observations", []
+                        ),
+                    )
+                    parent_reason = parent_e2["availability"].get(
+                        "reason", "unavailable denominator"
+                    )
+                    e2_sub = _undefined_e2_block(
+                        idx_sub,
+                        codes,
+                        sample_name,
+                        cost_name,
+                        parent_obs,
+                        parent_reason,
+                        include_membership=False,
+                    )
+                    control_a_sub = _undefined_control_a_reduced_block(
+                        sample_name,
+                        cost_name,
+                        int(idx_sub.size),
+                        e2_sub,
+                    )
+                else:
+                    e2_sub = _e2_block(
+                        idx_sub,
+                        codes,
+                        p_all,
+                        v_all,
+                        c_vec,
+                        sample_name,
+                        cost_name,
+                        include_membership=False,
+                    )
+                    control_a_sub = _control_a_reduced_block(
+                        idx_sub,
+                        sample_name,
+                        cost_name,
+                        c_vec,
+                        p_all,
+                        v_all,
+                        reduced_draws,
+                        e2_sub,
+                    )
                 omission["control_a"][cost_name] = {
                     "e2": e2_sub,
                     "control_a": control_a_sub,
                     "classification": control_a_sub["classification"],
                 }
 
-    control_b_panel, control_b_internal = _build_control_b(
-        codes,
-        sample_indices,
-        design["ell"],
-        design["G"],
-        design["A"],
-        draws_b,
-        draws_b_meta,
-        loo_panel,
+    control_b_observations = _control_b_unavailable_observations(
+        codes, p_all, design["ell"]
     )
+    if control_b_observations:
+        control_b_panel = _undefined_control_b_panel(
+            codes,
+            sample_indices,
+            draws_b_meta,
+            loo_panel,
+            control_b_observations,
+        )
+        control_b_internal = {
+            "defined": False,
+            "reason": _unavailable_reason(control_b_observations),
+        }
+    else:
+        control_b_panel, control_b_internal = _build_control_b(
+            codes,
+            sample_indices,
+            design["ell"],
+            design["G"],
+            design["A"],
+            draws_b,
+            draws_b_meta,
+            loo_panel,
+        )
     overlap = _build_overlap_diagnostics(
         codes,
         sample_indices,
@@ -2477,15 +3392,39 @@ def build_scorecard() -> dict[str, Any]:
         tables, validation, codes
     )
 
-    alpha_block = {
-        "value": float(design["alpha"]),
-        "formula": "sum_{i in primary_21} P_i / sum_{i in primary_21} H_i",
-        "primary_sample": "primary_21",
-        "frozen_scalar": True,
-        "numerator_sum_P_primary_21": float(design["alpha_numerator"]),
-        "denominator_sum_H_primary_21": float(design["alpha_denominator"]),
-        "applied_to": "V = alpha * H on all 74 products and both scoring panels",
-    }
+    alpha_value = float(design["alpha"])
+    alpha_numerator_value = float(design["alpha_numerator"])
+    alpha_denominator_value = float(design["alpha_denominator"])
+    if math.isfinite(alpha_value):
+        alpha_block = {
+            "value": alpha_value,
+            "formula": "sum_{i in primary_21} P_i / sum_{i in primary_21} H_i",
+            "primary_sample": "primary_21",
+            "frozen_scalar": True,
+            "numerator_sum_P_primary_21": alpha_numerator_value,
+            "denominator_sum_H_primary_21": alpha_denominator_value,
+            "applied_to": "V = alpha * H on all 74 products and both scoring panels",
+        }
+    else:
+        alpha_block = {
+            "value": None,
+            "formula": "sum_{i in primary_21} P_i / sum_{i in primary_21} H_i",
+            "primary_sample": "primary_21",
+            "frozen_scalar": True,
+            "numerator_sum_P_primary_21": (
+                alpha_numerator_value
+                if math.isfinite(alpha_numerator_value)
+                else None
+            ),
+            "denominator_sum_H_primary_21": (
+                alpha_denominator_value
+                if math.isfinite(alpha_denominator_value)
+                else None
+            ),
+            "applied_to": "V = alpha * H on all 74 products and both scoring panels",
+            "defined": False,
+            "reason": "alpha unavailable: primary P or H nonpositive or non-finite",
+        }
 
     validation_prov = validation["provenance"]
     provenance = {
@@ -2583,7 +3522,37 @@ def build_scorecard() -> dict[str, Any]:
         "unresolved_issues": list(UNRESOLVED_ISSUES),
     }
 
-    return {
+    aggregate_observations: list[dict[str, Any]] = []
+    seen_observations: set[tuple[Any, ...]] = set()
+    for sample_name in SAMPLE_NAMES:
+        for cost_name in COST_CONVENTIONS:
+            block = e2_panel[sample_name][cost_name]
+            for obs in block.get("unavailable_observations", []):
+                key = (
+                    obs.get("denominator"),
+                    obs.get("product"),
+                    obs.get("sample"),
+                    obs.get("cost_convention"),
+                    obs.get("value"),
+                    obs.get("reason"),
+                )
+                if key not in seen_observations:
+                    seen_observations.add(key)
+                    aggregate_observations.append(obs)
+    for obs in control_b_observations:
+        key = (
+            obs.get("denominator"),
+            obs.get("product"),
+            obs.get("sample"),
+            obs.get("cost_convention"),
+            obs.get("value"),
+            obs.get("reason"),
+        )
+        if key not in seen_observations:
+            seen_observations.add(key)
+            aggregate_observations.append(obs)
+
+    scorecard: dict[str, Any] = {
         "schema_version": 1,
         "title": "Austrian diagnostic under both controls",
         "provenance": provenance,
@@ -2600,6 +3569,9 @@ def build_scorecard() -> dict[str, Any]:
         "loo": loo_panel,
         "interpretation": interpretation,
     }
+    if aggregate_observations:
+        scorecard["unavailable_observations"] = aggregate_observations
+    return scorecard
 
 
 def _fmt(value: Any) -> str:
@@ -2645,6 +3617,36 @@ def build_report(scorecard: dict[str, Any]) -> str:
         "arrays are not stored."
     )
     add("")
+    unavailable_top = scorecard.get("unavailable_observations")
+    if unavailable_top:
+        add("## Unavailable denominator observations")
+        add("")
+        add(
+            "A scored denominator P, V or C was nonpositive or non-finite for "
+            "the listed product and cost convention. The observation is marked "
+            "unavailable; no log is taken of it, no division is performed by it, "
+            "and no epsilon, imputation or substitution is applied. Dependent "
+            "statistics, regressions, flags, control panels and interpretation "
+            "booleans are reported undefined with the stated reason."
+        )
+        add("")
+        lines.extend(
+            _table(
+                ["denominator", "product", "sample", "cost", "value", "reason"],
+                [
+                    [
+                        str(item["denominator"]),
+                        f"`{item['product']}`",
+                        str(item["sample"]),
+                        str(item["cost_convention"]),
+                        _fmt(item["value"]),
+                        str(item["reason"]),
+                    ]
+                    for item in unavailable_top
+                ],
+            )
+        )
+        add("")
     add("## Scope, warnings and limits")
     add("")
     for item in scorecard["limits"]:
