@@ -43,7 +43,7 @@ inductive Activity (t : BTree) : Type
   | split : Internal t → Activity t
   | technique : Leaf t → Activity t
 
-def Leaf.leafEquiv : PUnit ≃ Leaf .leaf where
+def Leaf.leafEquiv : PUnit.{0} ≃ Leaf .leaf where
   toFun _ := .here
   invFun _ := PUnit.unit
   left_inv _ := rfl
@@ -60,14 +60,14 @@ def Leaf.nodeEquivSum {l r : BTree} : Leaf (.node l r) ≃ Leaf l ⊕ Leaf r whe
   right_inv x := by rcases x with y | y <;> rfl
 
 def Leaf.fintype : (t : BTree) → Fintype (Leaf t)
-  | .leaf => Fintype.ofEquiv PUnit Leaf.leafEquiv
+  | .leaf => Fintype.ofEquiv PUnit.{0} Leaf.leafEquiv
   | .node l r =>
       haveI := Leaf.fintype l
       haveI := Leaf.fintype r
       Fintype.ofEquiv (Leaf l ⊕ Leaf r) Leaf.nodeEquivSum.symm
 
 def Internal.rootEquivSum {l r : BTree} :
-    Internal (.node l r) ≃ PUnit ⊕ (Internal l ⊕ Internal r) where
+    Internal (.node l r) ≃ PUnit.{0} ⊕ (Internal l ⊕ Internal r) where
   toFun
     | .root => Sum.inl PUnit.unit
     | .left x => Sum.inr (Sum.inl x)
@@ -84,11 +84,11 @@ def Internal.fintype : (t : BTree) → Fintype (Internal t)
   | .node l r =>
       haveI := Internal.fintype l
       haveI := Internal.fintype r
-      Fintype.ofEquiv (PUnit ⊕ (Internal l ⊕ Internal r))
+      Fintype.ofEquiv (PUnit.{0} ⊕ (Internal l ⊕ Internal r))
         Internal.rootEquivSum.symm
 
 def Activity.sumEquiv (t : BTree) :
-    Activity t ≃ PUnit ⊕ (Internal t ⊕ Leaf t) where
+    Activity t ≃ PUnit.{0} ⊕ (Internal t ⊕ Leaf t) where
   toFun
     | .root => Sum.inl PUnit.unit
     | .split v => Sum.inr (Sum.inl v)
@@ -101,7 +101,7 @@ def Activity.sumEquiv (t : BTree) :
   right_inv x := by rcases x with u | (v | x) <;> rfl
 
 def Activity.fintype (t : BTree) : Fintype (Activity t) :=
-  Fintype.ofEquiv (PUnit ⊕ (Internal t ⊕ Leaf t)) (Activity.sumEquiv t).symm
+  Fintype.ofEquiv (PUnit.{0} ⊕ (Internal t ⊕ Leaf t)) (Activity.sumEquiv t).symm
 
 instance (t : BTree) : Fintype (Leaf t) := Leaf.fintype t
 instance (t : BTree) : Fintype (Internal t) := Internal.fintype t
