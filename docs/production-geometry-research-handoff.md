@@ -155,6 +155,8 @@ Prove $K=\{q\ge0:q^\top d\le C(d)\ \forall d\ge0\}$ by separation. When separati
 
 For an instructive example compare $P=[0,1]^2$ with $P'=\{0\le p_1\le p_2\le1\}$. Adding the activity that converts good 2 into good 1 with zero labour imposes $p_1\le p_2$. Both sets have the same greatest element, so they give the same cost on all nonnegative orders. The conversion opportunities differ. Record which observations would reveal the difference, such as a demand combined with an initial endowment.
 
+**Status.** Proved in `LeanMarx/Production/Observable.lean` (`downwardClosure_eq_observableSet`) for nonempty compact **convex** $P$; convexity is necessary, since $P=\{(1,0),(0,1)\}$ and $q=(\tfrac12,\tfrac12)$ violate the equality. The square and triangle example is `LeanMarx/Production/Indistinguishable.lean`.
+
 ### Recover higher-order constraints
 
 For a fixed $k$, define the largest price set consistent with all sparse orders by
@@ -168,11 +170,15 @@ Equivalently, test membership in every coordinate projection of $K$ onto $k$ coo
 
 **Research target.** Relate this minimum sufficient $k$ to the structure of the original production network. Start with joint-output activities and no intermediate inputs. Then allow intermediate goods and project away their prices. A recipe with few outputs can hide a large joint activity after elimination. Test this by producing one intermediate for $k$ units of labour and recursively splitting it into two children at zero labour until there are $n$ final goods. Retain the single-good techniques. Check whether the projected economy reproduces the capped cube, then repeat with positive splitting costs.
 
+**Status.** With zero splitting cost the projected economy is exactly the capped cube for every binary tree (`tree_projection_eq_cappedCube` in `LeanMarx/Production/HiddenIntermediates.lean`), although every activity has at most two outputs; a bound on outputs per technique therefore does not survive elimination of intermediates. `experiments/hidden_intermediates/` (root labour fixed at 1, $n\le8$) finds the minimum sufficient order is $n$ for $c<1$ and 1 for $c=1$, for balanced, caterpillar and cyclic trees alike; with this metric (largest facet support) tree shape made no difference in the cases run.
+
 ### Distances between bundles
 
 Study $d_P(x,y)=\max_{p\in P}|p^\top(x-y)|$. Prove the triangle inequality and describe its kernel as the orthogonal complement of the span of $P$. For finite activity systems the induced norm on the quotient is polyhedral. In dimension at least two its unit ball cannot be an ellipsoid. Take $x=(2,0)$ and $y=(0,1)$ in the example above. The square gives distance 2, attained at $(1,0)$. The triangle $p_1\le p_2$ gives distance 1. Thus even complete knowledge of positive demand costs leaves some distances between bundles undetermined.
 
 For the transport special case, a unit conversion $i\to j$ costing $c_{ij}$ imposes $p_j-p_i\le c_{ij}$. On a finite strongly connected network with nonnegative costs, the largest feasible spread $p_t-p_s$ is the shortest directed distance. Fix $p_s=0$ and use distances from $s$ as a witness. This model allows conversion of an existing unit. Pure transport alone cannot supply arbitrary positive final demand from zero stocks.
+
+**Status.** The bundle distance results are in `LeanMarx/Production/Indistinguishable.lean`; the transport theorem is `transport_spread_eq_distance` in `LeanMarx/Production/Transport.lean`.
 
 ## 5. Beyond simultaneous linear production
 

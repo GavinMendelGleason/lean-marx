@@ -8,10 +8,15 @@ Leontief model is the special case `B = I`; the single-output choice-of-techniqu
 setting (the non-substitution theorem) lies between the general model and Leontief.
 
 The production-geometry Lean modules are `LeanMarx.Production.Basic` (model and
-cost functions), `LeanMarx.Production.SparseBound` (sparse-order bound) and
-`LeanMarx.Production.SharpExample` (capped-cube example), all in namespace
-`LeanMarx.Production`, and `LeanMarx.Production.Leontief` (Leontief baseline) in
-namespace `LeanMarx.Leontief`.
+cost functions), `LeanMarx.Production.SparseBound` (sparse-order bound),
+`LeanMarx.Production.SharpExample` (capped-cube example),
+`LeanMarx.Production.Observable` (observable price set),
+`LeanMarx.Production.Indistinguishable` (indistinguishable economies and bundle
+distances), `LeanMarx.Production.HiddenIntermediates` (binary splitting trees),
+`LeanMarx.Production.Transport` (transport spreads) and
+`LeanMarx.Production.AdditiveError` (error of the additive valuation), all in
+namespace `LeanMarx.Production`, and `LeanMarx.Production.Leontief` (Leontief
+baseline) in namespace `LeanMarx.Leontief`.
 
 ## Symbols
 
@@ -57,6 +62,11 @@ namespace `LeanMarx.Leontief`.
 - `LeanMarx.Leontief` (F2, Leontief baseline and one-valuation diagnostic): the `B = I` special case of `ProductionModel`, with `A ≥ 0`, `(I - Aᵀ)` invertible and inverse nonnegative; `p* = (I - Aᵀ)⁻¹ℓ` is the greatest price (`leontief_greatest_price`) and `C(d) = p*ᵀ d` for `d ≥ 0` (`leontiefCost_eq_dot`). The compact-price diagnostic (`one_valuation_diagnostic`) uses the support function of a compact price set; witnesses are `twoGood_witness` and `one_valuation_witness`.
 - `LeanMarx.Production.SparseBound` (F3, sparse bound; `cost_le_sum_of_le`, `sum_restrict_powersetCard`, `sparse_bound`, `sparse_bound_symm`, witness `sparse_bound_economyOne`): general `CostFunction n` pairs `C, D` (not necessarily derived from a price set), agreeing on every nonnegative demand with `(support z).card ≤ k`; uses `restrict d S` and Finset sums over `k`-subsets. The public statement is `k * C d ≤ n * D d` (and the symmetric `k * D d ≤ n * C d`) for every nonnegative `d`, with explicit casts between integer and real arithmetic.
 - `LeanMarx.Production.SharpExample` (F4, sharp example; `economyTwoCost_eq_economyOneCost`, `economyTwoCost_one`, `sharp_example`, `table_n3_k2`): Economy I is `economyOneCost n` with admissible price set `P_I = [0,1]^n` and cost `C_I` equal to the sum of quantities; Economy II is the support function of `P_II = {p ∈ [0,1]^n : Σ_i p_i ≤ k}` with cost `C_II`. Both are `CostFunction n` values (PCOST), agree on demands with support size at most `k`, and have `C_I(1) = n`, `C_II(1) = k`. The `n = 3, k = 2` table in handoff section 2 is F4/F5 context: F4 proves the sharpness values and the table rows (`table_n3_k2`, with `vec3`) and F5 reproduces the table numerically.
+- `LeanMarx.Production.Observable` (`downwardClosure_eq_observableSet`, `P_downwardClosure_eq_observableSet`): for a nonempty compact convex `P ⊆ ℝⁿ≥0` with support function `C = support P`, the downward closure `K = downwardClosure P = {q ≥ 0 : ∃ p ∈ P, q ≤ p}` equals `observableSet P = {q ≥ 0 : ∀ d ≥ 0, qᵀd ≤ C(d)}`. Convexity is necessary: `P = {(1,0),(0,1)}` and `q = (1/2,1/2)` violate the equality. The `ProductionModel` instance assumes a bounded admissible set.
+- `LeanMarx.Production.Indistinguishable` (`conversionModel_P_eq_trianglePriceSet`, `priceSupport_square_eq_conversion`, `bundleDistance_square`, `bundleDistance_conversion`, `bundleKernel_eq_orthogonalComplement`): `P = [0,1]²` and the triangle `P' = {0 ≤ p₁ ≤ p₂ ≤ 1}`, the admissible set of `conversionModel` (zero-labour conversion of good 2 into good 1), have equal support functions on `d ≥ 0`. `bundleDistance P x y = max_{p∈P} |pᵀ(x − y)|` is a seminorm distance whose kernel is the orthogonal complement of `span P`; it is `2` for `P` and `1` for `P'` at `x = (2,0)`, `y = (0,1)`.
+- `LeanMarx.Production.HiddenIntermediates` (`tree_projection_eq_cappedCube`, `treeModel_atMostTwoOutputs`, `balanced4_witness`): for a binary tree `t : BTree` with `n = t.leafCount` leaves, `treeModel t k` has a root activity making the root intermediate for `k` labour, a zero-labour split of each internal node into its two children, and a labour-1 technique for each leaf. `leafProjection` of its admissible set onto the leaves is `cappedCube n k`, while every activity has at most two outputs.
+- `LeanMarx.Production.Transport` (`transport_spread_eq_distance`, `threeNodeCycle_witness`): a `TransportNetwork` with costs `c_ij ≥ 0`, `FeasiblePrice` meaning `p_j − p_i ≤ c_ij`, `distance` the infimum of `Walk.cost`; on a strongly connected network `sSup (spreadSet N s t) = distance N s t`, attained by `distanceFrom N s`.
+- `LeanMarx.Production.AdditiveError` (`additiveError_bound`, `additiveError_cappedCube`, `cappedCube_sharp_eq`, `additiveError_eq_zero_iff_forall`): for nonempty compact `P` with `u = supportVector P` and `Δ = additiveError P = Σ uᵢ − C(1)`, `0 ≤ uᵀd − C(d) ≤ ‖d‖ · Δ` for `d ≥ 0` (`‖·‖` is the sup norm); equality `n − k` for the capped cube at `d = 1`; `Δ = 0` exactly when `C` is additive on `d ≥ 0`. `C` is the support function; reading it as a minimum labour cost rests on LP duality, checked numerically but not proved in Lean.
 - F5 (LP experiment): the concrete matrix `[I_n | 1]` and labour vector `(1,…,1,k)` for Economy II, used in the Python driver; its objective values agree with the Economy I/Economy II costs `C_I`, `C_II` above, including the `n = 3, k = 2` table context.
 
 ## Restrictions and support identities
