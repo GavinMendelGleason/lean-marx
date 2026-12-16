@@ -18,7 +18,7 @@
           # build, so a differently linked Lean cannot load the Mathlib cache.
           packages = with pkgs; [
             elan git cacert curl gmp zlib
-            (python3.withPackages (ps: [ ps.numpy ps.scipy ]))
+            (python3.withPackages (ps: [ ps.numpy ps.scipy ps.openpyxl ]))
           ];
           shellHook = ''
             echo "lean-marx — $(lean --version 2>/dev/null | head -1)"

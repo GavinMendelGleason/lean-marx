@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "extracts": [
+    {
+      "path": "experiments/austria_stress/pilot/extracts/statistik_austria/E_tab32.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T14:40:01Z",
+      "sha256": "bb3001723e65a8b4d52d4a6ddd9f263c90c844fb9309c303ca0541c7f9b8e399",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab32.xlsx"
+    },
+    {
+      "path": "experiments/austria_stress/pilot/extracts/statistik_austria/E_tab34.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T14:40:01Z",
+      "sha256": "7208dda8e50281749cc89cdab74860e4d9a52db7704b3dc57a5a8ef2c468670f",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab34.xlsx"
+    },
+    {
+      "path": "experiments/austria_stress/pilot/extracts/eurostat/sts_inppd_m.json",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21",
+      "fetch_date_utc": "2026-12-16T17:22:15Z",
+      "sha256": "7ae9b2321587c461f150a5c3d1024787c5d9697c5766ea8348cb54eec79b9862",
+      "response_format": "JSON-stat 2.0"
+    },
+    {
+      "path": "experiments/austria_stress/pilot/extracts/eurostat/sts_inpr_m.json",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRD&s_adj=CA&unit=I21",
+      "fetch_date_utc": "2026-12-16T17:22:15Z",
+      "sha256": "d5b927e00697249d228f4b4417502e4f9646f1476727ebc051cebfb5201ef9b9",
+      "response_format": "JSON-stat 2.0"
+    }
+  ]
+}
