@@ -29,6 +29,8 @@ import LeanMarx.Production.Leontief
 import LeanMarx.Production.SparseBound
 import LeanMarx.Production.SharpExample
 import LeanMarx.Production.Transport
+import LeanMarx.Production.Observable
+import LeanMarx.Production.AdditiveError
 
 /-!
 # Marxian economics in Lean 4: production tables, prices, distribution
