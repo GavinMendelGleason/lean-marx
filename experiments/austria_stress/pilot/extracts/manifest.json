@@ -23,16 +23,16 @@
     },
     {
       "path": "experiments/austria_stress/pilot/extracts/eurostat/sts_inppd_m.json",
-      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21",
-      "fetch_date_utc": "2026-12-16T14:40:01Z",
-      "sha256": "826b08e2a5d0388ce25d8205abc434e3ac9945bb0b5bd04b460641a82297f8da",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21",
+      "fetch_date_utc": "2026-12-16T17:22:15Z",
+      "sha256": "7ae9b2321587c461f150a5c3d1024787c5d9697c5766ea8348cb54eec79b9862",
       "response_format": "JSON-stat 2.0"
     },
     {
       "path": "experiments/austria_stress/pilot/extracts/eurostat/sts_inpr_m.json",
-      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRD&s_adj=CA&unit=I21",
-      "fetch_date_utc": "2026-12-16T14:40:01Z",
-      "sha256": "a7b83d9d6a62a2b751459aceca48da54b24af998ae7470f0565a2b9d447df5fa",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRD&s_adj=CA&unit=I21",
+      "fetch_date_utc": "2026-12-16T17:22:15Z",
+      "sha256": "d5b927e00697249d228f4b4417502e4f9646f1476727ebc051cebfb5201ef9b9",
       "response_format": "JSON-stat 2.0"
     }
   ]

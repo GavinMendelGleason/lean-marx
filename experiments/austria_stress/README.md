@@ -46,8 +46,9 @@ Every stored file is recorded in `pilot/extracts/manifest.json`
 (`schema_version` 1). Each entry carries `path`, `source_url`,
 `fetch_date_utc`, `sha256` (lowercase hex of the stored bytes) and
 `response_format`; the Statistics Austria entries also carry
-`source_archive_url`, `archive_sha256` and `archive_member`. All four extracts
-were fetched at `2026-12-16T14:40:01Z`.
+`source_archive_url`, `archive_sha256` and `archive_member`. The Statistics
+Austria workbooks were fetched at `2026-12-16T14:40:01Z` and the Eurostat
+extracts at `2026-12-16T17:22:15Z`.
 
 Statistics Austria archive:
 `https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip`,
@@ -62,16 +63,18 @@ archive SHA-256
   `7208dda8e50281749cc89cdab74860e4d9a52db7704b3dc57a5a8ef2c468670f`.
 
 Eurostat extracts (`format=JSON`, `lang=en`, `geo=AT`,
-`sinceTimePeriod=2016-01`, `nace_r2` filtered to C10, C13–C18, C20–C33 and D35):
+`sinceTimePeriod=2016-01`, `untilTimePeriod=2023-12`, `nace_r2` filtered to C10, C13–C18, C20–C33 and D35;
+the responses cover 2016-01..2023-12, 96 months, with no status flags; the extracts stop at 2023-12 so the later
+monthly timing experiment is designed before any post-2023 price observation is stored):
 
 - `pilot/extracts/eurostat/sts_inppd_m.json`, query URL
-  `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21`,
+  `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21`,
   response format `JSON-stat 2.0`, stored SHA-256
-  `826b08e2a5d0388ce25d8205abc434e3ac9945bb0b5bd04b460641a82297f8da`.
+  `7ae9b2321587c461f150a5c3d1024787c5d9697c5766ea8348cb54eec79b9862`.
 - `pilot/extracts/eurostat/sts_inpr_m.json`, query URL
-  `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRD&s_adj=CA&unit=I21`,
+  `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2023-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRD&s_adj=CA&unit=I21`,
   response format `JSON-stat 2.0`, stored SHA-256
-  `a7b83d9d6a62a2b751459aceca48da54b24af998ae7470f0565a2b9d447df5fa`.
+  `d5b927e00697249d228f4b4417502e4f9646f1476727ebc051cebfb5201ef9b9`.
 
 The Eurostat reader omits absent, `null`, status-flagged and non-numeric cells
 without interpolation. An annual mean requires all twelve monthly keys
@@ -152,7 +155,7 @@ ok: pilot report matches all 50 published checks and parsed internal relations
 ok: common_mix_matrix preserves margins on synthetic and stored table 32 matrices and rejects invalid inputs
 ok: verify report and independence copy pass
 ok: both stored IOTAB tables parse to 74 product codes and oriented 74x74 coefficients, and the 21-division crosswalk excludes C11-C12 and C19
-ok: both stored Eurostat extracts decode 22 rows of 129 month cells with absent/status-flagged cells omitted, complete 2016-2025 annual means, and incomplete 2026 (and synthetic) years rejected by ValueError
+ok: both stored Eurostat extracts decode 22 rows of 96 month cells (2016-01..2023-12) with no later periods, complete 2016-2023 annual means, synthetic absent/null/status-flagged/non-numeric cells omitted, and a synthetic incomplete year rejected by ValueError
 ```
 
 ## Shared IOTAB loader interface
@@ -196,7 +199,7 @@ from experiments.austria_stress.common import (
   omitting absent, `null`, status-flagged and non-numeric cells without
   interpolation. Consumers select rows by iterating `EurostatExtract.rows` and
   matching `EurostatRow.dimensions` on non-time dimension codes.
-  Both stored extracts decode to 22 rows of 129 month cells.
+  Both stored extracts decode to 22 rows of 96 month cells (`2016-01`..`2023-12`). The stored extracts contain all 22 × 96 cells with no status flags; the omission of absent, `null`, status-flagged and non-numeric cells is exercised against a synthetic JSON-stat fixture written to a temporary directory and removed on exit in `test_twelve_month_rule.py`.
 - `annual_mean(values, year) -> float` — free function returning the arithmetic
   mean of the twelve monthly values `"YYYY-01"`..`"YYYY-12"` for a four-digit
   year, and only when all twelve are present and finite numeric; otherwise raises

@@ -4,6 +4,7 @@
 import json
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -60,11 +61,10 @@ SELECTED_PERIODS = (
     "2021-12",
     "2022-01",
     "2022-12",
-    "2025-12",
-    "2026-09",
+    "2023-12",
 )
 
-COMPLETE_YEARS = tuple(range(2016, 2026))
+COMPLETE_YEARS = tuple(range(2016, 2024))
 
 TOLERANCE = 1e-12
 
@@ -83,10 +83,10 @@ def stored_extract_path(filename):
 
 def expected_periods():
     periods = []
-    for year in range(2016, 2027):
+    for year in range(2016, 2024):
         for month in range(1, 13):
             period = f"{year}-{month:02d}"
-            if "2016-01" <= period <= "2026-09":
+            if "2016-01" <= period <= "2023-12":
                 periods.append(period)
     return tuple(periods)
 
@@ -184,7 +184,35 @@ def raw_monthly_value(data, codes, flagged, nace_code, period):
     return float(value)
 
 
+def check_stored_window(filename, data, codes):
+    periods = expected_periods()
+    assert len(periods) == 96, (
+        f"expected 96 complete stored months, got {len(periods)}"
+    )
+    stored_time = codes["time"]
+    assert len(stored_time) == 96, (
+        f"{filename}: stored time dimension has {len(stored_time)} codes, "
+        "expected 96 months 2016-01..2023-12"
+    )
+    assert tuple(stored_time) == periods, (
+        f"{filename}: stored time codes {stored_time!r} do not equal the "
+        "96 periods 2016-01..2023-12"
+    )
+    assert all(code < "2024-01" for code in stored_time), (
+        f"{filename}: stored time codes contain a period at or after 2024-01: "
+        f"{sorted(code for code in stored_time if code >= '2024-01')!r}"
+    )
+    assert "status" not in data, (
+        f"{filename}: stored extract unexpectedly has a status map"
+    )
+    values = data["value"]
+    assert len(values) == 22 * 96, (
+        f"{filename}: stored value map has {len(values)} cells, expected 2112"
+    )
+
+
 def check_parsed_structure(filename, extract, data, codes):
+    check_stored_window(filename, data, codes)
     assert isinstance(extract, EurostatExtract), (
         f"{filename}: read_eurostat_extract returned {type(extract).__name__}, "
         "expected EurostatExtract"
@@ -239,32 +267,27 @@ def check_parsed_structure(filename, extract, data, codes):
 
 def check_reader_binding_and_omissions(filename, extract, data, codes):
     periods = expected_periods()
-    assert len(periods) == 129, f"expected 129 complete stored months, got {len(periods)}"
+    assert len(periods) == 96, f"expected 96 complete stored months, got {len(periods)}"
     flagged = status_flagged_indices(data)
-    status_flag_period_index = flat_cell_index(data, codes, "C10", "2026-10")
 
     for row in extract.rows:
         nace = row.dimensions["nace_r2"]
-        flag_index = flat_cell_index(data, codes, nace, "2026-10")
-        assert flag_index in flagged and flagged[flag_index] == "p", (
-            f"{filename} {nace}: stored status does not flag the 2026-10 cell "
-            f"(index {flag_index}) as provisional 'p'"
-        )
-
-        assert "2026-10" not in row.values, (
-            f"{filename} {nace}: status-flagged provisional 2026-10 cell must be omitted"
-        )
-        assert "2026-11" not in row.values, (
-            f"{filename} {nace}: absent 2026-11 cell must be omitted"
-        )
-        assert len(row.values) == 129, (
-            f"{filename} {nace}: expected 129 period values, got {len(row.values)}"
+        assert len(row.values) == 96, (
+            f"{filename} {nace}: expected 96 period values, got {len(row.values)}"
         )
         assert set(row.values) == set(periods), (
-            f"{filename} {nace}: period keys differ from 2016-01..2026-09; "
+            f"{filename} {nace}: period keys differ from 2016-01..2023-12; "
             f"missing {sorted(set(periods) - set(row.values))}, "
             f"extra {sorted(set(row.values) - set(periods))}"
         )
+        for period in row.values:
+            assert period < "2024-01", (
+                f"{filename} {nace}: reader returned post-2023 period {period}"
+            )
+        for period in ("2024-01", "2025-12", "2026-09", "2026-10"):
+            assert period not in row.values, (
+                f"{filename} {nace}: later period {period} must be absent"
+            )
 
         for period, value in row.values.items():
             assert isinstance(value, (int, float)) and not isinstance(value, bool), (
@@ -364,7 +387,7 @@ def expect_missing_year_error(callable_, year_text, missing_months):
         )
 
 
-def check_incomplete_year_rule(extracts):
+def check_incomplete_year_rule():
     complete_mapping = {f"2022-{month:02d}": float(month) for month in range(1, 13)}
     complete_mean = annual_mean(complete_mapping, 2022)
     assert complete_mean == 6.5, (
@@ -387,21 +410,68 @@ def check_incomplete_year_rule(extracts):
         ("2022-07",),
     )
 
-    for filename in EXTRACT_FILES:
-        extract = extracts[filename]
-        c10 = next(
-            row for row in extract.rows if row.dimensions["nace_r2"] == "C10"
+
+def check_synthetic_omission_fixture():
+    fixture = {
+        "version": "2.0",
+        "class": "dataset",
+        "id": ["nace_r2", "time"],
+        "size": [1, 6],
+        "dimension": {
+            "nace_r2": {"category": {"index": {"C10": 0}}},
+            "time": {
+                "category": {
+                    "index": {
+                        "2022-01": 0,
+                        "2022-02": 1,
+                        "2022-03": 2,
+                        "2022-04": 3,
+                        "2022-05": 4,
+                        "2022-06": 5,
+                    }
+                }
+            },
+        },
+        "value": {"0": 100.0, "1": 101.0, "2": None, "3": "n/a", "4": 104.0},
+        "status": {"1": "p"},
+    }
+    with tempfile.TemporaryDirectory() as temp_dir:
+        fixture_path = Path(temp_dir) / "synthetic_omissions.json"
+        fixture_path.write_text(json.dumps(fixture), encoding="utf-8")
+        extract = read_eurostat_extract(fixture_path)
+        temp_path = Path(temp_dir)
+    assert not temp_path.exists(), (
+        f"synthetic fixture temporary directory {temp_path} was not removed on exit"
+    )
+    assert isinstance(extract, EurostatExtract), (
+        f"synthetic fixture: read_eurostat_extract returned "
+        f"{type(extract).__name__}, expected EurostatExtract"
+    )
+    assert extract.dimensions == ("nace_r2", "time"), (
+        f"synthetic fixture: dimensions are {extract.dimensions!r}, "
+        "expected ('nace_r2', 'time')"
+    )
+    assert len(extract.rows) == 1, (
+        f"synthetic fixture: expected 1 row, got {len(extract.rows)}"
+    )
+    row = extract.rows[0]
+    assert row.dimensions == {"nace_r2": "C10"}, (
+        f"synthetic fixture: row dimensions are {row.dimensions!r}, "
+        "expected {'nace_r2': 'C10'}"
+    )
+    assert row.values == {"2022-01": 100.0, "2022-05": 104.0}, (
+        f"synthetic fixture: row values are {row.values!r}, expected "
+        "{'2022-01': 100.0, '2022-05': 104.0}"
+    )
+    for period in ("2022-02", "2022-03", "2022-04", "2022-06"):
+        assert period not in row.values, (
+            f"synthetic fixture: omitted period {period} is present in row values"
         )
-        expect_missing_year_error(
-            lambda row=c10: row.annual_mean(2026),
-            "2026",
-            ("2026-10", "2026-11", "2026-12"),
-        )
-        expect_missing_year_error(
-            lambda values=c10.values: annual_mean(values, 2026),
-            "2026",
-            ("2026-10", "2026-11", "2026-12"),
-        )
+    expect_missing_year_error(
+        lambda: annual_mean(row.values, 2022),
+        "2022",
+        ("2022-02", "2022-03", "2022-04", "2022-06"),
+    )
 
 
 def main():
@@ -419,11 +489,10 @@ def main():
         extracts[filename] = extract
         raw_data[filename] = raw
         raw_codes[filename] = data_codes
-    check_incomplete_year_rule(extracts)
+    check_incomplete_year_rule()
+    check_synthetic_omission_fixture()
     print(
-        "ok: both stored Eurostat extracts decode 22 rows of 129 month cells with "
-        "absent/status-flagged cells omitted, complete 2016-2025 annual means, "
-        "and incomplete 2026 (and synthetic) years rejected by ValueError"
+        "ok: both stored Eurostat extracts decode 22 rows of 96 month cells (2016-01..2023-12) with no later periods, complete 2016-2023 annual means, synthetic absent/null/status-flagged/non-numeric cells omitted, and a synthetic incomplete year rejected by ValueError"
     )
     return 0
 
