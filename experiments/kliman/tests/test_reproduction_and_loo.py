@@ -120,7 +120,16 @@ def summarize(
         },
     }
     if include_p:
-        count_le = int(np.sum(arr <= observed))
+        obs = float(observed)
+        count_le = int(
+            np.sum(
+                (arr < obs)
+                | (
+                    np.abs(arr - obs)
+                    <= 1e-12 * np.maximum(1.0, np.maximum(np.abs(arr), abs(obs)))
+                )
+            )
+        )
         result["count_le_observed"] = count_le
         result["close_fraction"] = float(count_le) / float(arr.size)
         result["p_value"] = float(1 + count_le) / float(arr.size + 1)
@@ -894,6 +903,69 @@ class ReproductionAndLooTests(unittest.TestCase):
                 mb = b @ self.matrices[matrix_name].T
                 draw_logs[family][matrix_name] = np.log(mb)
 
+        all_idx_main = self.sample_indices["all_eligible_74"]
+        for family in FAMILIES:
+            main_draw = sd_log_rows(draw_logs[family]["I"], all_idx_main)
+            main_observed = sd_vector(observed_log_u["I"][all_idx_main])
+            main_expected = summarize(main_observed, main_draw, True)
+            stored_main = self.scorecard["control_b"]["samples"][
+                "all_eligible_74"
+            ][family]["I"]["D"]
+            self.assertEqual(
+                int(main_expected["count_le_observed"]),
+                9999,
+                f"main identity all_eligible_74/{family} independent count",
+            )
+            self.assert_close_value(
+                float(main_expected["p_value"]),
+                1.0,
+                f"main identity all_eligible_74/{family} independent p_value",
+            )
+            self.assert_close_value(
+                float(main_expected["close_fraction"]),
+                1.0,
+                f"main identity all_eligible_74/{family} independent close_fraction",
+            )
+            self.assertEqual(
+                int(stored_main["count_le_observed"]),
+                9999,
+                f"main identity all_eligible_74/{family} stored count",
+            )
+            self.assert_close_value(
+                float(stored_main["p_value"]),
+                1.0,
+                f"main identity all_eligible_74/{family} stored p_value",
+            )
+            self.assert_close_value(
+                float(stored_main["close_fraction"]),
+                1.0,
+                f"main identity all_eligible_74/{family} stored close_fraction",
+            )
+            self.assert_close_value(
+                float(stored_main["observed"]),
+                direct_obs,
+                f"main identity all_eligible_74/{family} observed",
+            )
+            self.assert_close_value(
+                float(stored_main["median_gap"]),
+                0.0,
+                f"main identity all_eligible_74/{family} median_gap",
+            )
+        loo_d_values: dict[str, dict[str, dict[str, list[float]]]] = {
+            sample_name: {
+                family: {
+                    matrix_name: {
+                        "observed": [],
+                        "p_value": [],
+                        "close_fraction": [],
+                    }
+                    for matrix_name in MATRIX_NAMES
+                }
+                for family in FAMILIES
+            }
+            for sample_name in SAMPLES
+        }
+
         for sample_name in SAMPLES:
             idx_full = self.sample_indices[sample_name]
             codes_full = self.sample_codes[sample_name]
@@ -1019,6 +1091,64 @@ class ReproductionAndLooTests(unittest.TestCase):
                         expected_d_summaries[family][matrix_name] = expected_d
                         compact_d = family_block[matrix_name]["D"]
                         blabel = f"{flabel}/{matrix_name}"
+                        for metric in ("observed", "p_value", "close_fraction"):
+                            loo_d_values[sample_name][family][matrix_name][
+                                metric
+                            ].append(float(expected_d[metric]))
+                        if (
+                            sample_name == "all_eligible_74"
+                            and cpa == "01"
+                            and matrix_name == "I"
+                        ):
+                            obs_value = float(obs_d_by_matrix["I"])
+                            draw_values = draw_d_by_matrix["I"]
+                            exact_count = int(np.sum(draw_values <= obs_value))
+                            tolerance_count = int(
+                                np.sum(
+                                    (draw_values < obs_value)
+                                    | (
+                                        np.abs(draw_values - obs_value)
+                                        <= 1e-12
+                                        * np.maximum(
+                                            1.0,
+                                            np.maximum(
+                                                np.abs(draw_values),
+                                                abs(obs_value),
+                                            ),
+                                        )
+                                    )
+                                )
+                            )
+                            expected_count = (
+                                1034
+                                if family == "within_stratum_primary"
+                                else 840
+                            )
+                            self.assertEqual(
+                                tolerance_count,
+                                expected_count,
+                                f"{blabel} omission 01 identity tolerance tie count",
+                            )
+                            self.assertEqual(
+                                tolerance_count,
+                                int(expected_d["count_le_observed"]),
+                                f"{blabel} independent tie count binding",
+                            )
+                            self.assertGreater(
+                                tolerance_count,
+                                exact_count,
+                                f"{blabel} tolerance count must exceed exact comparison count",
+                            )
+                            self.assert_close_value(
+                                float(compact_d["close_fraction"]),
+                                float(tolerance_count) / 9999.0,
+                                f"{blabel} stored close_fraction tie binding",
+                            )
+                            self.assert_close_value(
+                                float(compact_d["p_value"]),
+                                float(1 + tolerance_count) / 10000.0,
+                                f"{blabel} stored p_value tie binding",
+                            )
                         for field in (
                             "observed",
                             "p_value",
@@ -1368,6 +1498,30 @@ class ReproductionAndLooTests(unittest.TestCase):
                         label,
                     )
 
+        for sample_name in SAMPLES:
+            ranges = loo["summary"]["samples"][sample_name]["control_b_ranges"]
+            for family in FAMILIES:
+                for matrix_name in MATRIX_NAMES:
+                    for range_key, metric in (
+                        ("D_observed", "observed"),
+                        ("p_value", "p_value"),
+                        ("close_fraction", "close_fraction"),
+                    ):
+                        values = loo_d_values[sample_name][family][matrix_name][
+                            metric
+                        ]
+                        self.assertTrue(values)
+                        stored_range = ranges[family][matrix_name][range_key]
+                        self.assert_close_value(
+                            float(stored_range["min"]),
+                            min(values),
+                            f"{sample_name}/{family}/{matrix_name} {range_key} min",
+                        )
+                        self.assert_close_value(
+                            float(stored_range["max"]),
+                            max(values),
+                            f"{sample_name}/{family}/{matrix_name} {range_key} max",
+                        )
         switch_info = loo["classification_switches"]
         summary_samples = loo["summary"]["samples"]
         self.assertEqual(

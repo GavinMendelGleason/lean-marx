@@ -91,7 +91,16 @@ def summarize(
         },
     }
     if include_p:
-        count_le = int(np.sum(arr <= observed))
+        obs = float(observed)
+        count_le = int(
+            np.sum(
+                (arr < obs)
+                | (
+                    np.abs(arr - obs)
+                    <= 1e-12 * np.maximum(1.0, np.maximum(np.abs(arr), abs(obs)))
+                )
+            )
+        )
         result["count_le_observed"] = count_le
         result["close_fraction"] = float(count_le) / float(arr.size)
         result["p_value"] = float(1 + count_le) / float(arr.size + 1)
@@ -517,6 +526,33 @@ class ControlBOverlapTests(unittest.TestCase):
                             block["membership_codes"],
                             [self.codes[int(i)] for i in idx],
                             label,
+                        )
+                    if sample_name == "all_eligible_74" and matrix_name == "I":
+                        identity_d = block["D"]
+                        self.assertEqual(
+                            identity_d["count_le_observed"],
+                            9999,
+                            f"{label} identity count_le_observed",
+                        )
+                        self.assert_close_value(
+                            float(identity_d["p_value"]),
+                            1.0,
+                            f"{label} identity p_value",
+                        )
+                        self.assert_close_value(
+                            float(identity_d["close_fraction"]),
+                            1.0,
+                            f"{label} identity close_fraction",
+                        )
+                        self.assert_close_value(
+                            float(identity_d["observed"]),
+                            direct_obs,
+                            f"{label} identity observed equals direct dispersion",
+                        )
+                        self.assert_close_value(
+                            float(identity_d["median_gap"]),
+                            0.0,
+                            f"{label} identity median_gap",
                         )
                     expected_d = summarize(obs_d[matrix_name], draw_d[matrix_name], True)
                     self._compare_summary(block["D"], expected_d, f"{label} D")

@@ -77,7 +77,16 @@ def summarize(
         },
     }
     if include_p:
-        count_le = int(np.sum(arr <= observed))
+        obs = float(observed)
+        count_le = int(
+            np.sum(
+                (arr < obs)
+                | (
+                    np.abs(arr - obs)
+                    <= 1e-12 * np.maximum(1.0, np.maximum(np.abs(arr), abs(obs)))
+                )
+            )
+        )
         result["count_le_observed"] = count_le
         result["close_fraction"] = float(count_le) / float(arr.size)
         result["p_value"] = float(1 + count_le) / float(arr.size + 1)

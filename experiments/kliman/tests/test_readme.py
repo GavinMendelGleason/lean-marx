@@ -222,7 +222,7 @@ class ReadmeTests(unittest.TestCase):
         )
         self.section_contains(
             "## Commands",
-            "`--output-dir DIR` writes the same two files into `DIR`, creating the directory if needed and writing only inside it. It never writes under `experiments/kliman/data/`.",
+            "`--output-dir DIR` writes the same two files into `DIR`, creating the directory if needed and writing only inside it. The driver reads stored inputs only from `experiments/kliman/data/`; callers must choose `DIR` outside that read-only input tree (the CLI does not reject paths under it).",
         )
         self.section_contains(
             "## Commands",
@@ -543,6 +543,10 @@ class ReadmeTests(unittest.TestCase):
             heading,
             "The K6 rank-equivalence check counts violations where lower `D*^2` fails to match higher `rho(x_sigma, y)` under positive fixed variances. The control A inference is one lower-tail test on `D`: `p = (1 + #{D* <= D_obs}) / 10000`; adjusted correlation is not counted as a second finding.",
         )
+        self.section_contains(
+            heading,
+            "Here `D* <= D_obs` counts `D* < D_obs` or `abs(D* - D_obs) <= 1e-12 * max(1, |D*|, |D_obs|)` (identity draws count as ties). Raw correlations are reported with observed value, null median and linear 2.5/50/97.5 null quantiles. In control A, any non-finite or undefined draw raw/adjusted correlation (for example a constant series on a hypothetical vintage) stops the computation with a diagnostic naming the sample, cost convention and first draw index rather than dropping or substituting the draw; E2 constant-series statistics remain undefined with reason.",
+        )
         seed_b = self.scorecard["provenance"]["seeds"]["control_b"]
         self.section_contains(
             heading,
@@ -558,7 +562,7 @@ class ReadmeTests(unittest.TestCase):
         )
         self.section_contains(
             heading,
-            "Every `D` summary uses `p = (1 + #{D* <= D_obs}) / 10000`, median gap `median(D* - D_obs)` and linear 2.5/50/97.5 quantiles; p-values apply only to the smaller-is-closer `D` quantity, not to `H`, direct dispersion or dispersion changes. Null draws are never dropped; an undefined primary score stops the computation with a diagnostic.",
+            "Every `D` summary uses `p = (1 + #{D* <= D_obs}) / 10000`, where `D* <= D_obs` counts `D* < D_obs` or `abs(D* - D_obs) <= 1e-12 * max(1, |D*|, |D_obs|)` (identity draws count as ties), median gap `median(D* - D_obs)` and linear 2.5/50/97.5 quantiles; p-values apply only to the smaller-is-closer `D` quantity, not to `H`, direct dispersion or dispersion changes. Null draws are never dropped; an undefined primary score stops the computation with a diagnostic.",
         )
         self.section_contains(
             heading,
@@ -852,6 +856,49 @@ class ReadmeTests(unittest.TestCase):
                 row["null 2.5 / 50 / 97.5"],
                 f"{f6(quantiles['2.5'])} / {f6(quantiles['50'])} / {f6(quantiles['97.5'])}",
             )
+            if sample_name == "all_eligible_74" and matrix_name == "I":
+                self.assertEqual(
+                    d_block["count_le_observed"],
+                    9999,
+                    f"identity table {family} count",
+                )
+                self.assertTrue(
+                    math.isclose(float(d_block["p_value"]), 1.0, rel_tol=0.0, abs_tol=0.0),
+                    f"identity table {family} p_value",
+                )
+                self.assertTrue(
+                    math.isclose(
+                        float(d_block["close_fraction"]),
+                        1.0,
+                        rel_tol=0.0,
+                        abs_tol=0.0,
+                    ),
+                    f"identity table {family} close_fraction",
+                )
+                self.assertTrue(
+                    math.isclose(
+                        float(d_block["median_gap"]),
+                        0.0,
+                        rel_tol=0.0,
+                        abs_tol=1e-12,
+                    ),
+                    f"identity table {family} median_gap",
+                )
+                self.assertTrue(
+                    math.isclose(
+                        float(d_block["observed"]),
+                        float(direct_value),
+                        rel_tol=1e-12,
+                        abs_tol=1e-12,
+                    ),
+                    f"identity table {family} observed equals direct dispersion",
+                )
+                self.assertEqual(row["p"], "1.0000", f"identity row {family} p")
+                self.assertEqual(
+                    row["median gap"],
+                    "0.000000",
+                    f"identity row {family} median gap",
+                )
         primary_cb = scorecard["control_b"]["samples"]["primary_21"][
             "within_stratum_primary"
         ]["G"]
@@ -1038,9 +1085,17 @@ class ReadmeTests(unittest.TestCase):
         omission_switches = switches["omission_switches"]
         self.assertEqual(len(cost_switches), 1)
         self.assertEqual(len(omission_switches), 18)
+        unique_cpas = sorted({item["omitted_cpa"] for item in omission_switches})
+        self.assertEqual(unique_cpas, ["10", "20", "25", "28", "31", "68"])
         self.section_contains(
             interp_heading,
-            "R5 applicable: one cost-convention switch and 18 one-output omission switches.",
+            "R5 applicable: one cost-convention switch and "
+            + str(len(omission_switches))
+            + " switch entries across "
+            + str(len(unique_cpas))
+            + " omitted CPAs ("
+            + ", ".join(f"`{cpa}`" for cpa in unique_cpas)
+            + ").",
         )
         cost_switch = cost_switches[0]
         values_text = "{" + ", ".join(
@@ -1289,6 +1344,7 @@ class ReadmeTests(unittest.TestCase):
             "Foreign labour and the history of fixed capital are missing from the accounting boundary, and no independent physical unit prices are predicted.",
             "Imports, foreign labour, energy and freight are not included; energy and freight real alternatives require independent physical measures mapped to the same products and period and are not stored.",
             "No epsilon, constant or imputation is added to make logarithms or variances work; constant series and nonpositive or unavailable denominators are reported as undefined with a reason and no observation is silently dropped.",
+            "In control A, any non-finite or undefined draw raw/adjusted correlation (for example a constant series on a hypothetical vintage) stops the computation with a diagnostic naming the sample, cost convention and first draw index rather than dropping or substituting the draw; E2 constant-series statistics remain undefined with reason.",
             "Leave-one-output-out results are descriptive sensitivity checks; they do not refit `alpha` or upstream quantities and keep the full upstream network and frozen draw sequences intact.",
         )
         for clause in required_clauses:
