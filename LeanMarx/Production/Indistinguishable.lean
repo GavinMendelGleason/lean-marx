@@ -62,7 +62,7 @@ theorem conversionModel_P_eq_trianglePriceSet : conversionModel.P = trianglePric
     have hle1 := hle 1
     have hle2 := hle 2
     simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-      Matrix.transpose_apply, Matrix.sub_apply, Fin.sum_univ_two] at hle0 hle1 hle2
+      Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two] at hle0 hle1 hle2
     rw [trianglePriceSet]
     exact ⟨hp0, by linarith, by linarith⟩
   · intro hp
@@ -73,13 +73,13 @@ theorem conversionModel_P_eq_trianglePriceSet : conversionModel.P = trianglePric
     intro j
     fin_cases j
     · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Matrix.sub_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
       linarith
     · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Matrix.sub_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
       linarith
     · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Matrix.sub_apply, Fin.sum_univ_two]
+        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
       linarith
 
 theorem priceSupport_square_eq_conversion (d : Fin 2 → ℝ) (hd : 0 ≤ d) : priceSupport squarePriceSet d = priceSupport conversionModel.P d := by
@@ -204,6 +204,7 @@ theorem bundleSeminorm_smul {ι : Type*} [Fintype ι] {P : Set (ι → ℝ)} (hP
   apply le_antisymm
   · apply Real.sSup_le
     · rintro _ ⟨p, hp, rfl⟩
+      dsimp only
       rw [hscale p]
       exact mul_le_mul_of_nonneg_left (le_csSup hbdd_z ⟨p, hp, rfl⟩) (abs_nonneg a)
     · exact mul_nonneg (abs_nonneg a) hznonneg
@@ -213,6 +214,7 @@ theorem bundleSeminorm_smul {ι : Type*} [Fintype ι] {P : Set (ι → ℝ)} (hP
     have hmem : |a| * sSup ((fun p : ι → ℝ => |p ⬝ᵥ z|) '' P) ∈
         (fun p : ι → ℝ => |p ⬝ᵥ (a • z)|) '' P := by
       refine ⟨p, hpP, ?_⟩
+      dsimp only
       rw [hscale p, hpat']
     exact le_csSup hbdd_az hmem
 
@@ -228,6 +230,7 @@ theorem bundleSeminorm_add_le {ι : Type*} [Fintype ι] {P : Set (ι → ℝ)} (
   unfold bundleSeminorm
   apply Real.sSup_le
   · rintro _ ⟨p, hp, rfl⟩
+    dsimp only
     rw [dotProduct_add]
     calc
       |p ⬝ᵥ z + p ⬝ᵥ w| ≤ |p ⬝ᵥ z| + |p ⬝ᵥ w| := abs_add_le _ _
@@ -264,7 +267,7 @@ theorem bundleKernel_eq_orthogonalComplement {ι : Type*} [Fintype ι] {P : Set 
   ext z
   constructor
   · intro hz
-    simp only [Set.mem_setOf_eq] at hz
+    change bundleSeminorm P z = 0 at hz
     unfold orthogonalComplement
     change ∀ p ∈ Submodule.span ℝ P, p ⬝ᵥ z = 0
     intro p hp
@@ -319,11 +322,11 @@ theorem bundleDistance_square : bundleDistance squarePriceSet bundleX bundleY = 
     obtain ⟨hp0, hp1⟩ := hp
     rw [hdot p, abs_le]
     constructor
-    · have hp0_0 : 0 ≤ p 0 := hp0 0
-      have hp1_1 : p 1 ≤ 1 := hp1 1
+    · have hp0_0 : 0 ≤ p 0 := by simpa using hp0 0
+      have hp1_1 : p 1 ≤ 1 := by simpa using hp1 1
       linarith
-    · have hp0_1 := hp0 1
-      have hp1_0 : p 0 ≤ 1 := hp1 0
+    · have hp0_1 : 0 ≤ p 1 := by simpa using hp0 1
+      have hp1_0 : p 0 ≤ 1 := by simpa using hp1 0
       linarith
   have hp10_mem : (![ (1 : ℝ), 0] : Fin 2 → ℝ) ∈ squarePriceSet := by
     rw [squarePriceSet, Set.mem_Icc]
@@ -357,8 +360,7 @@ theorem bundleDistance_conversion : bundleDistance conversionModel.P bundleX bun
     intro p hp
     rw [trianglePriceSet] at hp
     obtain ⟨hp0, hp01, hp1le⟩ := hp
-    have hp0_0 : 0 ≤ p 0 := hp0 0
-    have hp1le' : p 1 ≤ 1 := hp1le
+    have hp0_0 : 0 ≤ p 0 := by simpa using hp0 0
     rw [hdot p, abs_le]
     constructor <;> linarith
   have hmem : bundleY ∈ trianglePriceSet := by
