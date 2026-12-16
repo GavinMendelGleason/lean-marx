@@ -35,6 +35,13 @@ INJECTION_CHOICES = (
     "duality_gap",
 )
 
+FAILURE_INJECTION_CHOICES = (
+    "none",
+    "solver",
+    "exact_table",
+    "objective",
+)
+
 CHECK_NAMES = (
     "x_nonnegative",
     "p_nonnegative",
@@ -720,7 +727,7 @@ def _finalize_max_entry(entry):
     return entry
 
 
-def run_experiment(injection="none"):
+def run_experiment(injection="none", failure_injection="none"):
     """Run every case and build the machine-readable report."""
     max_violations = {
         name: {
@@ -761,8 +768,11 @@ def run_experiment(injection="none"):
     smallest_failure = None
     smallest_failure_key = None
     failed_cases = []
+    evaluated_case_ids = []
+    general_case_results = []
 
     for case in canonical_lp_cases():
+        evaluated_case_ids.append(case["case_id"])
         suite = case["suite"]
         if suite == "binary":
             counts["binary_pairs"] += 1
@@ -795,21 +805,82 @@ def run_experiment(injection="none"):
                 injection, primal_x, dual_p
             )
 
-        solver_status = {
-            "primal": _solver_status_entry(primal),
-            "dual": _solver_status_entry(dual),
-        }
+        forced_solver_failure = (
+            failure_injection == "solver"
+            and case["case_id"] == FIRST_CASE_ID
+        )
+        if forced_solver_failure:
+            primal_x = None
+            dual_p = None
+        elif (
+            failure_injection == "objective"
+            and case["case_id"] == FIRST_CASE_ID
+            and primal_x is not None
+        ):
+            primal_x = np.array(primal_x, dtype=float, copy=True)
+            primal_x[-1] += 1.0
+
+        if forced_solver_failure:
+            injected_status = {
+                "success": False,
+                "status": -1,
+                "message": "injected solver failure",
+            }
+            solver_status = {
+                "primal": dict(injected_status),
+                "dual": dict(injected_status),
+            }
+        else:
+            solver_status = {
+                "primal": _solver_status_entry(primal),
+                "dual": _solver_status_entry(dual),
+            }
         certificate = verify_certificate(
             matrix, labour, demand, primal_x, dual_p, expected
         )
 
         failed_checks = []
-        if (not bool(primal.success)) or primal.x is None:
+        solver_primal_failed = (
+            forced_solver_failure
+            or (not bool(primal.success))
+            or primal.x is None
+        )
+        solver_dual_failed = (
+            forced_solver_failure
+            or (not bool(dual.success))
+            or dual.x is None
+        )
+        if solver_primal_failed:
             failed_checks.append("solver_primal_failed")
-        if (not bool(dual.success)) or dual.x is None:
+        if solver_dual_failed:
             failed_checks.append("solver_dual_failed")
         failed_checks.extend(certificate["failed_checks"])
         passed = len(failed_checks) == 0
+
+        if suite == "general":
+            expected_float = float(expected)
+            primal_value = certificate["primal_value"]
+            dual_value = certificate["dual_value"]
+            general_case_results.append({
+                "case_id": case["case_id"],
+                "n": n,
+                "k": k,
+                "kind": case["kind"],
+                "demand_exact": _fraction_strings(case["demand_exact"]),
+                "expected_objective_exact": str(Fraction(expected)),
+                "expected_objective": expected_float,
+                "primal_value": primal_value,
+                "dual_value": dual_value,
+                "primal_gap": (
+                    None if primal_value is None
+                    else abs(primal_value - expected_float)
+                ),
+                "dual_gap": (
+                    None if dual_value is None
+                    else abs(dual_value - expected_float)
+                ),
+                "passed": bool(passed),
+            })
 
         for name in CHECK_NAMES:
             check = certificate["checks"][name]
@@ -880,6 +951,14 @@ def run_experiment(injection="none"):
                 smallest_failure_key = failure_key
 
     exact_rows = list(exact_table())
+    if failure_injection == "exact_table":
+        for row in exact_rows:
+            if row["case_id"] == "exact-n3-k2-row0":
+                row["economy_II"]["primal_x"] = [
+                    Fraction(-1), Fraction(0), Fraction(0), Fraction(0)
+                ]
+                break
+    evaluated_case_ids.extend(row["case_id"] for row in exact_rows)
     exact_results = verify_exact_table(exact_rows)
     counts["exact_certificate_rows"] = len(exact_results)
     counts["exact_rows_passed"] = sum(
@@ -929,11 +1008,14 @@ def run_experiment(injection="none"):
         "schema_version": 1,
         "status": status,
         "injection": injection,
+        "failure_injection": failure_injection,
         "tolerances": {"abs": ABS_TOL, "rel": REL_TOL},
         "counts": counts,
         "max_violations": max_violations,
         "max_gaps": max_gaps,
         "exact_certificates": exact_results,
+        "evaluated_case_ids": evaluated_case_ids,
+        "general_case_results": general_case_results,
         "smallest_failing_case": smallest_summary,
         "failure_report_path": None,
         "solver": solver_metadata,
@@ -960,6 +1042,7 @@ def run_experiment(injection="none"):
             "seed": None,
             "seed_note": SEED_NOTE,
             "injection": injection,
+            "failure_injection": failure_injection,
             "tolerances": {"abs": ABS_TOL, "rel": REL_TOL},
         }
     return report, failure_report
@@ -1004,6 +1087,7 @@ def human_report(report):
     lines.append(f"overall status: {report['status']}")
     lines.append(f"solver: {report['solver']['solver_version']}")
     lines.append(f"injection: {report['injection']}")
+    lines.append(f"failure injection: {report['failure_injection']}")
     lines.append("maximum violations:")
     for name in CHECK_NAMES:
         entry = report["max_violations"][name]
@@ -1086,12 +1170,20 @@ def build_parser():
         default=DEFAULT_FAILURE_REPORT,
         help="path for the failing-case report",
     )
-    parser.add_argument(
+    injection_group = parser.add_mutually_exclusive_group()
+    injection_group.add_argument(
         "--inject-wrong-certificate",
         dest="injection",
         choices=INJECTION_CHOICES,
-        default="none",
+        default=None,
         help="deterministically corrupt the first binary certificate",
+    )
+    injection_group.add_argument(
+        "--inject-failure",
+        dest="failure_injection",
+        choices=FAILURE_INJECTION_CHOICES,
+        default=None,
+        help="deterministically force a solver, exact-table or objective failure",
     )
     return parser
 
@@ -1103,7 +1195,12 @@ def main(argv=None):
         validate_output_path(args.json_path)
         validate_output_path(args.report_path)
         validate_output_path(args.failure_report)
-        report, failure_report = run_experiment(args.injection)
+        injection = args.injection or "none"
+        failure_injection = args.failure_injection or "none"
+        report, failure_report = run_experiment(
+            injection=injection,
+            failure_injection=failure_injection,
+        )
         if failure_report is not None:
             report["failure_report_path"] = args.failure_report
             write_json(args.failure_report, failure_report)
