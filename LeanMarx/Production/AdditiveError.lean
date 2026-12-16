@@ -80,8 +80,13 @@ theorem additiveError_bound
         dot_const (LeanMarx.Leontief.supportVector P) ‖d‖]
     have hle1 : p ⬝ᵥ d ≤ LeanMarx.Leontief.support P d :=
       LeanMarx.Leontief.le_support hP hpP d
-    have hle2 : p ⬝ᵥ w ≤ LeanMarx.Leontief.supportVector P ⬝ᵥ w :=
-      LeanMarx.Leontief.support_le_dot_supportVector hP hne hw
+    have hle2 : p ⬝ᵥ w ≤ LeanMarx.Leontief.supportVector P ⬝ᵥ w := by
+      have hle_sup : p ⬝ᵥ w ≤ LeanMarx.Leontief.support P w :=
+        LeanMarx.Leontief.le_support hP hpP w
+      have hle_vec : LeanMarx.Leontief.support P w ≤
+          LeanMarx.Leontief.supportVector P ⬝ᵥ w :=
+        LeanMarx.Leontief.support_le_dot_supportVector hP hne hw
+      linarith only [hle_sup, hle_vec]
     have hle : p ⬝ᵥ (fun _ : ι => ‖d‖) ≤
         LeanMarx.Leontief.support P d
           + LeanMarx.Leontief.supportVector P ⬝ᵥ w := by
@@ -119,7 +124,7 @@ theorem cappedCube_isCompact (n k : ℕ) :
       Set.univ.pi (fun _ : Fin n => Set.Icc (0 : ℝ) 1) ∩
         {p : Fin n → ℝ | ∑ i : Fin n, p i ≤ (k : ℝ)} := by
     ext p
-    simp only [cappedCube, Set.mem_setOf_eq, Set.mem_inter_iff,
+    simp only [cappedCube, Set.mem_ofPred_eq, Set.mem_inter_iff,
       Set.mem_univ_pi, Set.mem_Icc]
     constructor
     · rintro ⟨h0, h1, hsum⟩
@@ -221,8 +226,13 @@ theorem cappedCube_sharp_eq {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
       = ‖(fun _ : Fin n => (1 : ℝ))‖ *
           additiveError (cappedCube n k) := by
   have hn : 0 < n := by omega
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have hnorm : ‖(fun _ : Fin n => (1 : ℝ))‖ = 1 := by simp
+  have hnorm : ‖(fun _ : Fin n => (1 : ℝ))‖ = 1 := by
+    apply le_antisymm
+    · rw [pi_norm_le_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 1)]
+      intro i
+      simp
+    · have h := norm_le_pi_norm (fun _ : Fin n => (1 : ℝ)) (⟨0, hn⟩ : Fin n)
+      simpa using h
   have hdot : (fun _ : Fin n => (1 : ℝ)) ⬝ᵥ
       (fun _ : Fin n => (1 : ℝ)) = (n : ℝ) := by
     have h : (fun _ : Fin n => (1 : ℝ)) ⬝ᵥ
