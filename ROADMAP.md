@@ -81,6 +81,11 @@ Waves: {A1, A2, A5} → {A3, A6} → {A4}.
       "interface": "PHYS",
       "commit": "5b912195a3f4e24e064b2d82cc45d743d09f895b",
       "reason": "inventory and monthly interface landed via #16"
+    },
+    {
+      "interface": "IOTAB",
+      "commit": "b0fa83b753d552f6c6caf480a7c6838bfeb009b2",
+      "reason": "loader landed via #19"
     }
   ],
   "items": [
