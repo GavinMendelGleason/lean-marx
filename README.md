@@ -24,6 +24,7 @@ nix develop -c lake build
 nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
 nix develop -i -k HOME -c python experiments/hidden_intermediates/driver.py --check
 nix develop -i -k HOME -c python experiments/kliman/witness/tests/test_verifier.py
+nix develop -i -k HOME -c python experiments/kliman/driver.py --check
 ```
 
 The dev shell also provides Python 3 with NumPy, SciPy and openpyxl for the
@@ -36,7 +37,10 @@ experiments cover the energy-stress pilot (`pilot/`, shared readers in
 `experiments/kliman/witness/verifier.py`, a standalone offline exact-rational
 verifier for the productive-witness family, with its checks in
 `experiments/kliman/witness/tests/test_verifier.py`; the test command above
-runs them without network access.
+runs them without network access. The Austrian price–labour diagnostic is
+`experiments/kliman/driver.py`, following the design frozen in
+`experiments/kliman/DESIGN.md` over the 2019 tables in `experiments/kliman/data/`;
+see `experiments/kliman/README.md`.
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which
@@ -1092,6 +1096,19 @@ The offline exact-rational witness verifier is
 `experiments/kliman/witness/tests/test_verifier.py`, run by
 `nix develop -i -k HOME -c python experiments/kliman/witness/tests/test_verifier.py`.
 
+The Austrian diagnostic (`experiments/kliman/driver.py`, results in
+`experiments/kliman/results/`) applies the two controls to the 2019 Statistics
+Austria tables. On the 21 primary manufacturing products with the main cost
+proxy, raw log correlation is 0.895 while cost-adjusted log correlation is
+0.084. Under control A (shuffling value per cost across sectors) the observed
+log dispersion sits at the 35th percentile of the null (p = 0.35); under
+control B (shuffling direct hours within strata before network propagation)
+p = 0.0625, outside the predeclared 5% trigger. The applicable readings are
+that size and the observed distribution of margins can reproduce the headline
+correlation, and that conclusions change with one cost convention and with the
+omission of single products (CPA 10, 20, 25, 28, 31, 68). This is an Austrian
+diagnostic, not a replication of Kliman's US specification.
+
 ## Layout
 
 ```
@@ -1136,6 +1153,8 @@ experiments/sparse_demand/            LP primal/dual certificate driver and test
 experiments/hidden_intermediates/     facets of splitting-tree economies
 experiments/kliman/witness/verifier.py            offline exact-rational productive-witness verifier
 experiments/kliman/witness/tests/test_verifier.py standalone verifier checks
+experiments/kliman/DESIGN.md, data/               frozen Austrian diagnostic design and 2019 tables
+experiments/kliman/driver.py, results/, tests/    Austrian diagnostic, scorecard and checks
 LeanMarx.lean                library root with overview
 LeanMarxDemo.lean            worked tables (single product, joint production)
 LeanMarxAudit.lean           #print axioms audit

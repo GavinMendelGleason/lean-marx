@@ -10,7 +10,7 @@
 
 **Research boundary.** Kliman already recognises that small deviations can coexist with weak adjusted correlations. The counterexample isolates the limits of an inference from correlation to proximity. It leaves his central empirical challenge intact. Why should labour do any better than an alternative with comparable dispersion? A proof of compatibility cannot establish causal determination, predictive power or the empirical validity of a particular valuation convention.
 
-**Status.** The arguments below are mathematical proposals for formalisation. Nine rational instances of the productive family were checked independently during preparation. The Lean proofs and Austrian tests proposed here remain to be implemented. No claim of priority is made.
+**Status.** The arguments below are mathematical proposals for formalisation. Nine rational instances of the productive family were checked independently during preparation. At the time of writing the Lean proofs and Austrian tests proposed here remained to be implemented; they are now in `LeanMarx/Production/Kliman/` and `experiments/kliman/`, where the tests run as standalone scripts rather than through `unittest discover`. No claim of priority is made.
 
 ## 1. Repository and interfaces
 
