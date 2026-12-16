@@ -87,6 +87,11 @@ Waves: {K0, K5, E1} → {K1, K2, K3, K6, E23} → {K4} → {K7}.
       "interface": "KDATA",
       "commit": "f9aede477fe8b3eebe77f9bfa3d833119a882633",
       "reason": "design frozen at 1ca6a5d; extracts landed via #23"
+    },
+    {
+      "interface": "MOMENTS",
+      "commit": "7d54f8ce2795180a4b93c9de4cd116211a9a23a8",
+      "reason": "moments landed via #25"
     }
   ],
   "items": [
