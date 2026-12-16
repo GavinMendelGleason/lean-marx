@@ -24,6 +24,7 @@ import LeanMarx.LabourContent
 import LeanMarx.Equalization
 import LeanMarx.TRPF
 import LeanMarx.Piketty
+import LeanMarx.Production.Basic
 
 /-!
 # Marxian economics in Lean 4: production tables, prices, distribution
