@@ -27,8 +27,9 @@ nix develop -i -k HOME -c python experiments/kliman/driver.py --check
 - With no options, the driver writes `experiments/kliman/results/scorecard.json`
   and `experiments/kliman/results/report.md`.
 - `--output-dir DIR` writes the same two files into `DIR`, creating the
-  directory if needed and writing only inside it. It never writes under
-  `experiments/kliman/data/`.
+  directory if needed and writing only inside it. The driver reads stored
+  inputs only from `experiments/kliman/data/`; callers must choose `DIR`
+  outside that read-only input tree (the CLI does not reject paths under it).
 - `--check` regenerates both result files from the stored inputs in a fresh
   temporary directory outside the repository, compares every stored file with
   the regenerated file byte-for-byte, and writes nothing in the repository. It
@@ -131,9 +132,9 @@ nix develop -i -k HOME -c python experiments/kliman/tests/test_unavailable_denom
   contains no generation timestamp; stored source `fetch_date_utc` values from
   frozen provenance are confined to the provenance data vintage record.
 - Budgets and current sizes: `scorecard.json` must be at most `2,097,152` bytes
-  (2 MiB) and at most `40,000` lines; the stored file is `1,308,389` bytes and
+  (2 MiB) and at most `40,000` lines; the stored file is `1,308,238` bytes and
   `28,312` lines. `report.md` must be at most `153,600` bytes (150 KiB) and at
-  most `3,000` lines; the stored file is `129,211` bytes and `1,194` lines.
+  most `3,000` lines; the stored file is `129,138` bytes and `1,194` lines.
 
 Draw indices are not stored in full. Each `(9999, n)` int64 draw array is
 represented by its canonical serialization (little-endian C-order `tobytes()`),
@@ -268,8 +269,15 @@ here and in the scorecard's `assumptions` list.
    higher `rho(x_sigma, y)` under positive fixed variances. The control A
    inference is one lower-tail test on `D`:
    `p = (1 + #{D* <= D_obs}) / 10000`; adjusted correlation is not counted as
-   a second finding. Raw correlations are reported with observed value, null
-   median and linear 2.5/50/97.5 null quantiles.
+   a second finding. Here `D* <= D_obs` counts `D* < D_obs` or
+   `abs(D* - D_obs) <= 1e-12 * max(1, |D*|, |D_obs|)` (identity draws count as
+   ties). Raw correlations are reported with observed value, null median and
+   linear 2.5/50/97.5 null quantiles. In control A, any non-finite or undefined
+   draw raw/adjusted correlation (for example a constant series on a
+   hypothetical vintage) stops the computation with a diagnostic naming the
+   sample, cost convention and first draw index rather than dropping or
+   substituting the draw; E2 constant-series statistics remain undefined with
+   reason.
 
 8. **Control B.** Hold `G` and `P` fixed and permute `ell = h / P` across the
    74 supplier positions, with `b[i] = ell[sigma[i]]`. Draws use one
@@ -288,11 +296,13 @@ here and in the scorecard's `assumptions` list.
    declared positive reference `c = 1` (vector of ones) evaluated on scored
    rows. Dispersion change relative to `I` is reported as observed
    `D_obs(M) - D_obs(I)` and shuffled `D_b(M) - D_b(I)` separately from `D_b`
-   and `H`. Every `D` summary uses `p = (1 + #{D* <= D_obs}) / 10000`, median
-   gap `median(D* - D_obs)` and linear 2.5/50/97.5 quantiles; p-values apply
-   only to the smaller-is-closer `D` quantity, not to `H`, direct dispersion
-   or dispersion changes. Null draws are never dropped; an undefined primary
-   score stops the computation with a diagnostic.
+   and `H`. Every `D` summary uses `p = (1 + #{D* <= D_obs}) / 10000`, where
+   `D* <= D_obs` counts `D* < D_obs` or
+   `abs(D* - D_obs) <= 1e-12 * max(1, |D*|, |D_obs|)` (identity draws count as
+   ties), median gap `median(D* - D_obs)` and linear 2.5/50/97.5 quantiles;
+   p-values apply only to the smaller-is-closer `D` quantity, not to `H`,
+   direct dispersion or dispersion changes. Null draws are never dropped; an
+   undefined primary score stops the computation with a diagnostic.
 
 9. **Overlap and `tau` with row restriction.** For each
    `M in {G, I, I + A^T}` and reference `c = 1`, `W_ij = M_ij / (M1)_i` (row
@@ -424,10 +434,10 @@ Observed direct dispersion `sd(log ell)` over all 74 suppliers is `0.892449`.
 | primary_21 / unrestricted_74 / I | 0.0153 | 0.292948 | 0.568589 / 0.838744 / 1.179322 |
 | primary_21 / unrestricted_74 / I + A^T | 0.0845 | 0.123578 | 0.433406 / 0.607179 / 0.788870 |
 | all_eligible_74 / within_stratum_primary / G | 0.8423 | -0.033439 | 0.528460 / 0.581190 / 0.720070 |
-| all_eligible_74 / within_stratum_primary / I | 0.6838 | 0.000000 | 0.892449 / 0.892449 / 0.892449 |
+| all_eligible_74 / within_stratum_primary / I | 1.0000 | 0.000000 | 0.892449 / 0.892449 / 0.892449 |
 | all_eligible_74 / within_stratum_primary / I + A^T | 0.9223 | -0.049195 | 0.594220 / 0.644736 / 0.753676 |
 | all_eligible_74 / unrestricted_74 / G | 0.9178 | -0.047492 | 0.510012 / 0.567137 / 0.646103 |
-| all_eligible_74 / unrestricted_74 / I | 0.6576 | 0.000000 | 0.892449 / 0.892449 / 0.892449 |
+| all_eligible_74 / unrestricted_74 / I | 1.0000 | 0.000000 | 0.892449 / 0.892449 / 0.892449 |
 | all_eligible_74 / unrestricted_74 / I + A^T | 0.9696 | -0.062906 | 0.576757 / 0.631024 / 0.698231 |
 
 For `primary_21` and the primary within-stratum `G` panel, `close_fraction =
@@ -474,8 +484,8 @@ reported alongside them.
   (`close_fraction = 0.062406`).
 - R3 not applicable: `B_unusual = false` and `adjusted_ordinary = true`.
 - R4 not applicable: `B_unusual = false`.
-- R5 applicable: one cost-convention switch and 18 one-output omission
-  switches.
+- R5 applicable: one cost-convention switch and 18 switch entries across 6
+  omitted CPAs (`10`, `20`, `25`, `28`, `31`, `68`).
   - Cost switch: sample `all_eligible_74`, variable `p_A_le_0_05`, values by
     cost `{C0: true, C_imp: false, C_tax: true}`.
   - Omission switches for `primary_21`: omitted `10`, `20` or `31` changes
@@ -547,6 +557,11 @@ versions stored in the results: Python `3.14.8`, NumPy `2.5.3`, SciPy
 - No epsilon, constant or imputation is added to make logarithms or variances
   work; constant series and nonpositive or unavailable denominators are
   reported as undefined with a reason and no observation is silently dropped.
+- In control A, any non-finite or undefined draw raw/adjusted correlation (for
+  example a constant series on a hypothetical vintage) stops the computation
+  with a diagnostic naming the sample, cost convention and first draw index
+  rather than dropping or substituting the draw; E2 constant-series statistics
+  remain undefined with reason.
 - Leave-one-output-out results are descriptive sensitivity checks; they do not
   refit `alpha` or upstream quantities and keep the full upstream network and
   frozen draw sequences intact.

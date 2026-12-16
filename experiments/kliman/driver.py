@@ -320,7 +320,7 @@ def _summarize_null(
         },
     }
     if include_p_value:
-        count_le = int(np.sum(arr <= obs))
+        count_le = int(np.sum((arr < obs) | _close_vec(arr, obs)))
         result["count_le_observed"] = count_le
         result["close_fraction"] = float(count_le) / float(arr.size)
         result["p_value"] = float(1 + count_le) / float(arr.size + 1)

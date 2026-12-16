@@ -738,7 +738,7 @@ Draws: 9999 from PCG64 seed 3519; label `control_a_permutation_indices_all_eligi
 
 #### Control B: all_eligible_74 / within_stratum_primary / I (I)
 
-- D: observed 0.892448754211; p = 0.6838 via (1 + #{D* <= D_observed}) / 10000; count_le = 6837; close_fraction = 0.683768376838; median gap = 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min = 0.892448754211; max = 0.892448754211; mean = 0.892448754211
+- D: observed 0.892448754211; p = 1 via (1 + #{D* <= D_observed}) / 10000; count_le = 9999; close_fraction = 1; median gap = 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min = 0.892448754211; max = 0.892448754211; mean = 0.892448754211
 - H(Mb, M1): observed 5.43656446944; null median 5.43656446944; median gap 0; quantiles {2.5: 5.43656446944, 50: 5.43656446944, 97.5: 5.43656446944}; min 5.43656446944; max 5.43656446944; mean 5.43656446944
 - Direct dispersion sd(log b) over all 74 suppliers: observed 0.892448754211; null median 0.892448754211; median gap 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min 0.892448754211; max 0.892448754211; mean 0.892448754211
 - Dispersion change relative to I: observed 0; shuffled median 0; median gap 0; quantiles {2.5: 0, 50: 0, 97.5: 0}; min 0; max 0; mean 0
@@ -759,7 +759,7 @@ Draws: 9999 from PCG64 seed 3519; label `control_a_permutation_indices_all_eligi
 
 #### Control B: all_eligible_74 / unrestricted_74 / I (I)
 
-- D: observed 0.892448754211; p = 0.6576 via (1 + #{D* <= D_observed}) / 10000; count_le = 6575; close_fraction = 0.657565756576; median gap = 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min = 0.892448754211; max = 0.892448754211; mean = 0.892448754211
+- D: observed 0.892448754211; p = 1 via (1 + #{D* <= D_observed}) / 10000; count_le = 9999; close_fraction = 1; median gap = 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min = 0.892448754211; max = 0.892448754211; mean = 0.892448754211
 - H(Mb, M1): observed 5.43656446944; null median 5.43656446944; median gap 0; quantiles {2.5: 5.43656446944, 50: 5.43656446944, 97.5: 5.43656446944}; min 5.43656446944; max 5.43656446944; mean 5.43656446944
 - Direct dispersion sd(log b) over all 74 suppliers: observed 0.892448754211; null median 0.892448754211; median gap 0; quantiles {2.5: 0.892448754211, 50: 0.892448754211, 97.5: 0.892448754211}; min 0.892448754211; max 0.892448754211; mean 0.892448754211
 - Dispersion change relative to I: observed 0; shuffled median 0; median gap 0; quantiles {2.5: 0, 50: 0, 97.5: 0}; min 0; max 0; mean 0
@@ -839,10 +839,10 @@ W_ij = M_ij/(M1)_i with c = 1; row-stochastic; overlap(i,k) = sum_j min(W_ij,W_k
 - Control A C_tax: p_A range [0.0001, 0.0003]; D_observed range [0.56582890355, 0.618824484536]; switch count 2; flips {p_A_le_0_05: [], raw_survives_A: [68], survives_A_raw_level: [68], survives_A_raw_log: []}
 - Control A C_imp: p_A range [0.2222, 0.6918]; D_observed range [0.56582890355, 0.618824484536]; switch count 0; flips {p_A_le_0_05: [], raw_survives_A: [], survives_A_raw_level: [], survives_A_raw_log: []}
 - Control B within_stratum_primary/G: D_observed range [0.56582890355, 0.618824484536]; p_value range [0.3774, 0.873]; close_fraction range [0.377337733773, 0.87298729873]
-- Control B within_stratum_primary/I: D_observed range [0.799260857536, 0.898540600321]; p_value range [0.0298, 0.9988]; close_fraction range [0.029702970297, 0.998799879988]
+- Control B within_stratum_primary/I: D_observed range [0.799260857536, 0.898540600321]; p_value range [0.0519, 1]; close_fraction range [0.0518051805181, 1]
 - Control B within_stratum_primary/I_plus_A_T: D_observed range [0.638243983273, 0.698667740582]; p_value range [0.4799, 0.9313]; close_fraction range [0.479847984798, 0.931293129313]
 - Control B unrestricted_74/G: D_observed range [0.56582890355, 0.618824484536]; p_value range [0.5057, 0.9323]; close_fraction range [0.505650565057, 0.932293229323]
-- Control B unrestricted_74/I: D_observed range [0.799260857536, 0.898540600321]; p_value range [0.0097, 0.9996]; close_fraction range [0.00960096009601, 0.999599959996]
+- Control B unrestricted_74/I: D_observed range [0.799260857536, 0.898540600321]; p_value range [0.0127, 1]; close_fraction range [0.012601260126, 1]
 - Control B unrestricted_74/I_plus_A_T: D_observed range [0.638243983273, 0.698667740582]; p_value range [0.6138, 0.9754]; close_fraction range [0.613761376138, 0.975397539754]
 - Control B flips by variable: {p_B_le_0_05: [], trigger: []}
 - Influential omissions: [68]
