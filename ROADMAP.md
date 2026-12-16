@@ -30,10 +30,10 @@ its import and its `#print axioms` lines; merges are textual glue.
 
 ## Items
 
-- **G1 Observable object** — `K = {q ≥ 0 : qᵀd ≤ C(d) ∀ d ≥ 0}` by separation.
+- **G1 Observable object** — `K = {q ≥ 0 : qᵀd ≤ C(d) ∀ d ≥ 0}` by separation, for compact convex `P`; convexity cannot be dropped.
 - **G2 Indistinguishable economies and bundle distances** — square vs triangle; `d_P`.
-- **G3A Sparse projections** — `K_k` equals the intersection over `k`-coordinate projections (needs G1).
-- **G3B Facet criterion** — `K_k = K` iff every upper facet normal has support at most `k` (needs G3A).
+- **G3A Sparse projections** — `K_k` equals the intersection over `k`-coordinate projections, for compact convex `P` (needs G1).
+- **G3B Facet criterion** — `K_k = K` iff every upper facet normal has support at most `k`, for compact full-dimensional `K` given irredundantly; compactness cannot be dropped (needs G3A).
 - **G4 Hidden intermediates** — binary splitting trees project exactly to the capped cube.
 - **G5 Splitting-cost experiment** — facets and minimum sufficient `k` against tree shape and cost.
 - **G6 Transport spreads** — largest spread equals shortest directed distance.
@@ -45,6 +45,36 @@ its import and its `#print axioms` lines; merges are textual glue.
 ```json
 {
   "version": 2,
+  "amendments": [
+    {
+      "revision": 2,
+      "source": "#user",
+      "reason": "Landed proofs showed the outcomes false without these hypotheses; Lean counterexamples P={e1,e2} (convexity) and the empty inequality family in dimension 1 (compactness) are in G1/G3A/G3B",
+      "changes": [
+        {
+          "item": "G1",
+          "field": "outcome",
+          "kind": "criterion",
+          "from": "For a nonempty compact price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K.",
+          "to": "For a nonempty compact convex price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact convex P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K. Convexity cannot be dropped: P = {e₁, e₂} with q = (½, ½) is a counterexample."
+        },
+        {
+          "item": "G3A",
+          "field": "outcome",
+          "kind": "criterion",
+          "from": "K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
+          "to": "For nonempty compact convex P, K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K."
+        },
+        {
+          "item": "G3B",
+          "field": "outcome",
+          "kind": "criterion",
+          "from": "For K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0 and full-dimensional K, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately.",
+          "to": "For a compact, full-dimensional K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately. Compactness cannot be dropped (the empty family in dimension 1 gives K = ℝ≥0), and the capped-cube family is irredundant for 2 ≤ c < n."
+        }
+      ]
+    }
+  ],
   "collector": "dag/observable-geometry",
   "base": "81bcc2e",
   "merge": "merge",
@@ -85,7 +115,7 @@ its import and its `#print axioms` lines; merges are textual glue.
     {
       "id": "G1",
       "title": "Downward closure and its separation characterisation",
-      "outcome": "For a nonempty compact price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K.",
+      "outcome": "For a nonempty compact convex price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact convex P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K. Convexity cannot be dropped: P = {e₁, e₂} with q = (½, ½) is a counterexample.",
       "dependsOn": [],
       "ownedPaths": [
         "LeanMarx/Production/Observable.lean",
@@ -129,7 +159,7 @@ its import and its `#print axioms` lines; merges are textual glue.
     {
       "id": "G3A",
       "title": "Sparse-order closure via coordinate projections",
-      "outcome": "K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
+      "outcome": "For nonempty compact convex P, K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
       "dependsOn": [
         "G1"
       ],
@@ -155,7 +185,7 @@ its import and its `#print axioms` lines; merges are textual glue.
     {
       "id": "G3B",
       "title": "Facet criterion for recovery from sparse orders",
-      "outcome": "For K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0 and full-dimensional K, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately.",
+      "outcome": "For a compact, full-dimensional K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately. Compactness cannot be dropped (the empty family in dimension 1 gives K = ℝ≥0), and the capped-cube family is irredundant for 2 ≤ c < n.",
       "dependsOn": [
         "G3A"
       ],
