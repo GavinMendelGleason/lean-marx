@@ -1,298 +1,130 @@
-# Roadmap: observable price geometry, sparse projections and hidden intermediates
+# Roadmap: Austria's production network under energy stress
 
-Source: `docs/production-geometry-research-handoff.md`, section 4 (work packages 3 and the
-second review point). Builds on the production model in `LeanMarx/Production/Basic.lean`,
-the support function in `LeanMarx/Production/Leontief.lean`, the capped cube in
-`LeanMarx/Production/SharpExample.lean` and the LP driver in `experiments/sparse_demand/`.
+Source: [`docs/austria-stress-experiment.md`](docs/austria-stress-experiment.md).
+
+The pilot is reconstructed from the public sources the handoff cites, because its
+bundle is not in the repository. Its published numbers are the acceptance target for
+the reconstruction. The timing test, the physical inventory and the capacity
+scenarios follow the handoff's sections 4–6. One Lean theorem proves the
+normalized-row identity behind the cost sensitivities.
 
 ## Decisions
 
-- The observable object is the downward closure `K` of the admissible price set; every
-  theorem states which observation model (all nonnegative demands, demands of support at
-  most `k`, or demands with an endowment) it uses.
-- The facet criterion is stated for a finite irredundant half-space representation of
-  `K`; no general polyhedral facet theory is built.
-- Eliminating intermediate goods means projecting the admissible price set onto the
-  final-good coordinates.
-- Positive splitting costs are studied computationally only; any pattern found is
-  formalised in a later roadmap.
-- Allowed axioms: `propext`, `Classical.choice`, `Quot.sound` (`AGENTS.md`).
+- **Data fetches and Python run on the developer machine.** Statistics Austria and
+  Eurostat are reached directly; every extract is stored with its source URL and
+  SHA-256 hash, and later runs read the stored extract, never the network.
+- **Lean builds run on a remote worker**, never locally.
+- **The timing-test design is frozen before the evaluation panel exists.** The
+  commit that records the design precedes the first commit that contains any
+  producer price observation after December 2023.
+- **The decision rule is applied whatever the result.** A losing network is
+  reported with its counterexamples.
+- **No unit conversion from euros to tonnes.** A physical quantity without a source
+  is a labelled scenario range.
 
 ## Interfaces
 
 | Id | Name | Owner | Surface |
-| --- | --- | --- | --- |
-| OBSK | downward closure `K` and its separation characterisation | G1 | `LeanMarx/Production/Observable.lean` |
-| SPARSEK | sparse-order closure `K_k` and its projection characterisation | G3A | `LeanMarx/Production/Projections.lean` |
-
-`LeanMarx.lean` and `LeanMarxAudit.lean` are shared advisory surfaces: each Lean item adds
-its import and its `#print axioms` lines; merges are textual glue.
+|---|---|---|---|
+| IOTAB | domestic coefficient matrix, product codes, manufacturing crosswalk and Eurostat extract loader | A2 | `experiments/austria_stress/common/` |
+| PANEL | frozen timing-test design and versioned monthly panel | A3 | `experiments/austria_stress/timing/panel/` |
+| PHYS | paper and printing physical inventory with sourced values and scenario ranges | A5 | `experiments/austria_stress/physical/inventory/` |
 
 ## Items
 
-- **G1 Observable object** — `K = {q ≥ 0 : qᵀd ≤ C(d) ∀ d ≥ 0}` by separation, for compact convex `P`; convexity cannot be dropped.
-- **G2 Indistinguishable economies and bundle distances** — square vs triangle; `d_P`.
-- **G3A Sparse projections** — `K_k` equals the intersection over `k`-coordinate projections, for compact convex `P` (needs G1).
-- **G3B Facet criterion** — `K_k = K` iff every upper facet normal has support at most `k`, for compact full-dimensional `K` given irredundantly; compactness cannot be dropped (needs G3A).
-- **G4 Hidden intermediates** — binary splitting trees project exactly to the capped cube.
-- **G5 Splitting-cost experiment** — facets and minimum sufficient `k` against tree shape and cost.
-- **G6 Transport spreads** — largest spread equals shortest directed distance.
-- **G7 Additive-valuation error** — `0 ≤ uᵀd − C(d) ≤ ‖d‖∞ Δ` with `Δ = Σ C(eᵢ) − C(1)`;
-  sharp on the capped cube; the one-valuation diagnostic is its `Δ = 0` case. Stated for
-  the support function; its reading as a minimum-labour cost rests on LP duality, which is
-  checked numerically, not proved.
+- **A1 Normalized-row identity** (Lean) — `L(I−A) = (I−A)L = I`, `L_ee ≠ 0` ⇒ `h_j = L_ej / L_ee` solves `(I − Bᵀ)h = d`.
+- **A2 Pilot reproduction** — snapshot, cost sensitivities, common-mix and one-tier diagnostics, the results and robustness tables, independent verification.
+- **A3 Timing-test design and panel** (needs A2) — design frozen first, then the 2016–2025 monthly panel and coverage table.
+- **A4 Supplier-identity test** (needs A3) — three nested models, locked split, scorecard, 1,000 shuffles, decision rule.
+- **A5 Paper and printing inventory** — sourced quantities or scenario ranges, material balance checks.
+- **A6 Capacity scenarios** (needs A5) — `max λ` fulfilment LP, cut curves, shadow prices against finite differences.
+
+Waves: {A1, A2, A5} → {A3, A6} → {A4}.
 
 ```json
 {
   "version": 2,
-  "amendments": [
-    {
-      "revision": 2,
-      "source": "#user",
-      "reason": "Landed proofs showed the outcomes false without these hypotheses; Lean counterexamples P={e1,e2} (convexity) and the empty inequality family in dimension 1 (compactness) are in G1/G3A/G3B",
-      "changes": [
-        {
-          "item": "G1",
-          "field": "outcome",
-          "kind": "criterion",
-          "from": "For a nonempty compact price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K.",
-          "to": "For a nonempty compact convex price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact convex P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K. Convexity cannot be dropped: P = {e₁, e₂} with q = (½, ½) is a counterexample."
-        },
-        {
-          "item": "G3A",
-          "field": "outcome",
-          "kind": "criterion",
-          "from": "K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
-          "to": "For nonempty compact convex P, K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K."
-        },
-        {
-          "item": "G3B",
-          "field": "outcome",
-          "kind": "criterion",
-          "from": "For K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0 and full-dimensional K, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately.",
-          "to": "For a compact, full-dimensional K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately. Compactness cannot be dropped (the empty family in dimension 1 gives K = ℝ≥0), and the capped-cube family is irredundant for 2 ≤ c < n."
-        }
-      ]
-    }
-  ],
-  "collector": "dag/observable-geometry",
-  "base": "81bcc2e",
+  "collector": "dag/austria-stress",
+  "base": "origin/main",
   "merge": "merge",
   "delivery": "pr",
   "ci": "advisory",
-  "gate": "nix develop -c lake build && nix develop -c lake env lean LeanMarxAudit.lean && nix develop -c python experiments/sparse_demand/driver.py --check && nix develop -c python experiments/hidden_intermediates/driver.py --check",
+  "gate": "lake build on the remote worker; then each experiments/austria_stress/**/tests/test_*.py via nix develop -i -k HOME -c python",
   "interfaces": [
-    {
-      "id": "OBSK",
-      "name": "downward closure K of the admissible prices and its separation characterisation",
-      "owner": "G1",
-      "surface": [
-        "LeanMarx/Production/Observable.lean"
-      ]
-    },
-    {
-      "id": "SPARSEK",
-      "name": "sparse-order closure K_k and its coordinate-projection characterisation",
-      "owner": "G3A",
-      "surface": [
-        "LeanMarx/Production/Projections.lean"
-      ]
-    }
+    {"id": "IOTAB", "name": "domestic coefficient matrix, product codes, manufacturing crosswalk and Eurostat extract loader", "owner": "A2", "surface": ["experiments/austria_stress/common/"]},
+    {"id": "PANEL", "name": "frozen timing-test design and versioned monthly panel", "owner": "A3", "surface": ["experiments/austria_stress/timing/panel/"]},
+    {"id": "PHYS", "name": "paper and printing physical inventory with sourced values and scenario ranges", "owner": "A5", "surface": ["experiments/austria_stress/physical/inventory/"]}
   ],
-  "settlements": [
-    {
-      "interface": "OBSK",
-      "commit": "da6b89bb2a5136fc42fcf5ba598675b056f8af1d",
-      "reason": "G1 merged via PR #9 (requires convex P)"
-    },
-    {
-      "interface": "SPARSEK",
-      "commit": "59758df66f8e40b3a6069a785072d1e7964fa5d6",
-      "reason": "G3A merged via PR #13 (requires convex P)"
-    }
-  ],
+  "settlements": [],
   "items": [
     {
-      "id": "G1",
-      "title": "Downward closure and its separation characterisation",
-      "outcome": "For a nonempty compact convex price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact convex P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K. Convexity cannot be dropped: P = {e₁, e₂} with q = (½, ½) is a counterexample.",
+      "id": "A1",
+      "title": "Normalized-row identity for the cost sensitivities",
+      "outcome": "For a finite index type, a matrix A and an index e, if L(I−A) = I and (I−A)L = I and L_ee ≠ 0, then h_j = L_ej / L_ee for j ≠ e satisfies h_j = A_ej + Σ_{i≠e} A_ij h_i, i.e. (I − Bᵀ)h = d with B = A restricted to the other indices and d_j = A_ej; a concrete 3×3 instance witnesses the hypotheses.",
       "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/Observable.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "ownedPaths": ["LeanMarx/Production/NormalizedRow.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
       "profile": "Standard",
       "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "separation step proved with the negative components of the normal replaced by zero",
-        "witness: the capped cube and [0,1]^2 instantiate every hypothesis",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: characterise the observable price set"
+      "evidence": ["remote lake build of LeanMarx.Production.NormalizedRow and the whole library", "#print axioms within propext, Classical.choice, Quot.sound", "no sorry", "concrete instance example"],
+      "commit": "production: prove the normalized-row identity for cost sensitivities"
     },
     {
-      "id": "G2",
-      "title": "Indistinguishable economies and bundle distances",
-      "outcome": "P = [0,1]^2 and P' = {0 ≤ p₁ ≤ p₂ ≤ 1} (from the zero-labour conversion of good 2 into good 1) have equal support functions on every d ≥ 0; d_P(x,y) = max_{p∈P} |pᵀ(x-y)| is a seminorm whose kernel is the orthogonal complement of span P; d_P((2,0),(0,1)) = 2 and d_P'((2,0),(0,1)) = 1, so distances between bundles separate economies that nonnegative demand costs cannot.",
+      "id": "A2",
+      "title": "Reproduce the Austria pilot from the cited public sources",
+      "outcome": "experiments/austria_stress/pilot reproduces the handoff's sections 1–3 from stored extracts of Statistics Austria tables 32 and 34 and Eurostat sts_inppd_m and sts_inpr_m, each with URL and SHA-256: the price and volume Spearman scores for direct, common-mix, one-tier and all-tier exposure, the 21 leave-one-out differences, the annual windows table, the food and printing rows, and the table-34 discrepancy and spectral radius; verify.py recomputes h by an iterative path sum and from the official inverse independently of pilot.py. Every published number is matched to its printed precision, or the mismatch is reported with its cause.",
       "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/Indistinguishable.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
-      "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "P' derived as the admissible set of an explicit ProductionModel with the conversion activity",
-        "triangle inequality and kernel characterisation proved for general compact P",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: separate indistinguishable economies by bundle distance"
-    },
-    {
-      "id": "G3A",
-      "title": "Sparse-order closure via coordinate projections",
-      "outcome": "For nonempty compact convex P, K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
-      "dependsOn": [
-        "G1"
-      ],
-      "consumes": [
-        "OBSK"
-      ],
-      "ownedPaths": [
-        "LeanMarx/Production/Projections.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
-      "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "witness: for the capped cube with k < n, the all-ones vector lies in K_k but not in K",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: characterise sparse-order closures by projections"
-    },
-    {
-      "id": "G3B",
-      "title": "Facet criterion for recovery from sparse orders",
-      "outcome": "For a compact, full-dimensional K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately. Compactness cannot be dropped (the empty family in dimension 1 gives K = ℝ≥0), and the capped-cube family is irredundant for 2 ≤ c < n.",
-      "dependsOn": [
-        "G3A"
-      ],
-      "consumes": [
-        "OBSK",
-        "SPARSEK"
-      ],
-      "ownedPaths": [
-        "LeanMarx/Production/Facets.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
-      "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "irredundancy stated as a hypothesis with a witness that the capped cube family satisfies it",
-        "corollary: the capped cube with k < n needs observation order n",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: prove the facet criterion for sparse recovery"
-    },
-    {
-      "id": "G4",
-      "title": "Binary splitting trees hide the capped cube",
-      "outcome": "For every 1 ≤ k and every binary tree with n leaves, the economy with a root intermediate costing k labour, zero-labour splits of each intermediate into its two children, and single-good techniques of labour 1 has admissible price set whose projection onto the n final goods is exactly the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k}; every activity has at most two outputs.",
-      "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/HiddenIntermediates.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
-      "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "proved for an arbitrary binary tree by induction, not for a fixed n",
-        "witness: the balanced tree with n = 4, k = 2",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: show binary splitting hides the capped cube"
-    },
-    {
-      "id": "G5",
-      "title": "Splitting-cost experiment on projected price sets",
-      "outcome": "experiments/hidden_intermediates/driver.py builds splitting-tree economies (balanced and caterpillar trees, n ≤ 8, splitting cost c ∈ {0, 1/4, 1/2, 1}, plus cyclic variants), eliminates intermediate prices, enumerates the upper facets of the projected price set with exact rational arithmetic, and reports the minimum sufficient observation order k against shape, depth and c; --check reproduces the zero-cost capped cube and exits nonzero on any failed certificate, saving the smallest failing case.",
-      "dependsOn": [],
-      "ownedPaths": [
-        "experiments/hidden_intermediates/"
-      ],
+      "ownedPaths": ["experiments/austria_stress/common/", "experiments/austria_stress/pilot/", "experiments/austria_stress/README.md", "flake.nix"],
       "profile": "Standard",
       "workflow": "build-first",
-      "evidence": [
-        "zero-cost runs reproduce the capped cube facet list for every tree",
-        "facets certified by exact primal/dual certificates, not solver status",
-        "injected wrong-facet test fails --check",
-        "report table of minimum sufficient k by shape, depth and c"
-      ],
-      "commit": "experiments: measure facets of splitting-tree economies"
+      "evidence": ["pilot.py output table compared number by number with the handoff", "verify.py path-sum and table-34 checks", "SHA-256 manifest of every stored extract", "script test for the crosswalk, the twelve-month rule and the common-mix row and column sums"],
+      "commit": "austria: reproduce the energy-stress pilot from public sources"
     },
     {
-      "id": "G6",
-      "title": "Transport spreads equal shortest directed distances",
-      "outcome": "On a finite strongly connected directed network with conversion costs c_ij ≥ 0, the price constraints p_j - p_i ≤ c_ij give sup{p_t - p_s} equal to the shortest directed distance from s to t, attained by the distances from s.",
-      "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/Transport.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "id": "A3",
+      "title": "Freeze the timing-test design and build the monthly panel",
+      "outcome": "A design document fixing the target, the supplier terms, the three nested models, the split, the scoring, the shuffle and the decision rule of handoff section 4 is committed before any price observation after December 2023 is stored; then a versioned 2016–2025 monthly panel of the 21 divisions' domestic producer indices and the utility series is stored with fetch date, URL and SHA-256, with a coverage table of each sector's share of domestic intermediate spending represented by the panel and a check that every holdout target ends by December 2025.",
+      "dependsOn": ["A2"],
+      "consumes": ["IOTAB"],
+      "ownedPaths": ["experiments/austria_stress/timing/panel/"],
       "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "witness: a three-node cycle with distinct costs",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: equate transport spreads with shortest distances"
+      "workflow": "build-first",
+      "evidence": ["git history: design commit precedes the first commit containing post-2023 observations", "coverage table", "script test that no predictor at origin t uses data after t and that targets end by December 2025"],
+      "commit": "austria: freeze the supplier-timing design and build the monthly panel"
     },
     {
-      "id": "G7",
-      "title": "Error bound for the additive labour valuation",
-      "outcome": "For a nonempty compact P ⊆ ℝⁿ with support function C, u = (C(e₁), …, C(eₙ)) and Δ = Σᵢ C(eᵢ) − C(1), every d ≥ 0 satisfies 0 ≤ uᵀd − C(d) ≤ ‖d‖∞ · Δ; Δ ≥ 0; the bound is attained with equality by the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k} at d = 1 for every 1 ≤ k ≤ n; and Δ = 0 gives C(d) = uᵀd for all d ≥ 0, recovering the last clause of one_valuation_diagnostic.",
-      "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/AdditiveError.lean",
-        "LeanMarx.lean",
-        "LeanMarxAudit.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "id": "A4",
+      "title": "Test whether supplier identity improves price timing",
+      "outcome": "The three nested pooled models of the frozen design are fitted on targets through December 2021 and, separately, through December 2023 and scored on origins January 2024 to September 2025 without refitting; the scorecard reports MAE by the equal-division-then-origin rule, paired pooled-minus-network errors by month and sector, drop-one-sector and drop-one-quarter sensitivity, the 2022–23 episode separately, the paper term for printing and the metals term for fabricated metals, the 1,000-draw within-customer shuffle with seed 3519, and the decision rule's verdict.",
+      "dependsOn": ["A3"],
+      "consumes": ["IOTAB", "PANEL"],
+      "ownedPaths": ["experiments/austria_stress/timing/scorecard/"],
       "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "bound proved for general compact nonempty P and arbitrary d ≥ 0, n",
-        "sharpness: equality n − k proved for the capped cube at d = 1 using SharpExample",
-        "zero-error corollary derived from the bound and shown to imply the one_valuation_diagnostic clause",
-        "#print axioms within the allowed set"
-      ],
-      "commit": "production: bound the error of the additive labour valuation"
+      "workflow": "build-first",
+      "evidence": ["scorecard regenerated from the stored panel", "script test that the shuffle preserves column totals and weight multisets and excludes self purchases", "script test that evaluation rows are identical across models", "decision-rule verdict with its three conditions"],
+      "commit": "austria: score supplier identity in the price-timing test"
+    },
+    {
+      "id": "A5",
+      "title": "Inventory physical quantities for paper and printing",
+      "outcome": "A monthly-period inventory for Austrian paper and printing gives, for supply by grade, inventories, imports arriving within a month, delivery commitments, energy per tonne, capacity and substitution possibilities, either a sourced value with units and citation or an explicit scenario range labelled as such, in a machine-readable file whose material balances are checked.",
+      "dependsOn": [],
+      "ownedPaths": ["experiments/austria_stress/physical/inventory/"],
+      "profile": "Standard",
+      "workflow": "build-first",
+      "evidence": ["each row has a source or a scenario label", "script test for units and material balance", "no euro-to-tonne conversion"],
+      "commit": "austria: inventory paper and printing physical quantities"
+    },
+    {
+      "id": "A6",
+      "title": "Run the capacity scenarios",
+      "outcome": "A solver for max λ subject to Mx + u ≥ λf, Rx ≤ b, x ≥ 0 reports attainable fulfilment for the A5 baseline, fulfilment under 5%, 10% and 20% cuts in usable energy and paper supply, the smallest relaxation restoring full fulfilment, inventory and import-replacement variations, and shadow prices checked against one-sided finite differences, both sides reported at a kink; a resource is called a robust choke point only if its loss reduces fulfilment across every scenario variant.",
+      "dependsOn": ["A5"],
+      "consumes": ["PHYS"],
+      "ownedPaths": ["experiments/austria_stress/physical/capacity/"],
+      "profile": "Standard",
+      "workflow": "build-first",
+      "evidence": ["script test on hand-solvable LPs including a kink", "shadow price vs finite difference table", "fulfilment curves regenerated from the stored inventory"],
+      "commit": "austria: run paper and printing capacity scenarios"
     }
   ]
 }
