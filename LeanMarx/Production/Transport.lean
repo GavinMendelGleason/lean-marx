@@ -241,19 +241,16 @@ theorem threeNodeCycle_witness :
       fin_cases i <;> decide
     rcases hi with rfl | rfl | rfl
     · have h : (0 : Fin 3) + 1 = 1 := by decide
-      rw [h] at hij'
-      subst j
-      rw [hp1, hp0, hc01]
+      have hj : j = 1 := by rw [hij', h]
+      rw [hj, hp1, hp0, hc01]
       norm_num
     · have h : (1 : Fin 3) + 1 = 2 := by decide
-      rw [h] at hij'
-      subst j
-      rw [hp2, hp1, hc12]
+      have hj : j = 2 := by rw [hij', h]
+      rw [hj, hp2, hp1, hc12]
       norm_num
     · have h : (2 : Fin 3) + 1 = 0 := by decide
-      rw [h] at hij'
-      subst j
-      rw [hp0, hp2, hc20]
+      have hj : j = 0 := by rw [hij', h]
+      rw [hj, hp0, hp2, hc20]
       norm_num
   have e01 : threeNodeCycle.edge 0 1 := by
     show (1 : Fin 3) = (0 : Fin 3) + 1
@@ -285,6 +282,7 @@ theorem threeNodeCycle_witness :
       | exact ⟨Walk.nil _⟩
   have hcost02 : Walk.cost threeNodeCycle.cost w02 = 3 := by
     simp [w02, w01, Walk.cost, hc01, hc12]
+    norm_num
   have h3mem : (3 : ℝ) ∈ spreadSet threeNodeCycle 0 2 := by
     refine ⟨p, hp, ?_⟩
     exact hp_spread.symm
