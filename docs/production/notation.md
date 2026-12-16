@@ -19,7 +19,18 @@ distances), `LeanMarx.Production.HiddenIntermediates` (binary splitting trees),
 `LeanMarx.Production.AdditiveError` (error of the additive valuation) and
 `LeanMarx.Production.NormalizedRow` (normalized inverse row), all in
 namespace `LeanMarx.Production`, and `LeanMarx.Production.Leontief` (Leontief
-baseline) in namespace `LeanMarx.Leontief`.
+baseline) in namespace `LeanMarx.Leontief`. The Kliman price–labour correlation
+modules are `LeanMarx.Production.Kliman.Moments` (finite-sample moments and
+correlation domain), `LeanMarx.Production.Kliman.CommonScale` (common-scale
+covariance and coefficient-of-variation bound),
+`LeanMarx.Production.Kliman.Stability` (deflator invariance and stability
+bound), `LeanMarx.Production.Kliman.FourIndustries` (four-industry
+zero-correlation family), `LeanMarx.Production.Kliman.ProductiveWitness`
+(productive full-rank witness and boundary),
+`LeanMarx.Production.Kliman.ResourceMixing` (finite Dobrushin contraction for
+resource ratios) and `LeanMarx.Production.Kliman.Permutation` (permutation
+expectation and score equivalence), all in namespace
+`LeanMarx.Production.Kliman`.
 
 ## Symbols
 
@@ -74,6 +85,32 @@ baseline) in namespace `LeanMarx.Leontief`.
 - `LeanMarx.Production.NormalizedRow` (`normalizedRow_recurrence`, `normalizedRow_matrix`, `example3_witness`): for a square real matrix `A` with two-sided inverse `L` of `1 − A` and an index `e` with `L_ee ≠ 0`, the normalized row `h_j = L_ej / L_ee` on `j ≠ e` satisfies `h_j = A_ej + Σ_{i≠e} A_ij h_i`, i.e. `(1 − Bᵀ)h = d` with `B` the matrix with row and column `e` deleted and `d_j = A_ej`; a 3×3 strictly lower triangular instance witnesses the hypotheses. Used for the cost sensitivities of the Austria energy-stress pilot (`experiments/austria_stress/`).
 - `LeanMarx.Production.AdditiveError` (`additiveError_bound`, `additiveError_cappedCube`, `cappedCube_sharp_eq`, `additiveError_eq_zero_iff_forall`): for nonempty compact `P` with `u = supportVector P` and `Δ = additiveError P = Σ uᵢ − C(1)`, `0 ≤ uᵀd − C(d) ≤ ‖d‖ · Δ` for `d ≥ 0` (`‖·‖` is the sup norm); equality `n − k` for the capped cube at `d = 1`; `Δ = 0` exactly when `C` is additive on `d ≥ 0`. `C` is the support function; reading it as a minimum labour cost rests on LP duality, checked numerically but not proved in Lean.
 - F5 (LP experiment): the concrete matrix `[I_n | 1]` and labour vector `(1,…,1,k)` for Economy II, used in the Python driver; its objective values agree with the Economy I/Economy II costs `C_I`, `C_II` above, including the `n = 3, k = 2` table context.
+
+## Kliman price–labour correlation modules
+
+The seven modules `Moments`, `CommonScale`, `Stability`, `FourIndustries`,
+`ProductiveWitness`, `ResourceMixing` and `Permutation` live in namespace
+`LeanMarx.Production.Kliman` and study price–labour correlations, their
+adjustment for cost and common scale, and the productive-witness family. The
+namespace has distinct symbols `S`, `B`, `C`, `P`, `V`, `D`, `E`, `a`, `ℓ`,
+`A`, `L`, `G` and `U` that must be qualified; in particular Kliman `S` is the
+centred sum of squares, not the goods set, `B` is the centred cross-product,
+not the make matrix, `C`, `P` and `V` are cost, price-total and value-total
+vectors, `D` is log dispersion, `E` is mean, `a = 6/5`, `A` is the
+productive-witness use matrix, `L` and `G` its Leontief inverse and transpose,
+and `ℓ` its direct-labour vector rather than `ProductionModel.labour`. The
+existing symbols table and production-geometry sections above are unchanged;
+every Kliman symbol is documented here with its namespace qualification.
+
+| Module | Qualified symbols | Model or setting |
+| --- | --- | --- |
+| `LeanMarx.Production.Kliman.Moments` | `mean`, `center`, `S`, `B`, `const`, `CorrDomain`, `corr` | finite nonempty `ι`, `CorrDomain x y := 0 < S x * S y` |
+| `LeanMarx.Production.Kliman.CommonScale` | `E`, `Cov`, `Var`, `cvSq`, `qfun`, `xfun`, `yfun` | finite sample/product space, `Cov(QX,QY)=Var Q * E X * E Y`, coefficient-of-variation bound |
+| `LeanMarx.Production.Kliman.Stability` | `PosVec`, `logRatio`, `sd`, `D`, `maxRelDev`, plus sharpness witnesses | positive vectors, `x = log(V/C)`, `y = log(P/C)`, `e = log(P/V)`, `y = x + e` |
+| `LeanMarx.Production.Kliman.FourIndustries` | `a`, `C`, `V`, `P`, `levelV`, `levelP`, `logLevelV`, `logLevelP`, `logV`, `logP`, `m`, `h`, `maxDeviation`, `toleranceWitness`, `rawLogCorr` | `Fin 4`, `a = 6/5`, `0 < t < 1/10`, `C = (100,100,1000,1000)` |
+| `LeanMarx.Production.Kliman.ProductiveWitness` | `w`, `b`, `d`, `U`, `A`, `ℓ`, `L`, `G`, `Ainv` | `Fin 4`, `w = 1/2`, `0 ≤ η ≤ 1/4`, `A = ηI + U`, `L = (I+3U)/(1−η)`, `G = Lᵀ` |
+| `LeanMarx.Production.Kliman.ResourceMixing` | `MatrixNonnegative`, `NoZeroRows`, `VecPositive`, `ratio`, `outputRatio`, `rowWeights`, `vecMax`, `vecMin`, `osc`, `rowOverlap`, `minRowOverlap`, `tau`, `logRange`, and the `Fin 2` instance names | `G ≥ 0` with no zero rows and `b, c > 0` |
+| `LeanMarx.Production.Kliman.Permutation` | `permute`, `pvar`, `pcov`, `sqLogDisp`, `permSum`, `permAvg`, `corrScore`, `x4`, `y4` | finite `ι`, average over `Equiv.Perm ι`, population variance/covariance |
 
 ## Restrictions and support identities
 
