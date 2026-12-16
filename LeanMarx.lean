@@ -27,6 +27,7 @@ import LeanMarx.Piketty
 import LeanMarx.Production.Basic
 import LeanMarx.Production.Leontief
 import LeanMarx.Production.SparseBound
+import LeanMarx.Production.SharpExample
 
 /-!
 # Marxian economics in Lean 4: production tables, prices, distribution
