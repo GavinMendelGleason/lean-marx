@@ -101,6 +101,8 @@ def Activity.sumEquiv (t : BTree) :
   right_inv x := by rcases x with u | (v | x) <;> rfl
 
 def Activity.fintype (t : BTree) : Fintype (Activity t) :=
+  haveI := Leaf.fintype t
+  haveI := Internal.fintype t
   Fintype.ofEquiv (PUnit.{1} ⊕ (Internal t ⊕ Leaf t)) (Activity.sumEquiv t).symm
 
 instance (t : BTree) : Fintype (Leaf t) := Leaf.fintype t
