@@ -15,8 +15,9 @@ cost functions), `LeanMarx.Production.SparseBound` (sparse-order bound),
 `LeanMarx.Production.Facets` (facet criterion),
 `LeanMarx.Production.Indistinguishable` (indistinguishable economies and bundle
 distances), `LeanMarx.Production.HiddenIntermediates` (binary splitting trees),
-`LeanMarx.Production.Transport` (transport spreads) and
-`LeanMarx.Production.AdditiveError` (error of the additive valuation), all in
+`LeanMarx.Production.Transport` (transport spreads),
+`LeanMarx.Production.AdditiveError` (error of the additive valuation) and
+`LeanMarx.Production.NormalizedRow` (normalized inverse row), all in
 namespace `LeanMarx.Production`, and `LeanMarx.Production.Leontief` (Leontief
 baseline) in namespace `LeanMarx.Leontief`.
 
@@ -70,6 +71,7 @@ baseline) in namespace `LeanMarx.Leontief`.
 - `LeanMarx.Production.Indistinguishable` (`conversionModel_P_eq_trianglePriceSet`, `priceSupport_square_eq_conversion`, `bundleDistance_square`, `bundleDistance_conversion`, `bundleKernel_eq_orthogonalComplement`): `P = [0,1]²` and the triangle `P' = {0 ≤ p₁ ≤ p₂ ≤ 1}`, the admissible set of `conversionModel` (zero-labour conversion of good 2 into good 1), have equal support functions on `d ≥ 0`. `bundleDistance P x y = max_{p∈P} |pᵀ(x − y)|` is a seminorm distance whose kernel is the orthogonal complement of `span P`; it is `2` for `P` and `1` for `P'` at `x = (2,0)`, `y = (0,1)`.
 - `LeanMarx.Production.HiddenIntermediates` (`tree_projection_eq_cappedCube`, `treeModel_atMostTwoOutputs`, `balanced4_witness`): for a binary tree `t : BTree` with `n = t.leafCount` leaves, `treeModel t k` has a root activity making the root intermediate for `k` labour, a zero-labour split of each internal node into its two children, and a labour-1 technique for each leaf. `leafProjection` of its admissible set onto the leaves is `cappedCube n k`, while every activity has at most two outputs.
 - `LeanMarx.Production.Transport` (`transport_spread_eq_distance`, `threeNodeCycle_witness`): a `TransportNetwork` with costs `c_ij ≥ 0`, `FeasiblePrice` meaning `p_j − p_i ≤ c_ij`, `distance` the infimum of `Walk.cost`; on a strongly connected network `sSup (spreadSet N s t) = distance N s t`, attained by `distanceFrom N s`.
+- `LeanMarx.Production.NormalizedRow` (`normalizedRow_recurrence`, `normalizedRow_matrix`, `example3_witness`): for a square real matrix `A` with two-sided inverse `L` of `1 − A` and an index `e` with `L_ee ≠ 0`, the normalized row `h_j = L_ej / L_ee` on `j ≠ e` satisfies `h_j = A_ej + Σ_{i≠e} A_ij h_i`, i.e. `(1 − Bᵀ)h = d` with `B` the matrix with row and column `e` deleted and `d_j = A_ej`; a 3×3 strictly lower triangular instance witnesses the hypotheses. Used for the cost sensitivities of the Austria energy-stress pilot (`experiments/austria_stress/`).
 - `LeanMarx.Production.AdditiveError` (`additiveError_bound`, `additiveError_cappedCube`, `cappedCube_sharp_eq`, `additiveError_eq_zero_iff_forall`): for nonempty compact `P` with `u = supportVector P` and `Δ = additiveError P = Σ uᵢ − C(1)`, `0 ≤ uᵀd − C(d) ≤ ‖d‖ · Δ` for `d ≥ 0` (`‖·‖` is the sup norm); equality `n − k` for the capped cube at `d = 1`; `Δ = 0` exactly when `C` is additive on `d ≥ 0`. `C` is the support function; reading it as a minimum labour cost rests on LP duality, checked numerically but not proved in Lean.
 - F5 (LP experiment): the concrete matrix `[I_n | 1]` and labour vector `(1,…,1,k)` for Economy II, used in the Python driver; its objective values agree with the Economy I/Economy II costs `C_I`, `C_II` above, including the `n = 3, k = 2` table context.
 

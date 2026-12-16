@@ -264,3 +264,6 @@ import LeanMarx
 #print axioms LeanMarx.Production.facetCriterion
 #print axioms LeanMarx.Production.facetCriterion_needs_compact
 #print axioms LeanMarx.Production.cappedCube_needs_observation_order_n
+#print axioms LeanMarx.Production.normalizedRow_recurrence
+#print axioms LeanMarx.Production.normalizedRow_matrix
+#print axioms LeanMarx.Production.example3_witness

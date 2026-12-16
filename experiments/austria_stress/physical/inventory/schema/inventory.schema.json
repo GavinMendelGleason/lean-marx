@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/lean-marx/austria-stress/inventory.schema.json",
+  "title": "Austrian paper and printing monthly physical inventory",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "period",
+    "reference_year",
+    "geography",
+    "grades",
+    "activities",
+    "parameters",
+    "scenario_labels",
+    "scenarios"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "period": { "const": "month" },
+    "reference_year": { "const": 2025 },
+    "geography": { "const": "AT" },
+    "grades": { "$ref": "#/$defs/grades" },
+    "activities": { "$ref": "#/$defs/activities" },
+    "parameters": { "$ref": "#/$defs/parameters" },
+    "scenario_labels": { "$ref": "#/$defs/scenario_labels" },
+    "scenarios": { "$ref": "#/$defs/scenarios" }
+  },
+  "$defs": {
+    "unit": {
+      "enum": [
+        "t",
+        "t/year",
+        "t/month",
+        "t/t",
+        "TJ",
+        "TJ/year",
+        "TJ/month",
+        "TJ/t",
+        "days",
+        "share",
+        "dimensionless"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "extract",
+        "dataset",
+        "filters",
+        "source_unit",
+        "scale",
+        "month_divisor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "extract": { "enum": ["for_pp", "nrg_bal_c"] },
+        "dataset": { "type": "string", "minLength": 1 },
+        "filters": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "source_unit": { "enum": ["THS_T", "TJ"] },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "month_divisor": { "enum": [1, 12] }
+      }
+    },
+    "quantity_scenario": {
+      "type": "object",
+      "required": ["label", "range", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "range": {
+          "type": "object",
+          "required": ["low", "base", "high"],
+          "additionalProperties": false,
+          "properties": {
+            "low": { "type": "number" },
+            "base": { "type": "number" },
+            "high": { "type": "number" }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "quantity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["unit", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "$ref": "#/$defs/unit" },
+            "source": { "$ref": "#/$defs/source" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["unit", "scenario"],
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "$ref": "#/$defs/unit" },
+            "scenario": { "$ref": "#/$defs/quantity_scenario" },
+            "derived_from": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "grade_id": {
+      "enum": ["PL", "PLO", "RCP", "PP_GR", "PP_HS", "PP_PK", "PP_O"]
+    },
+    "product_id": {
+      "enum": [
+        "PL",
+        "PLO",
+        "RCP",
+        "PP_GR",
+        "PP_HS",
+        "PP_PK",
+        "PP_O",
+        "printed_products"
+      ]
+    },
+    "activity_id": {
+      "enum": [
+        "pulp_wood",
+        "pulp_other",
+        "recover_paper",
+        "paper_graphic",
+        "paper_household",
+        "paper_packaging",
+        "paper_other",
+        "printing"
+      ]
+    },
+    "sourced_grade": {
+      "type": "object",
+      "required": ["id", "label", "prod_wd", "flows"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/grade_id" },
+        "label": { "type": "string", "minLength": 1 },
+        "prod_wd": { "$ref": "#/$defs/grade_id" },
+        "flows": {
+          "type": "object",
+          "required": ["production", "imports", "exports"],
+          "additionalProperties": false,
+          "properties": {
+            "production": { "$ref": "#/$defs/quantity" },
+            "imports": { "$ref": "#/$defs/quantity" },
+            "exports": { "$ref": "#/$defs/quantity" }
+          }
+        }
+      }
+    },
+    "scenario_grade": {
+      "type": "object",
+      "required": ["id", "label", "prod_wd", "flows"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "const": "printed_products" },
+        "label": { "type": "string", "minLength": 1 },
+        "prod_wd": { "type": "null" },
+        "flows": { "type": "null" }
+      }
+    },
+    "grades": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/sourced_grade" },
+          { "$ref": "#/$defs/scenario_grade" }
+        ]
+      }
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "output_product",
+          "primary",
+          "output_per_activity_unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/activity_id" },
+          "label": { "type": "string", "minLength": 1 },
+          "output_product": { "$ref": "#/$defs/product_id" },
+          "primary": { "type": "boolean" },
+          "output_per_activity_unit": { "$ref": "#/$defs/quantity" }
+        }
+      }
+    },
+    "grade_quantity_map": {
+      "type": "object",
+      "required": ["PL", "PLO", "RCP", "PP_GR", "PP_HS", "PP_PK", "PP_O"],
+      "additionalProperties": false,
+      "properties": {
+        "PL": { "$ref": "#/$defs/quantity" },
+        "PLO": { "$ref": "#/$defs/quantity" },
+        "RCP": { "$ref": "#/$defs/quantity" },
+        "PP_GR": { "$ref": "#/$defs/quantity" },
+        "PP_HS": { "$ref": "#/$defs/quantity" },
+        "PP_PK": { "$ref": "#/$defs/quantity" },
+        "PP_O": { "$ref": "#/$defs/quantity" }
+      }
+    },
+    "converting_quantity_map": {
+      "type": "object",
+      "required": [
+        "paper_graphic",
+        "paper_household",
+        "paper_packaging",
+        "paper_other"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "paper_graphic": { "$ref": "#/$defs/quantity" },
+        "paper_household": { "$ref": "#/$defs/quantity" },
+        "paper_packaging": { "$ref": "#/$defs/quantity" },
+        "paper_other": { "$ref": "#/$defs/quantity" }
+      }
+    },
+    "activity_quantity_map": {
+      "type": "object",
+      "required": [
+        "pulp_wood",
+        "pulp_other",
+        "recover_paper",
+        "paper_graphic",
+        "paper_household",
+        "paper_packaging",
+        "paper_other",
+        "printing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pulp_wood": { "$ref": "#/$defs/quantity" },
+        "pulp_other": { "$ref": "#/$defs/quantity" },
+        "recover_paper": { "$ref": "#/$defs/quantity" },
+        "paper_graphic": { "$ref": "#/$defs/quantity" },
+        "paper_household": { "$ref": "#/$defs/quantity" },
+        "paper_packaging": { "$ref": "#/$defs/quantity" },
+        "paper_other": { "$ref": "#/$defs/quantity" },
+        "printing": { "$ref": "#/$defs/quantity" }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "required": ["PL", "PLO", "RCP"],
+      "additionalProperties": false,
+      "properties": {
+        "PL": { "$ref": "#/$defs/quantity" },
+        "PLO": { "$ref": "#/$defs/quantity" },
+        "RCP": { "$ref": "#/$defs/quantity" }
+      }
+    },
+    "recipe_shares": {
+      "type": "object",
+      "required": [
+        "paper_graphic",
+        "paper_household",
+        "paper_packaging",
+        "paper_other"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "paper_graphic": { "$ref": "#/$defs/recipe" },
+        "paper_household": { "$ref": "#/$defs/recipe" },
+        "paper_packaging": { "$ref": "#/$defs/recipe" },
+        "paper_other": { "$ref": "#/$defs/recipe" }
+      }
+    },
+    "substitution_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "activity",
+        "from_input",
+        "to_input",
+        "share_of_fibre",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "activity": {
+          "enum": [
+            "paper_graphic",
+            "paper_household",
+            "paper_packaging",
+            "paper_other"
+          ]
+        },
+        "from_input": { "enum": ["PL", "PLO", "RCP"] },
+        "to_input": { "enum": ["PL", "PLO", "RCP"] },
+        "share_of_fibre": { "$ref": "#/$defs/quantity" },
+        "label": { "const": "substitution" }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "inventory_coverage_days",
+        "imports_arriving_share",
+        "export_commitment_share",
+        "delivery_commitments_share",
+        "loss_waste_share",
+        "recipe_shares",
+        "printing_paper_input",
+        "printing_baseline_output",
+        "energy_allocation_shares",
+        "energy_total",
+        "capacity",
+        "energy_available_share",
+        "substitution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inventory_coverage_days": { "$ref": "#/$defs/grade_quantity_map" },
+        "imports_arriving_share": { "$ref": "#/$defs/grade_quantity_map" },
+        "export_commitment_share": { "$ref": "#/$defs/grade_quantity_map" },
+        "delivery_commitments_share": { "$ref": "#/$defs/grade_quantity_map" },
+        "loss_waste_share": { "$ref": "#/$defs/converting_quantity_map" },
+        "recipe_shares": { "$ref": "#/$defs/recipe_shares" },
+        "printing_paper_input": { "$ref": "#/$defs/quantity" },
+        "printing_baseline_output": { "$ref": "#/$defs/quantity" },
+        "energy_allocation_shares": { "$ref": "#/$defs/activity_quantity_map" },
+        "energy_total": { "$ref": "#/$defs/quantity" },
+        "capacity": { "$ref": "#/$defs/activity_quantity_map" },
+        "energy_available_share": { "$ref": "#/$defs/quantity" },
+        "substitution": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/substitution_entry" }
+        }
+      }
+    },
+    "label_entry": {
+      "type": "object",
+      "required": ["unit", "rationale", "adjusts_sourced_quantity"],
+      "additionalProperties": false,
+      "properties": {
+        "unit": { "$ref": "#/$defs/unit" },
+        "rationale": { "type": "string", "minLength": 1 },
+        "adjusts_sourced_quantity": { "type": "boolean" }
+      }
+    },
+    "scenario_labels": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/label_entry" }
+    },
+    "selection": {
+      "oneOf": [
+        { "enum": ["low", "base", "high"] },
+        { "type": "number" }
+      ]
+    },
+    "scenario_map": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "activity_unit",
+          "inventory_coverage",
+          "import_availability",
+          "export_commitment",
+          "delivery_commitments",
+          "conversion_loss",
+          "fibre_recipe",
+          "printing_input",
+          "printing_output",
+          "energy_allocation",
+          "capacity",
+          "energy_availability",
+          "substitution"
+        ]
+      },
+      "additionalProperties": { "$ref": "#/$defs/selection" }
+    },
+    "scenarios": {
+      "type": "object",
+      "required": [
+        "baseline",
+        "inventory_low",
+        "inventory_high",
+        "imports_low",
+        "imports_high",
+        "delivery_high",
+        "capacity_low",
+        "energy_cut_5",
+        "energy_cut_10",
+        "energy_cut_20",
+        "substitution_high"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "baseline": { "$ref": "#/$defs/scenario_map" },
+        "inventory_low": { "$ref": "#/$defs/scenario_map" },
+        "inventory_high": { "$ref": "#/$defs/scenario_map" },
+        "imports_low": { "$ref": "#/$defs/scenario_map" },
+        "imports_high": { "$ref": "#/$defs/scenario_map" },
+        "delivery_high": { "$ref": "#/$defs/scenario_map" },
+        "capacity_low": { "$ref": "#/$defs/scenario_map" },
+        "energy_cut_5": { "$ref": "#/$defs/scenario_map" },
+        "energy_cut_10": { "$ref": "#/$defs/scenario_map" },
+        "energy_cut_20": { "$ref": "#/$defs/scenario_map" },
+        "substitution_high": { "$ref": "#/$defs/scenario_map" }
+      }
+    }
+  }
+}
