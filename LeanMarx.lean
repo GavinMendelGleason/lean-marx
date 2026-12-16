@@ -24,6 +24,7 @@ import LeanMarx.LabourContent
 import LeanMarx.Equalization
 import LeanMarx.TRPF
 import LeanMarx.Piketty
+import LeanMarx.Production.Basic
 import LeanMarx.Production.Leontief
 
 /-!
