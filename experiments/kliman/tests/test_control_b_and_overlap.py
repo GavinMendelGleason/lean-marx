@@ -104,6 +104,19 @@ def canonical_hash(array: np.ndarray) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def expected_float_digest(values: np.ndarray) -> dict[str, object]:
+    arr = np.asarray(values, dtype=float)
+    data = np.ascontiguousarray(arr, dtype="<f8").tobytes(order="C")
+    return {
+        "shape": [int(arr.size)],
+        "dtype": "float64",
+        "endianness": "little",
+        "order": "C",
+        "serialization": "little-endian C-order float64 tobytes()",
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
 def generate_b_draws(strata: np.ndarray) -> dict[str, np.ndarray]:
     rng = np.random.Generator(np.random.PCG64(SEED_B))
     n_suppliers = int(strata.size)
@@ -221,6 +234,27 @@ class ControlBOverlapTests(unittest.TestCase):
             f"driver exited {self.process.returncode}: {self.process.stderr}",
         )
         self.assertIsNotNone(self.scorecard)
+
+    def _assert_float_digest(
+        self,
+        stored: dict[str, object],
+        expected: dict[str, object],
+        label: str,
+    ) -> None:
+        self.assertEqual(set(stored), set(expected), f"{label} digest keys")
+        for field in (
+            "shape",
+            "dtype",
+            "endianness",
+            "order",
+            "serialization",
+        ):
+            self.assertEqual(
+                stored[field], expected[field], f"{label} {field}"
+            )
+        self.assertEqual(
+            stored["sha256"], expected["sha256"], f"{label} sha256"
+        )
 
     def _compare_summary(
         self,
@@ -431,6 +465,7 @@ class ControlBOverlapTests(unittest.TestCase):
             self.assertTrue(np.all(np.isfinite(direct_draw)))
             self.assertEqual(int(direct_draw.size), DRAW_COUNT)
             direct_summary = summarize(direct_obs, direct_draw, False)
+            expected_direct_digest = expected_float_digest(direct_draw)
             log_mb: dict[str, np.ndarray] = {}
             ratio_mb: dict[str, np.ndarray] = {}
             for matrix_name in MATRIX_NAMES:
@@ -443,6 +478,22 @@ class ControlBOverlapTests(unittest.TestCase):
             for sample_name in SAMPLES:
                 idx = self.sample_indices[sample_name]
                 n_scored = int(idx.size)
+                family_block = control_b["samples"][sample_name][family]
+                self.assertIn(
+                    "direct_dispersion",
+                    family_block,
+                    f"{sample_name}/{family} compact family direct_dispersion missing",
+                )
+                self.assertIn(
+                    "null_digest",
+                    family_block["direct_dispersion"],
+                    f"{sample_name}/{family} compact family direct dispersion null_digest missing",
+                )
+                self._assert_float_digest(
+                    family_block["direct_dispersion"]["null_digest"],
+                    expected_direct_digest,
+                    f"{sample_name}/{family} family direct_dispersion null_digest",
+                )
                 obs_d: dict[str, float] = {}
                 draw_d: dict[str, np.ndarray] = {}
                 obs_h: dict[str, float] = {}
@@ -484,8 +535,34 @@ class ControlBOverlapTests(unittest.TestCase):
                         f"{label} direct_dispersion",
                     )
                     self.assertNotIn("p_value", block["direct_dispersion"], label)
+                    self.assertIn(
+                        "null_digests",
+                        block,
+                        f"{label} compact null_digests missing",
+                    )
+                    stored_null_digests = block["null_digests"]
+                    self.assertEqual(
+                        set(stored_null_digests),
+                        {"D", "H", "dispersion_change_from_I"},
+                        f"{label} null_digests keys",
+                    )
                     change_obs = obs_d[matrix_name] - obs_d["I"]
                     change_draw = draw_d[matrix_name] - draw_d["I"]
+                    self._assert_float_digest(
+                        stored_null_digests["D"],
+                        expected_float_digest(draw_d[matrix_name]),
+                        f"{label} null_digests D",
+                    )
+                    self._assert_float_digest(
+                        stored_null_digests["H"],
+                        expected_float_digest(draw_h[matrix_name]),
+                        f"{label} null_digests H",
+                    )
+                    self._assert_float_digest(
+                        stored_null_digests["dispersion_change_from_I"],
+                        expected_float_digest(change_draw),
+                        f"{label} null_digests dispersion_change_from_I",
+                    )
                     expected_change = summarize(change_obs, change_draw, False)
                     self._compare_summary(
                         {k: v for k, v in block["dispersion_change_from_I"].items() if k != "definition"},
@@ -638,21 +715,20 @@ class ControlBOverlapTests(unittest.TestCase):
                     1.0 - float(stored["min"]),
                     f"{label} tau from stored min",
                 )
-                self.assertEqual(
-                    len(stored["overlap_distribution_sorted"]),
-                    int(values.size),
-                    label,
+                self.assertNotIn(
+                    "overlap_distribution_sorted",
+                    stored,
+                    f"{label} compact overlap schema must drop full sorted array",
                 )
-                np.testing.assert_allclose(
-                    np.asarray(stored["overlap_distribution_sorted"], dtype=float),
-                    sorted_values,
-                    rtol=1e-12,
-                    atol=1e-15,
-                    err_msg=f"{label} sorted distribution",
+                self.assertIn(
+                    "overlap_distribution_digest",
+                    stored,
+                    f"{label} compact overlap_distribution_digest missing",
                 )
-                self.assertTrue(
-                    np.all(np.diff(np.asarray(stored["overlap_distribution_sorted"], dtype=float)) >= -1e-15),
-                    label,
+                self._assert_float_digest(
+                    stored["overlap_distribution_digest"],
+                    expected_float_digest(sorted_values),
+                    f"{label} overlap_distribution_digest",
                 )
                 for qkey, qval in zip(("2.5", "50", "97.5"), qs):
                     self.assert_close_value(

@@ -364,9 +364,27 @@ class InterpretationTests(unittest.TestCase):
                 for cpa in ordered:
                     omission = omissions[cpa]
                     for cost_name in COSTS:
-                        current = omission["control_a"][cost_name][
-                            "classification"
-                        ]
+                        current = omission["control_a"][cost_name]
+                        required_compact = {
+                            "defined",
+                            "reason",
+                            "p_A",
+                            "p_A_le_0_05",
+                            "raw_survives_A",
+                            "survives_A_raw_level",
+                            "survives_A_raw_log",
+                            "D",
+                            "raw_level",
+                            "raw_log",
+                        }
+                        self.assertTrue(
+                            required_compact.issubset(set(current)),
+                            f"compact LOO control_a fields missing for {sample_name}/{cpa}/{cost_name}",
+                        )
+                        self.assertTrue(
+                            current["defined"],
+                            f"compact LOO control_a defined for {sample_name}/{cpa}/{cost_name}",
+                        )
                         for variable in (
                             "p_A_le_0_05",
                             "raw_survives_A",

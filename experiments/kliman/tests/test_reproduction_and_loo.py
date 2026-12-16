@@ -536,8 +536,11 @@ class ReproductionAndLooTests(unittest.TestCase):
         snapshot: dict[str, tuple[int, str, int]] = {}
         for path in sorted(root.rglob("*")):
             if path.is_file():
+                relative = path.relative_to(root).as_posix()
+                if relative == "README.md":
+                    continue
                 stat = path.stat()
-                snapshot[path.relative_to(root).as_posix()] = (
+                snapshot[relative] = (
                     int(stat.st_size),
                     sha256_file(path),
                     int(stat.st_mtime_ns),
@@ -554,6 +557,23 @@ class ReproductionAndLooTests(unittest.TestCase):
                 generated,
                 stored,
                 f"--output-dir output {name} is not byte-identical to stored",
+            )
+        byte_line_limits = {
+            "scorecard.json": (2_097_152, 40_000),
+            "report.md": (153_600, 3_000),
+        }
+        for name, (max_bytes, max_lines) in byte_line_limits.items():
+            raw = (self.output_dir / name).read_bytes()
+            line_count = len(raw.splitlines())
+            self.assertLessEqual(
+                len(raw),
+                max_bytes,
+                f"{name} byte ceiling exceeded: {len(raw)} > {max_bytes}",
+            )
+            self.assertLessEqual(
+                line_count,
+                max_lines,
+                f"{name} line ceiling exceeded: {line_count} > {max_lines}",
             )
         def reject_constant(token: str) -> None:
             raise ValueError(f"non-finite JSON token {token}")
@@ -580,6 +600,35 @@ class ReproductionAndLooTests(unittest.TestCase):
         self.assertFalse(
             parsed["provenance"]["draw_serialization"]["full_draw_arrays_stored"]
         )
+        forbidden_loo_keys = {
+            "series",
+            "availability",
+            "polynomial_residuals",
+            "coefficients",
+            "singular_values",
+            "null_space",
+            "H",
+            "dispersion_change_from_I",
+        }
+        def walk_removed_keys(obj: object, path: str = "") -> None:
+            if isinstance(obj, dict):
+                for key, value in obj.items():
+                    self.assertNotEqual(
+                        key,
+                        "overlap_distribution_sorted",
+                        f"removed bulky key stored at {path}/{key}",
+                    )
+                    if path.startswith("/loo/samples"):
+                        self.assertNotIn(
+                            key,
+                            forbidden_loo_keys,
+                            f"removed bulky LOO key stored at {path}/{key}",
+                        )
+                    walk_removed_keys(value, f"{path}/{key}")
+            elif isinstance(obj, list):
+                for index, value in enumerate(obj):
+                    walk_removed_keys(value, f"{path}/{index}")
+        walk_removed_keys(parsed)
         combined = generated_json + "\n" + (self.output_dir / "report.md").read_text(encoding="utf-8")
         self.assertNotIn(str(ROOT), combined)
         host_pattern = re.compile(
@@ -722,6 +771,35 @@ class ReproductionAndLooTests(unittest.TestCase):
             snapshot_after,
             "--check wrote or changed files under the experiments/kliman tree",
         )
+        combine_proc = subprocess.run(
+            [
+                sys.executable,
+                str(KLIMAN / "driver.py"),
+                "--check",
+                "--output-dir",
+                str(Path(self._tmp.name) / "combined-output"),
+            ],
+            cwd=str(ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(
+            combine_proc.returncode,
+            0,
+            "--check combined with --output-dir must fail",
+        )
+        self.assertIn("cannot be combined", combine_proc.stderr)
+        self.assertFalse(
+            (Path(self._tmp.name) / "combined-output").exists(),
+            "--check combined with --output-dir must not write output",
+        )
+        snapshot_after = self._snapshot_tree(KLIMAN)
+        self.assertEqual(
+            snapshot_before,
+            snapshot_after,
+            "--check wrote or changed files under the experiments/kliman tree",
+        )
         self.assertFalse(
             list(KLIMAN.rglob("__pycache__")),
             "__pycache__ must not be created under experiments/kliman",
@@ -740,7 +818,7 @@ class ReproductionAndLooTests(unittest.TestCase):
             shutil.copytree(
                 KLIMAN,
                 copy_kliman,
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "README.md"),
             )
             corrupted_path = copy_kliman / "results" / "scorecard.json"
             corrupted_bytes = bytearray(corrupted_path.read_bytes())
@@ -797,18 +875,12 @@ class ReproductionAndLooTests(unittest.TestCase):
                 canonical_draw_hash(self.draws_b[family]),
             )
 
-        observed_network: dict[str, dict[str, np.ndarray]] = {}
-        m_ones: dict[str, np.ndarray] = {}
         observed_log_u: dict[str, np.ndarray] = {}
-        observed_ratio: dict[str, np.ndarray] = {}
         for matrix_name in MATRIX_NAMES:
             matrix = self.matrices[matrix_name]
-            m_ones[matrix_name] = matrix @ np.ones(len(self.codes), dtype=float)
             u_obs = matrix @ self.ell
             observed_log_u[matrix_name] = np.log(u_obs)
-            observed_ratio[matrix_name] = u_obs / m_ones[matrix_name]
         draw_logs: dict[str, dict[str, np.ndarray]] = {}
-        draw_ratios: dict[str, dict[str, np.ndarray]] = {}
         direct_expected: dict[str, dict[str, object]] = {}
         direct_obs = sd_vector(np.log(self.ell))
         for family in FAMILIES:
@@ -818,11 +890,9 @@ class ReproductionAndLooTests(unittest.TestCase):
             direct_draw = np.sqrt(np.sum(centered * centered, axis=1) / 74.0)
             direct_expected[family] = summarize(direct_obs, direct_draw, False)
             draw_logs[family] = {}
-            draw_ratios[family] = {}
             for matrix_name in MATRIX_NAMES:
                 mb = b @ self.matrices[matrix_name].T
                 draw_logs[family][matrix_name] = np.log(mb)
-                draw_ratios[family][matrix_name] = mb / m_ones[matrix_name][np.newaxis, :]
 
         for sample_name in SAMPLES:
             idx_full = self.sample_indices[sample_name]
@@ -843,13 +913,54 @@ class ReproductionAndLooTests(unittest.TestCase):
                     omission["remaining_sample_size"],
                     int(idx_full.size - 1),
                 )
+                self.assertEqual(
+                    set(omission),
+                    {
+                        "cpa",
+                        "sample",
+                        "omitted_local_position",
+                        "sample_index_table",
+                        "remaining_sample_size",
+                        "e2",
+                        "control_a",
+                        "control_b",
+                        "control_b_classification",
+                    },
+                    f"{sample_name}/{cpa} compact LOO metadata keys",
+                )
+                self.assertEqual(set(omission["e2"]), set(COSTS))
                 self.assertEqual(set(omission["control_a"]), set(COSTS))
                 self.assertEqual(set(omission["control_b"]), set(FAMILIES))
                 for family in FAMILIES:
+                    family_block = omission["control_b"][family]
                     self.assertEqual(
-                        set(omission["control_b"][family]),
-                        set(MATRIX_NAMES),
+                        set(family_block),
+                        {"direct_dispersion", "G", "I", "I_plus_A_T"},
+                        f"{sample_name}/{cpa}/{family} compact control_b keys",
                     )
+                    self.assertEqual(
+                        set(family_block["direct_dispersion"]),
+                        {"observed", "null_median", "quantiles"},
+                        f"{sample_name}/{cpa}/{family} compact direct keys",
+                    )
+                    for matrix_name in MATRIX_NAMES:
+                        self.assertEqual(
+                            set(family_block[matrix_name]),
+                            {"D"},
+                            f"{sample_name}/{cpa}/{family}/{matrix_name} compact keys",
+                        )
+                        self.assertEqual(
+                            set(family_block[matrix_name]["D"]),
+                            {
+                                "observed",
+                                "p_value",
+                                "null_median",
+                                "quantiles",
+                                "median_gap",
+                                "close_fraction",
+                            },
+                            f"{sample_name}/{cpa}/{family}/{matrix_name} compact D keys",
+                        )
                 idx_sub = np.delete(idx_full, local_position)
                 reduced_draws = derive_reduced_draws(
                     self.draws_a[sample_name], local_position
@@ -864,84 +975,85 @@ class ReproductionAndLooTests(unittest.TestCase):
                         ),
                     )
                 )
-                obs_d_by_matrix: dict[str, float] = {}
-                obs_h_by_matrix: dict[str, float] = {}
-                expected_d_summaries: dict[str, dict[str, dict[str, object]]] = {}
-                for matrix_name in MATRIX_NAMES:
-                    obs_d_by_matrix[matrix_name] = sd_vector(
+                obs_d_by_matrix = {
+                    matrix_name: sd_vector(
                         observed_log_u[matrix_name][idx_sub]
                     )
-                    obs_h_by_matrix[matrix_name] = h_single(
-                        observed_ratio[matrix_name], idx_sub
-                    )
+                    for matrix_name in MATRIX_NAMES
+                }
+                expected_d_summaries: dict[str, dict[str, dict[str, object]]] = {}
                 for family in FAMILIES:
-                    draw_d_by_matrix: dict[str, np.ndarray] = {}
-                    draw_h_by_matrix: dict[str, np.ndarray] = {}
-                    for matrix_name in MATRIX_NAMES:
-                        draw_d_by_matrix[matrix_name] = sd_log_rows(
+                    draw_d_by_matrix = {
+                        matrix_name: sd_log_rows(
                             draw_logs[family][matrix_name], idx_sub
                         )
-                        draw_h_by_matrix[matrix_name] = h_batch(
-                            draw_ratios[family][matrix_name], idx_sub
+                        for matrix_name in MATRIX_NAMES
+                    }
+                    family_block = omission["control_b"][family]
+                    direct_stored = family_block["direct_dispersion"]
+                    direct_summary = direct_expected[family]
+                    flabel = f"{sample_name}/{cpa}/{family}"
+                    self.assert_close_value(
+                        float(direct_stored["observed"]),
+                        float(direct_summary["observed"]),
+                        f"{flabel} direct observed",
+                    )
+                    self.assert_close_value(
+                        float(direct_stored["null_median"]),
+                        float(direct_summary["null_median"]),
+                        f"{flabel} direct null_median",
+                    )
+                    for qkey in ("2.5", "50", "97.5"):
+                        self.assert_close_value(
+                            float(direct_stored["quantiles"][qkey]),
+                            float(direct_summary["quantiles"][qkey]),
+                            f"{flabel} direct quantile {qkey}",
                         )
                     expected_d_summaries[family] = {}
                     for matrix_name in MATRIX_NAMES:
-                        block = omission["control_b"][family][matrix_name]
-                        blabel = f"{sample_name}/{cpa}/{family}/{matrix_name}"
-                        self.assertEqual(block["sample"], sample_name, blabel)
-                        self.assertEqual(block["draw_family"], family, blabel)
-                        self.assertEqual(block["matrix"], matrix_name, blabel)
-                        self.assertEqual(
-                            block["n_scored"], int(idx_sub.size), blabel
-                        )
-                        self.assertNotIn("membership_codes", block, blabel)
                         expected_d = summarize(
                             obs_d_by_matrix[matrix_name],
                             draw_d_by_matrix[matrix_name],
                             True,
                         )
                         expected_d_summaries[family][matrix_name] = expected_d
-                        self._compare_summary(
-                            block["D"], expected_d, f"{blabel} D"
-                        )
-                        self._compare_summary(
-                            {
-                                k: v
-                                for k, v in block["H"].items()
-                                if k != "definition"
-                            },
-                            summarize(
-                                obs_h_by_matrix[matrix_name],
-                                draw_h_by_matrix[matrix_name],
-                                False,
-                            ),
-                            f"{blabel} H",
-                        )
-                        self._compare_summary(
-                            block["direct_dispersion"],
-                            direct_expected[family],
-                            f"{blabel} direct_dispersion",
-                        )
-                        change_obs = (
-                            obs_d_by_matrix[matrix_name]
-                            - obs_d_by_matrix["I"]
-                        )
-                        change_draw = (
-                            draw_d_by_matrix[matrix_name]
-                            - draw_d_by_matrix["I"]
-                        )
-                        self._compare_summary(
-                            {
-                                k: v
-                                for k, v in block[
-                                    "dispersion_change_from_I"
-                                ].items()
-                                if k != "definition"
-                            },
-                            summarize(change_obs, change_draw, False),
-                            f"{blabel} dispersion_change_from_I",
-                        )
+                        compact_d = family_block[matrix_name]["D"]
+                        blabel = f"{flabel}/{matrix_name}"
+                        for field in (
+                            "observed",
+                            "p_value",
+                            "null_median",
+                            "median_gap",
+                            "close_fraction",
+                        ):
+                            self.assert_close_value(
+                                float(compact_d[field]),
+                                float(expected_d[field]),
+                                f"{blabel} D {field}",
+                            )
+                        for qkey in ("2.5", "50", "97.5"):
+                            self.assert_close_value(
+                                float(compact_d["quantiles"][qkey]),
+                                float(expected_d["quantiles"][qkey]),
+                                f"{blabel} D quantile {qkey}",
+                            )
                 cb_class = omission["control_b_classification"]
+                required_cb = {
+                    "p_B",
+                    "p_B_le_0_05",
+                    "D_obs_G",
+                    "unrestricted_D_median",
+                    "unrestricted_same_direction",
+                    "trigger",
+                }
+                self.assertTrue(
+                    required_cb.issubset(set(cb_class)),
+                    f"{sample_name}/{cpa} compact control_b_classification fields",
+                )
+                self.assertTrue(
+                    set(cb_class) <= required_cb | {"B_unusual"},
+                    f"{sample_name}/{cpa} compact control_b_classification extra fields",
+                )
                 within_summary = expected_d_summaries[
                     "within_stratum_primary"
                 ]["G"]
@@ -978,174 +1090,109 @@ class ReproductionAndLooTests(unittest.TestCase):
                     bool(p_b <= 0.05 and same_direction),
                     f"{sample_name}/{cpa} trigger",
                 )
+                if "B_unusual" in cb_class:
+                    self.assertEqual(
+                        cb_class["B_unusual"],
+                        bool(p_b <= 0.05),
+                        f"{sample_name}/{cpa} B_unusual",
+                    )
                 for cost_name in COSTS:
                     c_all = self.costs[cost_name]
                     e2_expected = independent_e2(
                         self.p_all, self.v_all, c_all, idx_sub
                     )
-                    cost_block = omission["control_a"][cost_name]
-                    e2_stored = cost_block["e2"]
                     label = f"{sample_name}/{cpa}/{cost_name}"
-                    self.assertEqual(e2_stored["sample"], sample_name, label)
+                    e2_stored = omission["e2"][cost_name]
                     self.assertEqual(
-                        e2_stored["cost_convention"], cost_name, label
+                        set(e2_stored),
+                        {
+                            "defined",
+                            "reason",
+                            "D",
+                            "D_squared",
+                            "max_relative_deviation",
+                            "correlations",
+                            "k2",
+                            "regressions",
+                        },
+                        f"{label} compact e2 keys",
                     )
-                    self.assertEqual(
-                        e2_stored["sample_size"], int(idx_sub.size), label
+                    self.assertTrue(e2_stored["defined"], label)
+                    self.assertIsNone(e2_stored["reason"], label)
+                    self.assert_close_value(
+                        float(e2_stored["D"]),
+                        float(e2_expected["D"]),
+                        f"{label} e2 D",
                     )
-                    self.assertTrue(
-                        e2_stored["availability"]["all_scored_denominators_positive"],
-                        label,
+                    self.assert_close_value(
+                        float(e2_stored["D_squared"]),
+                        float(e2_expected["D_squared"]),
+                        f"{label} e2 D^2",
                     )
-                    for key in ("S_x", "S_y", "S_e", "B_xy", "B_ye"):
-                        self.assert_close_value(
-                            float(e2_stored["sums"][key]),
-                            float(e2_expected[key]),
-                            f"{label} e2 {key}",
-                        )
+                    self.assert_close_value(
+                        float(e2_stored["max_relative_deviation"]),
+                        float(e2_expected["max_rel_dev"]),
+                        f"{label} e2 max deviation",
+                    )
                     expected_corr_values = {
                         "raw_level": e2_expected["raw_level"],
                         "raw_log": e2_expected["raw_log"],
                         "adjusted_level": e2_expected["adjusted_level"],
                         "adjusted_log": e2_expected["adjusted_log"],
                     }
+                    self.assertEqual(
+                        set(e2_stored["correlations"]),
+                        set(expected_corr_values),
+                        f"{label} e2 correlation keys",
+                    )
                     for corr_name, expected_value in expected_corr_values.items():
                         self.assert_close_value(
-                            float(e2_stored["correlations"][corr_name]["value"]),
+                            float(e2_stored["correlations"][corr_name]),
                             float(expected_value),
                             f"{label} e2 corr {corr_name}",
                         )
-                        self.assertTrue(
-                            e2_stored["correlations"][corr_name]["defined"],
-                            label,
-                        )
-                    self.assert_close_value(
-                        float(e2_stored["dispersion"]["D"]),
-                        float(e2_expected["D"]),
-                        f"{label} e2 D",
-                    )
-                    self.assert_close_value(
-                        float(e2_stored["dispersion"]["D_squared"]),
-                        float(e2_expected["D_squared"]),
-                        f"{label} e2 D^2",
-                    )
-                    self.assert_close_value(
-                        float(e2_stored["dispersion"]["max_relative_deviation"]),
-                        float(e2_expected["max_rel_dev"]),
-                        f"{label} e2 max deviation",
-                    )
                     k2_stored = e2_stored["k2"]
                     k2_expected = e2_expected["k2"]
+                    self.assertEqual(
+                        set(k2_stored),
+                        {"applicable", "holds", "rhs"},
+                        f"{label} compact k2 keys",
+                    )
                     self.assertEqual(
                         k2_stored["applicable"],
                         k2_expected["applicable"],
                         label,
                     )
-                    self.assert_close_value(
-                        float(k2_stored["S_x"]),
-                        float(e2_expected["S_x"]),
-                        f"{label} k2 S_x",
-                    )
-                    self.assert_close_value(
-                        float(k2_stored["S_y"]),
-                        float(e2_expected["S_y"]),
-                        f"{label} k2 S_y",
-                    )
-                    self.assert_close_value(
-                        float(k2_stored["S_e"]),
-                        float(e2_expected["S_e"]),
-                        f"{label} k2 S_e",
-                    )
-                    self.assert_close_value(
-                        float(k2_stored["B_ye"]),
-                        float(e2_expected["B_ye"]),
-                        f"{label} k2 B_ye",
-                    )
-                    self.assertEqual(
-                        k2_stored["zero_correlation_condition"]["zero_requires"],
-                        k2_expected["zero_requires"],
-                        label,
-                    )
-                    first = k2_stored["polynomial_residuals"]["first"]
-                    second = k2_stored["polynomial_residuals"]["second"]
-                    self.assert_close_value(
-                        float(first["lhs"]),
-                        float(k2_expected["first_lhs"]),
-                        f"{label} k2 first lhs",
-                    )
-                    self.assert_close_value(
-                        float(first["rhs"]),
-                        float(k2_expected["first_rhs"]),
-                        f"{label} k2 first rhs",
-                    )
-                    self.assert_close_value(
-                        float(second["lhs"]),
-                        float(k2_expected["second_lhs"]),
-                        f"{label} k2 second lhs",
-                    )
-                    self.assert_close_value(
-                        float(second["rhs"]),
-                        float(k2_expected["second_rhs"]),
-                        f"{label} k2 second rhs",
-                    )
                     if k2_expected["applicable"]:
-                        self.assert_close_value(
-                            float(k2_stored["rho_xy"]),
-                            float(k2_expected["rho_xy"]),
-                            f"{label} k2 rho_xy",
+                        self.assertEqual(
+                            k2_stored["holds"], k2_expected["holds"], label
                         )
                         self.assert_close_value(
                             float(k2_stored["rhs"]),
                             float(k2_expected["rhs"]),
                             f"{label} k2 rhs",
                         )
-                        self.assertEqual(
-                            k2_stored["holds"], k2_expected["holds"], label
-                        )
-                        self.assertEqual(
-                            k2_stored["equality"],
-                            k2_expected["equality"],
-                            label,
-                        )
                     else:
-                        self.assertIsNone(k2_stored["rhs"], label)
                         self.assertIsNone(k2_stored["holds"], label)
-                        self.assertIsNone(k2_stored["equality"], label)
+                        self.assertIsNone(k2_stored["rhs"], label)
+                    self.assertEqual(
+                        set(e2_stored["regressions"]),
+                        set(e2_expected["regressions"]),
+                        f"{label} e2 regression keys",
+                    )
                     for reg_key, expected_reg in e2_expected["regressions"].items():
                         stored_reg = e2_stored["regressions"][reg_key]
+                        self.assertIn("rank", stored_reg, f"{label} {reg_key}")
+                        self.assertLessEqual(
+                            set(stored_reg),
+                            {"rank", "reason"},
+                            f"{label} {reg_key} compact keys",
+                        )
                         self.assertEqual(
                             stored_reg["rank"],
                             expected_reg["rank"],
                             f"{label} {reg_key} rank",
                         )
-                        self.assertEqual(
-                            stored_reg["rank_deficient"],
-                            expected_reg["rank_deficient"],
-                            f"{label} {reg_key} rank_deficient",
-                        )
-                        self.assertEqual(
-                            stored_reg["collinear_columns"],
-                            expected_reg["collinear_columns"],
-                            f"{label} {reg_key} collinear",
-                        )
-                        if expected_reg["coefficients"] is not None:
-                            for name, value in expected_reg["coefficients"].items():
-                                self.assert_close_value(
-                                    float(stored_reg["coefficients"][name]),
-                                    float(value),
-                                    f"{label} {reg_key} coeff {name}",
-                                )
-                        self.assert_close_value(
-                            float(stored_reg["residual_sum_of_squares"]),
-                            float(expected_reg["residual_sum_of_squares"]),
-                            f"{label} {reg_key} rss",
-                        )
-                        if expected_reg["r_squared"] is not None:
-                            self.assert_close_value(
-                                float(stored_reg["r_squared"]),
-                                float(expected_reg["r_squared"]),
-                                f"{label} {reg_key} r2",
-                            )
 
                     p_sub = e2_expected["p"]
                     v_sub = e2_expected["v"]
@@ -1195,87 +1242,199 @@ class ReproductionAndLooTests(unittest.TestCase):
                         e2_expected["raw_log"],
                         log_summary,
                     )
-                    ca_reduced = cost_block["control_a"]
-                    self._compare_summary(
-                        ca_reduced["D_test"],
-                        d_summary,
-                        f"{label} control A D_test",
+                    ca_reduced = omission["control_a"][cost_name]
+                    self.assertEqual(
+                        set(ca_reduced),
+                        {
+                            "defined",
+                            "reason",
+                            "p_A",
+                            "p_A_le_0_05",
+                            "D",
+                            "raw_level",
+                            "raw_log",
+                            "raw_survives_A",
+                            "survives_A_raw_level",
+                            "survives_A_raw_log",
+                        },
+                        f"{label} compact control_a keys",
                     )
-                    self._compare_summary(
-                        ca_reduced["statistics"]["raw_level_correlation"],
-                        level_summary,
-                        f"{label} control A raw_level",
-                    )
-                    self._compare_summary(
-                        ca_reduced["statistics"]["raw_log_correlation"],
-                        log_summary,
-                        f"{label} control A raw_log",
-                    )
-                    raw_stored = ca_reduced["raw_survival"]
-                    for raw_key in ("raw_level", "raw_log"):
-                        for field in (
+                    self.assertTrue(ca_reduced["defined"], label)
+                    self.assertIsNone(ca_reduced["reason"], label)
+                    stored_d = ca_reduced["D"]
+                    self.assertEqual(
+                        set(stored_d),
+                        {
                             "observed",
                             "null_median",
-                            "null_substantial",
-                            "observed_within_null_bulk",
-                        ):
-                            stored_val = raw_stored[raw_key][field]
-                            expected_val = expected_raw_surv[raw_key][field]
-                            if isinstance(expected_val, bool):
-                                self.assertEqual(
-                                    stored_val,
-                                    expected_val,
-                                    f"{label} raw survival {raw_key} {field}",
-                                )
-                            else:
-                                self.assert_close_value(
-                                    float(stored_val),
-                                    float(expected_val),
-                                    f"{label} raw survival {raw_key} {field}",
-                                )
-                        for qkey in ("2.5", "50", "97.5"):
-                            self.assert_close_value(
-                                float(raw_stored[raw_key]["null_quantiles"][qkey]),
-                                float(expected_raw_surv[raw_key]["null_quantiles"][qkey]),
-                                f"{label} raw quantile {raw_key} {qkey}",
-                            )
-                        self.assertEqual(
-                            raw_stored[raw_key][f"survives_A_{raw_key}"],
-                            expected_raw_surv[raw_key]["survives"],
-                            f"{label} raw satisfies {raw_key}",
-                        )
-                    self.assertEqual(
-                        raw_stored["raw_survives_A"],
-                        expected_raw_surv["raw_survives_A"],
-                        label,
+                            "p_value",
+                            "quantiles",
+                            "median_gap",
+                            "close_fraction",
+                        },
+                        f"{label} compact control_a D keys",
                     )
-                    classification = cost_block["classification"]
+                    for field in (
+                        "observed",
+                        "null_median",
+                        "p_value",
+                        "median_gap",
+                        "close_fraction",
+                    ):
+                        self.assert_close_value(
+                            float(stored_d[field]),
+                            float(d_summary[field]),
+                            f"{label} control A D {field}",
+                        )
+                    for qkey in ("2.5", "50", "97.5"):
+                        self.assert_close_value(
+                            float(stored_d["quantiles"][qkey]),
+                            float(d_summary["quantiles"][qkey]),
+                            f"{label} control A D quantile {qkey}",
+                        )
                     expected_p_a = float(d_summary["p_value"])
                     self.assert_close_value(
-                        float(classification["p_A"]),
+                        float(ca_reduced["p_A"]),
                         expected_p_a,
-                        f"{label} classification p_A",
+                        f"{label} control A p_A",
                     )
                     self.assertEqual(
-                        classification["p_A_le_0_05"],
+                        ca_reduced["p_A_le_0_05"],
                         bool(expected_p_a <= 0.05),
                         label,
                     )
+                    for raw_key, survival_key in (
+                        ("raw_level", "survives_A_raw_level"),
+                        ("raw_log", "survives_A_raw_log"),
+                    ):
+                        stored_raw = ca_reduced[raw_key]
+                        expected_raw = expected_raw_surv[raw_key]
+                        self.assertEqual(
+                            set(stored_raw),
+                            {
+                                "observed",
+                                "null_median",
+                                "quantiles",
+                                "null_substantial",
+                                "observed_within_null_bulk",
+                                survival_key,
+                            },
+                            f"{label} compact control_a {raw_key} keys",
+                        )
+                        self.assert_close_value(
+                            float(stored_raw["observed"]),
+                            float(expected_raw["observed"]),
+                            f"{label} control A {raw_key} observed",
+                        )
+                        self.assert_close_value(
+                            float(stored_raw["null_median"]),
+                            float(expected_raw["null_median"]),
+                            f"{label} control A {raw_key} null_median",
+                        )
+                        self.assertEqual(
+                            stored_raw["null_substantial"],
+                            expected_raw["null_substantial"],
+                            f"{label} control A {raw_key} null_substantial",
+                        )
+                        self.assertEqual(
+                            stored_raw["observed_within_null_bulk"],
+                            expected_raw["observed_within_null_bulk"],
+                            f"{label} control A {raw_key} within bulk",
+                        )
+                        self.assertEqual(
+                            stored_raw[survival_key],
+                            expected_raw["survives"],
+                            f"{label} control A {raw_key} survives",
+                        )
+                        for qkey in ("2.5", "50", "97.5"):
+                            self.assert_close_value(
+                                float(stored_raw["quantiles"][qkey]),
+                                float(expected_raw["null_quantiles"][qkey]),
+                                f"{label} control A {raw_key} quantile {qkey}",
+                            )
                     self.assertEqual(
-                        classification["raw_survives_A"],
-                        expected_raw_surv["raw_survives_A"],
-                        label,
-                    )
-                    self.assertEqual(
-                        classification["survives_A_raw_level"],
+                        ca_reduced["survives_A_raw_level"],
                         expected_raw_surv["raw_level"]["survives"],
                         label,
                     )
                     self.assertEqual(
-                        classification["survives_A_raw_log"],
+                        ca_reduced["survives_A_raw_log"],
                         expected_raw_surv["raw_log"]["survives"],
                         label,
                     )
+                    self.assertEqual(
+                        ca_reduced["raw_survives_A"],
+                        expected_raw_surv["raw_survives_A"],
+                        label,
+                    )
+
+        switch_info = loo["classification_switches"]
+        summary_samples = loo["summary"]["samples"]
+        self.assertEqual(
+            loo["summary"]["cost_convention_switch_count"],
+            len(switch_info["cost_convention_switches"]),
+        )
+        self.assertEqual(
+            loo["summary"]["omission_switch_count"],
+            len(switch_info["omission_switches"]),
+        )
+        self.assertEqual(
+            loo["summary"]["global_influential_omissions"],
+            switch_info["influential_omissions"],
+        )
+        for sample_name in SAMPLES:
+            sample_summary = summary_samples[sample_name]
+            omissions = loo["samples"][sample_name]["omissions"]
+            self.assertEqual(sample_summary["omission_count"], len(omissions))
+            sample_switch_details = [
+                item
+                for item in switch_info["omission_switches"]
+                if item["sample"] == sample_name
+            ]
+            self.assertEqual(
+                sample_summary["switch_details"], sample_switch_details
+            )
+            self.assertEqual(
+                sample_summary["switch_count"], len(sample_switch_details)
+            )
+            expected_influential = sorted(
+                {item["omitted_cpa"] for item in sample_switch_details}
+            )
+            self.assertEqual(
+                sample_summary["influential_omissions"], expected_influential
+            )
+            for cost_name in COSTS:
+                for variable in switch_info["control_a_variables"]:
+                    expected_flips = sorted(
+                        {
+                            item["omitted_cpa"]
+                            for item in sample_switch_details
+                            if item["classification_group"] == "control_a"
+                            and item["cost_convention"] == cost_name
+                            and item["variable"] == variable
+                        }
+                    )
+                    self.assertEqual(
+                        sample_summary["control_a_ranges_and_flips"][cost_name][
+                            "flips_by_variable"
+                        ][variable],
+                        expected_flips,
+                        f"{sample_name}/{cost_name} {variable} flips",
+                    )
+            for variable in switch_info["control_b_variables"]:
+                expected_flips = sorted(
+                    {
+                        item["omitted_cpa"]
+                        for item in sample_switch_details
+                        if item["classification_group"] == "control_b"
+                        and item["variable"] == variable
+                    }
+                )
+                self.assertEqual(
+                    sample_summary["control_b_flips_by_variable"][variable],
+                    expected_flips,
+                    f"{sample_name} {variable} flips",
+                )
 
 
         all_idx = self.sample_indices["all_eligible_74"]

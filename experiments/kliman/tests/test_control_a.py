@@ -148,6 +148,19 @@ def canonical_hash(array: np.ndarray) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def expected_float_digest(values: np.ndarray) -> dict[str, object]:
+    arr = np.asarray(values, dtype=float)
+    data = np.ascontiguousarray(arr, dtype="<f8").tobytes(order="C")
+    return {
+        "shape": [int(arr.size)],
+        "dtype": "float64",
+        "endianness": "little",
+        "order": "C",
+        "serialization": "little-endian C-order float64 tobytes()",
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
 class ControlATests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -458,6 +471,47 @@ class ControlATests(unittest.TestCase):
                 panel = self.scorecard["control_a"][sample_name][cost_name]
                 self.assertEqual(set(panel["statistics"]), set(expected_stats))
                 label = f"{sample_name}/{cost_name}"
+                self.assertIn(
+                    "null_score_digests",
+                    panel,
+                    f"{label} compact null_score_digests missing",
+                )
+                expected_digests = {
+                    "D_star": d_star,
+                    "raw_level_correlation": rho_raw_level,
+                    "raw_log_correlation": rho_raw_log,
+                    "adjusted_level_correlation": rho_adjusted_level,
+                    "adjusted_log_correlation": rho_adjusted_log,
+                }
+                stored_digests = panel["null_score_digests"]
+                self.assertEqual(
+                    set(stored_digests), set(expected_digests), label
+                )
+                for digest_key, digest_array in expected_digests.items():
+                    expected_digest = expected_float_digest(digest_array)
+                    stored_digest = stored_digests[digest_key]
+                    self.assertEqual(
+                        set(stored_digest),
+                        set(expected_digest),
+                        f"{label} null_score_digests {digest_key} keys",
+                    )
+                    for field in (
+                        "shape",
+                        "dtype",
+                        "endianness",
+                        "order",
+                        "serialization",
+                    ):
+                        self.assertEqual(
+                            stored_digest[field],
+                            expected_digest[field],
+                            f"{label} null_score_digests {digest_key} {field}",
+                        )
+                    self.assertEqual(
+                        stored_digest["sha256"],
+                        expected_digest["sha256"],
+                        f"{label} null_score_digests {digest_key} sha256",
+                    )
                 for name, (observed, values, include_p) in expected_stats.items():
                     stored = panel["statistics"][name]
                     expected = summarize(observed, values, include_p)

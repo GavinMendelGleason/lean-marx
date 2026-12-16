@@ -81,7 +81,7 @@ class UnavailableDenominatorTests(unittest.TestCase):
         shutil.copytree(
             KLIMAN,
             cls.copy_root,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "README.md"),
         )
         copied_tables = cls.copy_root / "data" / "tables.py"
         source = copied_tables.read_text(encoding="utf-8")
@@ -280,6 +280,87 @@ class UnavailableDenominatorTests(unittest.TestCase):
             self.assertIsNone(reg["residual_sum_of_squares"])
         return reason
 
+    def _assert_compact_schema(self, parsed: dict[str, object]) -> None:
+        for sample_name in SAMPLES:
+            omissions = parsed["loo"]["samples"][sample_name]["omissions"]
+            self.assertTrue(omissions)
+            first = next(iter(omissions.values()))
+            self.assertIn(
+                "e2",
+                first,
+                f"compact LOO omission e2 missing for {sample_name}",
+            )
+            self.assertEqual(
+                set(first),
+                {
+                    "cpa",
+                    "sample",
+                    "omitted_local_position",
+                    "sample_index_table",
+                    "remaining_sample_size",
+                    "e2",
+                    "control_a",
+                    "control_b",
+                    "control_b_classification",
+                },
+                f"compact LOO omission keys for {sample_name}",
+            )
+            for cost_name in COSTS:
+                self.assertEqual(
+                    set(first["e2"][cost_name]),
+                    {
+                        "defined",
+                        "reason",
+                        "D",
+                        "D_squared",
+                        "max_relative_deviation",
+                        "correlations",
+                        "k2",
+                        "regressions",
+                    },
+                    f"compact LOO e2 keys {sample_name}/{cost_name}",
+                )
+                compact_a = first["control_a"][cost_name]
+                self.assertEqual(
+                    set(compact_a),
+                    {
+                        "defined",
+                        "reason",
+                        "p_A",
+                        "p_A_le_0_05",
+                        "D",
+                        "raw_level",
+                        "raw_log",
+                        "raw_survives_A",
+                        "survives_A_raw_level",
+                        "survives_A_raw_log",
+                    },
+                    f"compact LOO control_a keys {sample_name}/{cost_name}",
+                )
+            for family in FAMILIES:
+                family_block = first["control_b"][family]
+                self.assertEqual(
+                    set(family_block),
+                    {"direct_dispersion", "G", "I", "I_plus_A_T"},
+                    f"compact LOO control_b family keys {sample_name}/{family}",
+                )
+                for matrix_name in ("G", "I", "I_plus_A_T"):
+                    self.assertEqual(
+                        set(family_block[matrix_name]),
+                        {"D"},
+                        f"compact LOO control_b matrix keys {sample_name}/{family}/{matrix_name}",
+                    )
+        self.assertNotIn(
+            "overlap_distribution_sorted",
+            parsed["network_overlap"]["matrices"]["G"]["row_sets"]["all_74"],
+            "compact scorecard must not store full sorted overlap array",
+        )
+        self.assertIn(
+            "null_score_digests",
+            parsed["control_a"]["primary_21"]["C0"],
+            "compact control A null_score_digests missing",
+        )
+
     def _assert_undefined_null(
         self, summary: dict[str, object], reason: str, label: str
     ) -> None:
@@ -308,6 +389,7 @@ class UnavailableDenominatorTests(unittest.TestCase):
         assert self.report is not None
         parsed = json.loads(self.scorecard_text)
         json.dumps(parsed, allow_nan=False)
+        self._assert_compact_schema(parsed)
 
         def check_finite(obj: object) -> None:
             if isinstance(obj, dict):
@@ -355,6 +437,24 @@ class UnavailableDenominatorTests(unittest.TestCase):
                 [9999, 21 if sample_name == "primary_21" else 74],
             )
             self.assertEqual(len(ca["unavailable_observations"]), 1)
+            self.assertIn(
+                "null_score_digests",
+                ca,
+                f"{sample_name} compact control A null_score_digests missing",
+            )
+            self.assertEqual(
+                set(ca["null_score_digests"]),
+                {
+                    "D_star",
+                    "raw_level_correlation",
+                    "raw_log_correlation",
+                    "adjusted_level_correlation",
+                    "adjusted_log_correlation",
+                },
+                f"{sample_name} null_score_digests keys",
+            )
+            for digest_value in ca["null_score_digests"].values():
+                self.assertIsNone(digest_value, f"{sample_name} undefined digest")
             self._assert_undefined_null(
                 ca["primary_D_test"], reason, f"{sample_name} control A D test"
             )
@@ -480,67 +580,308 @@ class UnavailableDenominatorTests(unittest.TestCase):
             omissions = parsed["loo"]["samples"][sample_name]["omissions"]
             self.assertEqual(len(omissions), 21 if sample_name == "primary_21" else 74)
             for cpa, omission in omissions.items():
-                c0 = omission["control_a"]["C0"]
-                self.assertFalse(c0["e2"]["availability"]["all_scored_denominators_positive"], cpa)
+                self.assertIn(
+                    "e2",
+                    omission,
+                    f"compact LOO omission e2 missing for {sample_name}/{cpa}",
+                )
+                e2_c0 = omission["e2"]["C0"]
                 self.assertEqual(
-                    c0["e2"]["availability"]["reason"], reason, cpa
+                    set(e2_c0),
+                    {
+                        "defined",
+                        "reason",
+                        "D",
+                        "D_squared",
+                        "max_relative_deviation",
+                        "correlations",
+                        "k2",
+                        "regressions",
+                    },
+                    f"{sample_name}/{cpa} compact e2 keys",
                 )
-                self.assertFalse(c0["control_a"]["defined"], cpa)
-                self.assertEqual(c0["control_a"]["reason"], reason, cpa)
-                self.assertIsNone(c0["control_a"]["D_test"]["observed"], cpa)
-                self.assertIsNone(c0["control_a"]["D_test"]["p_value"], cpa)
-                self.assertEqual(c0["control_a"]["D_test"]["draw_count"], 9999)
-                self._assert_undefined_null(
-                    c0["control_a"]["D_test"], reason, f"{sample_name}/{cpa} loo D"
+                self.assertFalse(e2_c0["defined"], cpa)
+                self.assertEqual(e2_c0["reason"], reason, cpa)
+                for field in ("D", "D_squared", "max_relative_deviation"):
+                    self.assertIsNone(e2_c0[field], f"{sample_name}/{cpa} e2 {field}")
+                self.assertEqual(
+                    set(e2_c0["correlations"]),
+                    {"raw_level", "raw_log", "adjusted_level", "adjusted_log"},
+                    f"{sample_name}/{cpa} e2 correlations keys",
                 )
-                for corr_name in (
-                    "raw_level_correlation",
-                    "raw_log_correlation",
-                ):
-                    self._assert_undefined_null(
-                        c0["control_a"]["statistics"][corr_name],
-                        reason,
-                        f"{sample_name}/{cpa} loo {corr_name}",
-                    )
-                self.assertFalse(c0["control_a"]["raw_survival"]["defined"], cpa)
-                self.assertEqual(c0["control_a"]["raw_survival"]["reason"], reason, cpa)
-                self.assertIsNone(c0["control_a"]["raw_survival"]["raw_survives_A"], cpa)
-                self.assertFalse(c0["classification"]["defined"], cpa)
-                self.assertEqual(c0["classification"]["reason"], reason, cpa)
+                for value in e2_c0["correlations"].values():
+                    self.assertIsNone(value, f"{sample_name}/{cpa} e2 corr")
+                self.assertEqual(
+                    set(e2_c0["k2"]), {"applicable", "holds", "rhs"}, cpa
+                )
+                for value in e2_c0["k2"].values():
+                    self.assertIsNone(value, f"{sample_name}/{cpa} e2 k2")
+                self.assertEqual(
+                    set(e2_c0["regressions"]),
+                    {
+                        "main_log_price_on_log_value_log_cost",
+                        "adjusted_margin_log_ratio",
+                    },
+                    f"{sample_name}/{cpa} e2 regressions keys",
+                )
+                for reg in e2_c0["regressions"].values():
+                    self.assertEqual(set(reg), {"rank", "reason"}, cpa)
+                    self.assertIsNone(reg["rank"], cpa)
+                    self.assertEqual(reg["reason"], reason, cpa)
+
+                c0 = omission["control_a"]["C0"]
+                expected_compact_a_keys = {
+                    "defined",
+                    "reason",
+                    "p_A",
+                    "p_A_le_0_05",
+                    "D",
+                    "raw_level",
+                    "raw_log",
+                    "raw_survives_A",
+                    "survives_A_raw_level",
+                    "survives_A_raw_log",
+                }
+                self.assertEqual(
+                    set(c0), expected_compact_a_keys, f"{sample_name}/{cpa} compact control_a keys"
+                )
+                self.assertFalse(c0["defined"], cpa)
+                self.assertEqual(c0["reason"], reason, cpa)
                 for field in (
                     "p_A",
                     "p_A_le_0_05",
+                    "raw_survives_A",
                     "survives_A_raw_level",
                     "survives_A_raw_log",
-                    "raw_survives_A",
                 ):
-                    self.assertIsNone(c0["classification"][field], f"{sample_name}/{cpa} {field}")
-                for cost_name in ("C_tax", "C_imp"):
-                    unaffected = omission["control_a"][cost_name]
-                    self.assertTrue(
-                        unaffected["e2"]["availability"]["all_scored_denominators_positive"],
-                        f"{sample_name}/{cpa}/{cost_name}",
-                    )
-                    self.assertIsNotNone(
-                        unaffected["control_a"]["D_test"]["p_value"]
-                    )
-                    self.assertIsInstance(
-                        unaffected["classification"]["p_A"], float
-                    )
-                for family in FAMILIES:
-                    for matrix_name in ("G", "I", "I_plus_A_T"):
-                        block = omission["control_b"][family][matrix_name]
-                        self.assertIsNotNone(block["D"]["observed"])
-                        self.assertIsInstance(block["D"]["p_value"], float)
-                self.assertIsNotNone(omission["control_b_classification"]["p_B"])
-                self.assertIsInstance(
-                    omission["control_b_classification"]["trigger"], bool
+                    self.assertIsNone(c0[field], f"{sample_name}/{cpa} control_a {field}")
+                self.assertEqual(
+                    set(c0["D"]),
+                    {
+                        "observed",
+                        "null_median",
+                        "p_value",
+                        "quantiles",
+                        "median_gap",
+                        "close_fraction",
+                    },
+                    f"{sample_name}/{cpa} compact control_a D keys",
                 )
+                for field in (
+                    "observed",
+                    "null_median",
+                    "p_value",
+                    "median_gap",
+                    "close_fraction",
+                ):
+                    self.assertIsNone(c0["D"][field], f"{sample_name}/{cpa} D {field}")
+                for qkey in ("2.5", "50", "97.5"):
+                    self.assertIsNone(c0["D"]["quantiles"][qkey], f"{sample_name}/{cpa} D q {qkey}")
+                for raw_key, survival_key in (
+                    ("raw_level", "survives_A_raw_level"),
+                    ("raw_log", "survives_A_raw_log"),
+                ):
+                    block = c0[raw_key]
+                    self.assertEqual(
+                        set(block),
+                        {
+                            "observed",
+                            "null_median",
+                            "quantiles",
+                            "null_substantial",
+                            "observed_within_null_bulk",
+                            survival_key,
+                        },
+                        f"{sample_name}/{cpa} compact control_a {raw_key} keys",
+                    )
+                    for field in (
+                        "observed",
+                        "null_median",
+                        "null_substantial",
+                        "observed_within_null_bulk",
+                        survival_key,
+                    ):
+                        self.assertIsNone(block[field], f"{sample_name}/{cpa} {raw_key} {field}")
+                    for qkey in ("2.5", "50", "97.5"):
+                        self.assertIsNone(
+                            block["quantiles"][qkey],
+                            f"{sample_name}/{cpa} {raw_key} q {qkey}",
+                        )
+
+                for cost_name in ("C_tax", "C_imp"):
+                    unaffected_e2 = omission["e2"][cost_name]
+                    self.assertEqual(
+                        set(unaffected_e2),
+                        {
+                            "defined",
+                            "reason",
+                            "D",
+                            "D_squared",
+                            "max_relative_deviation",
+                            "correlations",
+                            "k2",
+                            "regressions",
+                        },
+                        f"{sample_name}/{cpa}/{cost_name} compact e2 keys",
+                    )
+                    self.assertTrue(unaffected_e2["defined"], f"{sample_name}/{cpa}/{cost_name}")
+                    self.assertIsNone(unaffected_e2["reason"], f"{sample_name}/{cpa}/{cost_name}")
+                    for field in ("D", "D_squared", "max_relative_deviation"):
+                        self.assertIsInstance(
+                            unaffected_e2[field],
+                            float,
+                            f"{sample_name}/{cpa}/{cost_name} e2 {field}",
+                        )
+                    for corr_name in ("raw_level", "raw_log", "adjusted_level", "adjusted_log"):
+                        self.assertIsInstance(
+                            unaffected_e2["correlations"][corr_name],
+                            float,
+                            f"{sample_name}/{cpa}/{cost_name} corr {corr_name}",
+                        )
+                    self.assertEqual(set(unaffected_e2["k2"]), {"applicable", "holds", "rhs"})
+                    self.assertIsInstance(unaffected_e2["k2"]["applicable"], bool)
+                    for reg in unaffected_e2["regressions"].values():
+                        self.assertIn("rank", reg)
+                        self.assertIsInstance(reg["rank"], int)
+                    unaffected = omission["control_a"][cost_name]
+                    self.assertEqual(
+                        set(unaffected), expected_compact_a_keys,
+                        f"{sample_name}/{cpa}/{cost_name} compact control_a keys",
+                    )
+                    self.assertTrue(unaffected["defined"])
+                    self.assertIsNone(unaffected["reason"])
+                    self.assertIsInstance(unaffected["p_A"], float)
+                    self.assertIsInstance(unaffected["p_A_le_0_05"], bool)
+                    self.assertEqual(
+                        set(unaffected["D"]),
+                        {
+                            "observed",
+                            "null_median",
+                            "p_value",
+                            "quantiles",
+                            "median_gap",
+                            "close_fraction",
+                        },
+                    )
+                    for field in (
+                        "observed",
+                        "null_median",
+                        "p_value",
+                        "median_gap",
+                        "close_fraction",
+                    ):
+                        self.assertIsInstance(
+                            unaffected["D"][field],
+                            float,
+                            f"{sample_name}/{cpa}/{cost_name} D {field}",
+                        )
+                    for qkey in ("2.5", "50", "97.5"):
+                        self.assertIsInstance(unaffected["D"]["quantiles"][qkey], float)
+                    for raw_key, survival_key in (
+                        ("raw_level", "survives_A_raw_level"),
+                        ("raw_log", "survives_A_raw_log"),
+                    ):
+                        block = unaffected[raw_key]
+                        self.assertEqual(
+                            set(block),
+                            {
+                                "observed",
+                                "null_median",
+                                "quantiles",
+                                "null_substantial",
+                                "observed_within_null_bulk",
+                                survival_key,
+                            },
+                        )
+                        self.assertIsInstance(block["observed"], float)
+                        self.assertIsInstance(block["null_median"], float)
+                        self.assertIsInstance(block["null_substantial"], bool)
+                        self.assertIsInstance(block["observed_within_null_bulk"], bool)
+                        self.assertIsInstance(block[survival_key], bool)
+                        for qkey in ("2.5", "50", "97.5"):
+                            self.assertIsInstance(block["quantiles"][qkey], float)
+                    self.assertIsInstance(unaffected["raw_survives_A"], bool)
+                    self.assertIsInstance(unaffected["survives_A_raw_level"], bool)
+                    self.assertIsInstance(unaffected["survives_A_raw_log"], bool)
+
+                self.assertEqual(
+                    set(omission["control_b"]),
+                    {"within_stratum_primary", "unrestricted_74"},
+                    cpa,
+                )
+                for family in FAMILIES:
+                    family_block = omission["control_b"][family]
+                    self.assertEqual(
+                        set(family_block),
+                        {"direct_dispersion", "G", "I", "I_plus_A_T"},
+                        f"{sample_name}/{cpa}/{family} compact control_b keys",
+                    )
+                    direct = family_block["direct_dispersion"]
+                    self.assertEqual(
+                        set(direct),
+                        {"observed", "null_median", "quantiles"},
+                        f"{sample_name}/{cpa}/{family} direct dispersion keys",
+                    )
+                    self.assertIsInstance(direct["observed"], float)
+                    self.assertIsInstance(direct["null_median"], float)
+                    for qkey in ("2.5", "50", "97.5"):
+                        self.assertIsInstance(direct["quantiles"][qkey], float)
+                    for matrix_name in ("G", "I", "I_plus_A_T"):
+                        matrix_block = family_block[matrix_name]
+                        self.assertEqual(
+                            set(matrix_block),
+                            {"D"},
+                            f"{sample_name}/{cpa}/{family}/{matrix_name} compact keys",
+                        )
+                        block = matrix_block["D"]
+                        self.assertEqual(
+                            set(block),
+                            {
+                                "observed",
+                                "p_value",
+                                "null_median",
+                                "quantiles",
+                                "median_gap",
+                                "close_fraction",
+                            },
+                            f"{sample_name}/{cpa}/{family}/{matrix_name} D keys",
+                        )
+                        for field in (
+                            "observed",
+                            "p_value",
+                            "null_median",
+                            "median_gap",
+                            "close_fraction",
+                        ):
+                            self.assertIsInstance(
+                                block[field],
+                                float,
+                                f"{sample_name}/{cpa}/{family}/{matrix_name} {field}",
+                            )
+                        for qkey in ("2.5", "50", "97.5"):
+                            self.assertIsInstance(block["quantiles"][qkey], float)
+                cb_classification = omission["control_b_classification"]
+                for field in (
+                    "p_B",
+                    "p_B_le_0_05",
+                    "D_obs_G",
+                    "unrestricted_D_median",
+                    "unrestricted_same_direction",
+                    "trigger",
+                ):
+                    self.assertIn(
+                        field,
+                        cb_classification,
+                        f"{sample_name}/{cpa} control_b_classification {field}",
+                    )
+                self.assertIsInstance(cb_classification["p_B"], float)
+                self.assertIsInstance(cb_classification["trigger"], bool)
 
     def test_unaffected_panels_and_interpretation(self) -> None:
         self.assert_output_ready()
         assert self.scorecard is not None
         assert self.report is not None
+        self._assert_compact_schema(self.scorecard)
         baseline = self.baseline
         for sample_name in SAMPLES:
             for cost_name in ("C_tax", "C_imp"):
@@ -623,22 +964,25 @@ class UnavailableDenominatorTests(unittest.TestCase):
                         f"{sample_name}/{cost_name} {stat_name}",
                     )
                 for omission_code in baseline["loo"]["samples"][sample_name]["omissions"]:
+                    generated_omission = self.scorecard["loo"]["samples"][
+                        sample_name
+                    ]["omissions"][omission_code]
+                    baseline_omission = baseline["loo"]["samples"][
+                        sample_name
+                    ]["omissions"][omission_code]
                     self.assert_close_value(
-                        float(
-                            self.scorecard["loo"]["samples"][sample_name][
-                                "omissions"
-                            ][omission_code]["control_a"][cost_name][
-                                "classification"
-                            ]["p_A"]
-                        ),
-                        float(
-                            baseline["loo"]["samples"][sample_name][
-                                "omissions"
-                            ][omission_code]["control_a"][cost_name][
-                                "classification"
-                            ]["p_A"]
-                        ),
+                        float(generated_omission["control_a"][cost_name]["p_A"]),
+                        float(baseline_omission["control_a"][cost_name]["p_A"]),
                         f"{sample_name}/{omission_code}/{cost_name} LOO p_A",
+                    )
+                    self.assertTrue(
+                        generated_omission["e2"][cost_name]["defined"],
+                        f"{sample_name}/{omission_code}/{cost_name} LOO e2 defined",
+                    )
+                    self.assert_close_value(
+                        float(generated_omission["e2"][cost_name]["D"]),
+                        float(baseline_omission["e2"][cost_name]["D"]),
+                        f"{sample_name}/{omission_code}/{cost_name} LOO e2 D",
                     )
             generated_b = self.scorecard["control_b"]["samples"][sample_name]
             baseline_b = baseline["control_b"]["samples"][sample_name]
