@@ -211,3 +211,15 @@ import LeanMarx
 #print axioms LeanMarx.wealthIncomeRatio_tendsto_zero
 #print axioms LeanMarx.capitalOutput_grows_iff
 #print axioms LeanMarx.capitalShare_strictMono_beta
+#print axioms LeanMarx.Production.mem_coordProj_restrict_iff
+#print axioms LeanMarx.Production.support_mono
+#print axioms LeanMarx.Production.dotProduct_restrict
+#print axioms LeanMarx.Production.exists_superset_card_eq
+#print axioms LeanMarx.Production.downwardClosure_subset_sparseOrderClosure
+#print axioms LeanMarx.Production.sparseOrderClosure_antitone
+#print axioms LeanMarx.Production.sparseOrderClosure_eq_projOrderSet
+#print axioms LeanMarx.Production.sparseOrderClosure_eq_projOrderSet_card
+#print axioms LeanMarx.Production.sparseOrderClosure_eq_downwardClosure
+#print axioms LeanMarx.Production.P_sparseOrderClosure_eq_projOrderSet
+#print axioms LeanMarx.Production.cappedCube_allOnes_mem_sparseOrderClosure
+#print axioms LeanMarx.Production.projection_characterisation_needs_convexity
