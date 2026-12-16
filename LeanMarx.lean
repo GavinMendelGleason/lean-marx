@@ -29,6 +29,7 @@ import LeanMarx.Production.Leontief
 import LeanMarx.Production.SparseBound
 import LeanMarx.Production.SharpExample
 import LeanMarx.Production.Transport
+import LeanMarx.Production.Indistinguishable
 import LeanMarx.Production.Observable
 import LeanMarx.Production.AdditiveError
 
