@@ -2,10 +2,12 @@
 """Deterministic sparse-demand LP driver with independent certificate checks.
 
 Constructs Economy II for n = 3..8 and solves primal and dual linear
-programmes over binary demands, comparing the certified values against
-min(k, |S|).  Primal and dual certificates are checked directly from the
-returned witnesses, independently of solver status, with explicit absolute
-and relative tolerances.
+programmes over binary and general demands, comparing the certified values
+against min(k, |S|) and the sum of the k largest quantities.  Primal and
+dual certificates are checked directly from the returned witnesses,
+independently of solver status, with explicit absolute and relative
+tolerances.  Exact rational certificates for the n = 3, k = 2 table are
+checked separately with fractions.Fraction.
 """
 
 import argparse
@@ -87,14 +89,144 @@ def binary_cases():
             yield from _binary_cases_for(n, k)
 
 
+GENERAL_DEMAND_KINDS = ("unequal", "fractional", "zero", "tie")
+
+
+def _general_cases_for(n, k):
+    demands = {
+        "unequal": [Fraction(index + 1) for index in range(n)],
+        "fractional": [
+            Fraction(index + 1, n + 1) for index in range(n)
+        ],
+        "zero": [Fraction(0) for _ in range(n)],
+        "tie": [Fraction(2) for _ in range(n)],
+    }
+    for kind in GENERAL_DEMAND_KINDS:
+        demand_exact = demands[kind]
+        expected_exact = sum(sorted(demand_exact, reverse=True)[:k], Fraction(0))
+        yield {
+            "suite": "general",
+            "case_id": f"general-n{n}-k{k}-{kind}",
+            "n": n,
+            "k": k,
+            "kind": kind,
+            "demand_exact": demand_exact,
+            "expected_exact": expected_exact,
+        }
+
+
 def general_cases():
     """Yield general demand cases in canonical order."""
-    return []
+    for n in range(3, 9):
+        for k in range(1, n + 1):
+            yield from _general_cases_for(n, k)
+
+
+_BINARY_MATRIX = (
+    (Fraction(1), Fraction(0), Fraction(0)),
+    (Fraction(0), Fraction(1), Fraction(0)),
+    (Fraction(0), Fraction(0), Fraction(1)),
+)
+_JOINT_MATRIX = (
+    (Fraction(1), Fraction(0), Fraction(0), Fraction(1)),
+    (Fraction(0), Fraction(1), Fraction(0), Fraction(1)),
+    (Fraction(0), Fraction(0), Fraction(1), Fraction(1)),
+)
+_UNIT_LABOUR = [Fraction(1), Fraction(1), Fraction(1)]
+_JOINT_LABOUR = [Fraction(1), Fraction(1), Fraction(1), Fraction(2)]
+
+_EXACT_TABLE_ROWS = (
+    {
+        "demand": [Fraction(1), Fraction(0), Fraction(0)],
+        "economy_I": {
+            "cost": Fraction(1),
+            "primal_x": [Fraction(1), Fraction(0), Fraction(0)],
+            "dual_p": [Fraction(1), Fraction(0), Fraction(0)],
+        },
+        "economy_II": {
+            "cost": Fraction(1),
+            "primal_x": [Fraction(1), Fraction(0), Fraction(0), Fraction(0)],
+            "dual_p": [Fraction(1), Fraction(0), Fraction(0)],
+        },
+    },
+    {
+        "demand": [Fraction(2), Fraction(5), Fraction(0)],
+        "economy_I": {
+            "cost": Fraction(7),
+            "primal_x": [Fraction(2), Fraction(5), Fraction(0)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(0)],
+        },
+        "economy_II": {
+            "cost": Fraction(7),
+            "primal_x": [Fraction(2), Fraction(5), Fraction(0), Fraction(0)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(0)],
+        },
+    },
+    {
+        "demand": [Fraction(1), Fraction(1), Fraction(1)],
+        "economy_I": {
+            "cost": Fraction(3),
+            "primal_x": [Fraction(1), Fraction(1), Fraction(1)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(1)],
+        },
+        "economy_II": {
+            "cost": Fraction(2),
+            "primal_x": [Fraction(0), Fraction(0), Fraction(0), Fraction(1)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(0)],
+        },
+    },
+    {
+        "demand": [Fraction(2), Fraction(5), Fraction(1)],
+        "economy_I": {
+            "cost": Fraction(8),
+            "primal_x": [Fraction(2), Fraction(5), Fraction(1)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(1)],
+        },
+        "economy_II": {
+            "cost": Fraction(7),
+            "primal_x": [Fraction(1), Fraction(4), Fraction(0), Fraction(1)],
+            "dual_p": [Fraction(1), Fraction(1), Fraction(0)],
+        },
+    },
+)
+
+_EXACT_ECONOMIES = {
+    "economy_I": {
+        "matrix": _BINARY_MATRIX,
+        "labour": _UNIT_LABOUR,
+    },
+    "economy_II": {
+        "matrix": _JOINT_MATRIX,
+        "labour": _JOINT_LABOUR,
+    },
+}
+
+
+def _fraction_strings(values):
+    return [str(Fraction(value)) for value in values]
 
 
 def exact_table():
     """Yield the exact rational certificate table rows."""
-    return []
+    for index, template in enumerate(_EXACT_TABLE_ROWS):
+        row = {
+            "suite": "exact",
+            "case_id": f"exact-n3-k2-row{index}",
+            "n": 3,
+            "k": 2,
+            "demand": list(template["demand"]),
+        }
+        for economy_name in ("economy_I", "economy_II"):
+            economy = _EXACT_ECONOMIES[economy_name]
+            entry = template[economy_name]
+            row[economy_name] = {
+                "M": [list(line) for line in economy["matrix"]],
+                "labour": list(economy["labour"]),
+                "cost": entry["cost"],
+                "primal_x": list(entry["primal_x"]),
+                "dual_p": list(entry["dual_p"]),
+            }
+        yield row
 
 
 def canonical_lp_cases():
@@ -256,9 +388,92 @@ def verify_certificate(matrix, labour, demand, primal_x, dual_p, expected):
     }
 
 
+def _verify_exact_economy(matrix, labour, demand, primal_x, dual_p, cost):
+    x_nonnegative = all(value >= 0 for value in primal_x)
+    p_nonnegative = all(value >= 0 for value in dual_p)
+    primal_feasible = True
+    for row_index, row in enumerate(matrix):
+        produced = sum(
+            (row[col] * primal_x[col] for col in range(len(primal_x))),
+            Fraction(0),
+        )
+        if produced < demand[row_index]:
+            primal_feasible = False
+            break
+    dual_feasible = True
+    for col in range(len(labour)):
+        priced = sum(
+            (
+                matrix[row_index][col] * dual_p[row_index]
+                for row_index in range(len(dual_p))
+            ),
+            Fraction(0),
+        )
+        if priced > labour[col]:
+            dual_feasible = False
+            break
+    primal_cost = sum(
+        (labour[col] * primal_x[col] for col in range(len(primal_x))),
+        Fraction(0),
+    )
+    dual_cost = sum(
+        (demand[row_index] * dual_p[row_index]
+         for row_index in range(len(dual_p))),
+        Fraction(0),
+    )
+    objective_matches = (
+        primal_cost == cost and dual_cost == cost and primal_cost == dual_cost
+    )
+    return (
+        x_nonnegative
+        and p_nonnegative
+        and primal_feasible
+        and dual_feasible
+        and objective_matches
+    )
+
+
+def _serialize_exact_economy(economy, checks_passed):
+    return {
+        "M": [
+            _fraction_strings(line) for line in economy["M"]
+        ],
+        "labour": _fraction_strings(economy["labour"]),
+        "cost": str(Fraction(economy["cost"])),
+        "primal_x": _fraction_strings(economy["primal_x"]),
+        "dual_p": _fraction_strings(economy["dual_p"]),
+        "checks_passed": bool(checks_passed),
+    }
+
+
 def verify_exact_table(rows):
     """Verify the exact rational certificate table rows."""
-    return []
+    results = []
+    for row in rows:
+        demand = row["demand"]
+        serialized = {
+            "n": row["n"],
+            "k": row["k"],
+            "demand": _fraction_strings(demand),
+        }
+        row_passed = True
+        for economy_name in ("economy_I", "economy_II"):
+            economy = row[economy_name]
+            passed = _verify_exact_economy(
+                economy["M"],
+                economy["labour"],
+                demand,
+                economy["primal_x"],
+                economy["dual_p"],
+                economy["cost"],
+            )
+            serialized[economy_name] = _serialize_exact_economy(
+                economy, passed
+            )
+            row_passed = row_passed and passed
+        serialized["checks_passed"] = bool(row_passed)
+        results.append(serialized)
+    return results
 
 
 def aggregate_max(entries, name, value, case_id, scale, tol):
@@ -612,7 +827,8 @@ def human_report(report):
     lines.append(
         f"binary pairs: {counts['binary_pairs_passed']}/"
         f"{counts['binary_pairs_checked']} passed "
-        f"(enumerated {counts['binary_pairs']})"
+        f"(enumerated {counts['binary_pairs']}, "
+        f"{counts['binary_pairs']:,})"
     )
     lines.append(
         f"general cases: {counts['general_cases_passed']}/"
