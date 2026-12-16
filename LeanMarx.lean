@@ -36,6 +36,13 @@ import LeanMarx.Production.AdditiveError
 import LeanMarx.Production.Projections
 import LeanMarx.Production.Facets
 import LeanMarx.Production.NormalizedRow
+import LeanMarx.Production.Kliman.Moments
+import LeanMarx.Production.Kliman.CommonScale
+import LeanMarx.Production.Kliman.Stability
+import LeanMarx.Production.Kliman.FourIndustries
+import LeanMarx.Production.Kliman.ProductiveWitness
+import LeanMarx.Production.Kliman.ResourceMixing
+import LeanMarx.Production.Kliman.Permutation
 
 /-!
 # Marxian economics in Lean 4: production tables, prices, distribution

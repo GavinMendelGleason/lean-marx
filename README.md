@@ -23,6 +23,7 @@ nix develop -c lake exe cache get   # prebuilt Mathlib oleans
 nix develop -c lake build
 nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
 nix develop -i -k HOME -c python experiments/hidden_intermediates/driver.py --check
+nix develop -i -k HOME -c python experiments/kliman/witness/tests/test_verifier.py
 ```
 
 The dev shell also provides Python 3 with NumPy, SciPy and openpyxl for the
@@ -31,7 +32,11 @@ and `experiments/austria_stress/` (see their `README.md` files). The Austria
 experiments cover the energy-stress pilot (`pilot/`, shared readers in
 `common/`), the supplier-timing panel and scorecard (`timing/panel/`,
 `timing/scorecard/`) and the paper-and-printing capacity work
-(`physical/inventory/`, `physical/capacity/`).
+(`physical/inventory/`, `physical/capacity/`). The Kliman witness verifier is
+`experiments/kliman/witness/verifier.py`, a standalone offline exact-rational
+verifier for the productive-witness family, with its checks in
+`experiments/kliman/witness/tests/test_verifier.py`; the test command above
+runs them without network access.
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which
@@ -1013,6 +1018,80 @@ two outputs projects onto exactly the capped cube
 spread is the shortest directed distance (`transport_spread_eq_distance`).
 Notation: `docs/production/notation.md`.
 
+## Kliman's objection to price–labour correlations
+
+The seven modules in `LeanMarx/Production/Kliman/` formalise the mathematical
+core of Kliman's objection to price–labour correlations, all in namespace
+`LeanMarx.Production.Kliman`. Qualified notation is in
+`docs/production/notation.md`.
+
+- `Moments` supplies finite-sample `mean`, `center`, the centred sum of
+  squares `S`, the centred cross-product `B`, and `CorrDomain`/`corr`:
+  correlation is partial only where `0 < S x * S y`, so constant series are
+  outside the domain; it proves the algebraic laws and invariance under adding
+  constants.
+- `CommonScale` proves `Cov(QX,QY) = Var(Q) * E(X) * E(Y)` on a finite product
+  sample space through the moment factorisations, the coefficient-of-variation
+  bound, and the additive decomposition
+  `Cov(P,V) = Var(C) + Cov(C,s) + Cov(C,π) + Cov(π,s)` for `P = C + π`,
+  `V = C + s`, including the constant-`Q` cases and the concrete
+  `a = 1, b = c = 1/100` evaluation.
+- `Stability` proves deflator invariance of `x = log(V/C)`, `y = log(P/C)`,
+  `e = log(P/V)`; the identities `2B(x,y) = S(x) + S(y) - S(e)` and
+  `B(x,y)^2 - S(y)(S(x) - S(e)) = (S(y) - B(x,y))^2`; that when
+  `S(e) < S(x)`, the correlation domain is nondegenerate and
+  `corr x y ≥ sqrt(1 - S(e)/S(x)) > 0` with equality exactly when
+  `B(y,e) = 0`; sharpness for every `0 < t < 1` in dimension three; and that
+  exact zero correlation with both series varying holds exactly when
+  `S(e) = S(x) + S(y)`.
+- `FourIndustries` gives the `Fin 4` family with `a = 6/5`, `0 < t < 1/10`,
+  `C = (100,100,1000,1000)`, `V = C ⊙ (a+t, a−t, a+t, a−t)` and
+  `P = C ⊙ (a+t, a−t, a−t, a+t)`: both sums are `2640` with componentwise
+  dominance; adjusted level and log correlations are exactly zero with
+  nondegenerate domains; `maxDeviation = 2t/(a−t)` is below any `δ > 0` for
+  a suitable `t` (the witness takes `min(1/20)(δ/4)`); raw log correlation is
+  `m^2/(m^2+h^2)` tending to `1` as `t ↓ 0`; and the `t = 1/100` instance has
+  max deviation `2/119`.
+- `ProductiveWitness` constructs, for `0 ≤ η ≤ 1/4`, `w = 1/2`,
+  `b = C - V/2`, `d = P - V/2`, `U = (1/1320) 1(b - ηd)ᵀ`, `A = ηI + U`,
+  `ℓ = 2[(1−η)(V−C) + η(P−C)]`: positivity and row sums, `U^2 = (2/3−η)U`,
+  inverse `L = (I+3U)/(1−η)` of `1−A`, `G = Lᵀ` satisfying
+  `LeanMarx.Leontief.IsNonnegativeInverse` for `(1−A)ᵀ`, the two-sided
+  inverse `Ainv` for `η > 0`, the equations `(1−A)ᵀ V = ℓ`, `G ℓ = V` and
+  `AᵀP + wℓ = C`, the strict positivity `P−C > 0`, `V−C > 0`, the `η = 0`
+  common-input-valuation and `η > 0` difference identities, the boundary
+  theorem that `AᵀP = AᵀV` with `A` invertible implies `P = V`, and the
+  existence of a productive full-rank witness with `η = 1/4` for every
+  `δ > 0`.
+- `ResourceMixing` proves, for `G ≥ 0` with no zero rows and `b, c > 0`,
+  that row weights `W_ij = G_ij c_j / (Gc)_i` sum to one and
+  `(Gb)_i/(Gc)_i = Σ_j W_ij (b_j/c_j)`; the finite Dobrushin bound
+  `osc(Gb/Gc) ≤ τ(W) osc(b/c)` and its sharpness when `τ(W) > 0`; the
+  zero-oscillation and coincident-rows cases; the log corollary
+  `logRange (Gb) (Gc) ≤ log(1 + τ(W)(exp (logRange b c) - 1))`; and `Fin 2`
+  instances (identity, identical rows, disjoint rows, and `[[2,1],[1,2]]`
+  with `τ = 1/3`).
+- `Permutation` proves the permutation averages
+  `E_σ D(P,V*)² = Var(x) + Var(y)` and
+  `E_σ D² - D(P,V)² = 2 Cov(x,y)` using population variance and covariance;
+  that when both variances are positive, lower squared log dispersion and
+  higher adjusted correlation rank permutations identically
+  (`score_rank_iff`); and the exhaustive 24-permutation check on four
+  labelled observations.
+
+**Research boundary.** Kliman already recognises that small deviations can
+coexist with weak adjusted correlations. The counterexample isolates the
+limits of an inference from correlation to proximity. It leaves his central
+empirical challenge intact. Why should labour do any better than an
+alternative with comparable dispersion? A proof of compatibility cannot
+establish causal determination, predictive power or the empirical validity of
+a particular valuation convention.
+
+The offline exact-rational witness verifier is
+`experiments/kliman/witness/verifier.py`, with checks in
+`experiments/kliman/witness/tests/test_verifier.py`, run by
+`nix develop -i -k HOME -c python experiments/kliman/witness/tests/test_verifier.py`.
+
 ## Layout
 
 ```
@@ -1045,9 +1124,18 @@ LeanMarx/Production/HiddenIntermediates.lean  binary splitting trees give the ca
 LeanMarx/Production/Transport.lean    price spreads equal shortest distances
 LeanMarx/Production/AdditiveError.lean  error bound for the additive valuation
 LeanMarx/Production/NormalizedRow.lean  normalized inverse row solves the cost-sensitivity recursion
+LeanMarx/Production/Kliman/Moments.lean          finite-sample moments and correlation domain
+LeanMarx/Production/Kliman/CommonScale.lean      common-scale covariance and CV bound
+LeanMarx/Production/Kliman/Stability.lean        deflator invariance and stability bound
+LeanMarx/Production/Kliman/FourIndustries.lean   four-industry zero-correlation family
+LeanMarx/Production/Kliman/ProductiveWitness.lean productive full-rank witness and boundary
+LeanMarx/Production/Kliman/ResourceMixing.lean   finite Dobrushin contraction for resource ratios
+LeanMarx/Production/Kliman/Permutation.lean      permutation expectation and score equivalence
 docs/production/notation.md           production-geometry notation and models
 experiments/sparse_demand/            LP primal/dual certificate driver and tests
 experiments/hidden_intermediates/     facets of splitting-tree economies
+experiments/kliman/witness/verifier.py            offline exact-rational productive-witness verifier
+experiments/kliman/witness/tests/test_verifier.py standalone verifier checks
 LeanMarx.lean                library root with overview
 LeanMarxDemo.lean            worked tables (single product, joint production)
 LeanMarxAudit.lean           #print axioms audit
