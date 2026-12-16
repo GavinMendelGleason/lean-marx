@@ -993,7 +993,13 @@ satisfies `0 ≤ uᵀd − C(d) ≤ ‖d‖∞ · Δ`, with equality on the capp
 
 What observations recover (handoff section 4): a full nonnegative demand
 oracle determines exactly the downward closure of a convex price set
-(`downwardClosure_eq_observableSet`). The square and the triangle
+(`downwardClosure_eq_observableSet`). Orders involving at most `k` goods
+determine `K_k`, the prices passing every `k`-coordinate projection of that
+closure (`sparseOrderClosure_eq_projOrderSet`); for a compact polytope given by
+irredundant inequalities with nonnegative normals, `K_k` is the whole closure
+exactly when every normal involves at most `k` goods (`facetCriterion`), so the
+capped cube needs orders of all `n` goods (`cappedCube_needs_observation_order_n`).
+The square and the triangle
 `p₁ ≤ p₂` cost the same on every nonnegative demand, yet the bundle distance
 `max_{p∈P} |pᵀ(x − y)|` separates them, 2 against 1
 (`bundleDistance_square`, `bundleDistance_conversion`). Intermediate goods hide
@@ -1028,6 +1034,8 @@ LeanMarx/Production/Leontief.lean     greatest Leontief price, one-valuation dia
 LeanMarx/Production/SparseBound.lean  costs from sparse orders: k·C(d) ≤ n·D(d)
 LeanMarx/Production/SharpExample.lean capped-cube economy attains the n/k factor
 LeanMarx/Production/Observable.lean   demand costs determine the downward closure
+LeanMarx/Production/Projections.lean  sparse orders and coordinate projections
+LeanMarx/Production/Facets.lean       facet criterion for recovery from sparse orders
 LeanMarx/Production/Indistinguishable.lean  equal costs, different bundle distances
 LeanMarx/Production/HiddenIntermediates.lean  binary splitting trees give the capped cube
 LeanMarx/Production/Transport.lean    price spreads equal shortest distances
