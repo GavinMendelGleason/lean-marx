@@ -22,10 +22,12 @@ The toolchain comes from Nix; Mathlib is pinned by revision in
 nix develop -c lake exe cache get   # prebuilt Mathlib oleans
 nix develop -c lake build
 nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
+nix develop -i -k HOME -c python experiments/hidden_intermediates/driver.py --check
 ```
 
-The dev shell also provides Python 3 with NumPy and SciPy for the LP
-experiment in `experiments/sparse_demand/` (see its `README.md`).
+The dev shell also provides Python 3 with NumPy and SciPy for the experiments
+in `experiments/sparse_demand/` and `experiments/hidden_intermediates/` (see
+their `README.md` files).
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which
@@ -984,7 +986,28 @@ and the same economy plus one joint activity making every good for `k` labour
 but cost `n` and `k` on the all-ones demand (`sharp_example`). The Leontief
 baseline (`LeanMarx.Leontief`) proves that `(I − Aᵀ)⁻¹ℓ` is the greatest feasible
 price and that one labour valuation suffices exactly when
-`C(1) = Σ C(eᵢ)` (`one_valuation_diagnostic`). Notation: `docs/production/notation.md`.
+`C(1) = Σ C(eᵢ)` (`one_valuation_diagnostic`). Quantitatively, with
+`u = (C(e₁), …, C(eₙ))` and `Δ = Σ C(eᵢ) − C(1)`, every nonnegative demand
+satisfies `0 ≤ uᵀd − C(d) ≤ ‖d‖∞ · Δ`, with equality on the capped cube
+(`additiveError_bound`, `cappedCube_sharp_eq`).
+
+What observations recover (handoff section 4): a full nonnegative demand
+oracle determines exactly the downward closure of a convex price set
+(`downwardClosure_eq_observableSet`). Orders involving at most `k` goods
+determine `K_k`, the prices passing every `k`-coordinate projection of that
+closure (`sparseOrderClosure_eq_projOrderSet`); for a compact polytope given by
+irredundant inequalities with nonnegative normals, `K_k` is the whole closure
+exactly when every normal involves at most `k` goods (`facetCriterion`), so the
+capped cube needs orders of all `n` goods (`cappedCube_needs_observation_order_n`).
+The square and the triangle
+`p₁ ≤ p₂` cost the same on every nonnegative demand, yet the bundle distance
+`max_{p∈P} |pᵀ(x − y)|` separates them, 2 against 1
+(`bundleDistance_square`, `bundleDistance_conversion`). Intermediate goods hide
+joint production: a binary splitting tree in which every activity has at most
+two outputs projects onto exactly the capped cube
+(`tree_projection_eq_cappedCube`). In transport networks the largest price
+spread is the shortest directed distance (`transport_spread_eq_distance`).
+Notation: `docs/production/notation.md`.
 
 ## Layout
 
@@ -1010,8 +1033,16 @@ LeanMarx/Production/Basic.lean        production model (A, B, M = B − A), cost
 LeanMarx/Production/Leontief.lean     greatest Leontief price, one-valuation diagnostic
 LeanMarx/Production/SparseBound.lean  costs from sparse orders: k·C(d) ≤ n·D(d)
 LeanMarx/Production/SharpExample.lean capped-cube economy attains the n/k factor
+LeanMarx/Production/Observable.lean   demand costs determine the downward closure
+LeanMarx/Production/Projections.lean  sparse orders and coordinate projections
+LeanMarx/Production/Facets.lean       facet criterion for recovery from sparse orders
+LeanMarx/Production/Indistinguishable.lean  equal costs, different bundle distances
+LeanMarx/Production/HiddenIntermediates.lean  binary splitting trees give the capped cube
+LeanMarx/Production/Transport.lean    price spreads equal shortest distances
+LeanMarx/Production/AdditiveError.lean  error bound for the additive valuation
 docs/production/notation.md           production-geometry notation and models
 experiments/sparse_demand/            LP primal/dual certificate driver and tests
+experiments/hidden_intermediates/     facets of splitting-tree economies
 LeanMarx.lean                library root with overview
 LeanMarxDemo.lean            worked tables (single product, joint production)
 LeanMarxAudit.lean           #print axioms audit
