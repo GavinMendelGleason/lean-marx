@@ -1040,6 +1040,7 @@ LeanMarx/Production/Indistinguishable.lean  equal costs, different bundle distan
 LeanMarx/Production/HiddenIntermediates.lean  binary splitting trees give the capped cube
 LeanMarx/Production/Transport.lean    price spreads equal shortest distances
 LeanMarx/Production/AdditiveError.lean  error bound for the additive valuation
+LeanMarx/Production/NormalizedRow.lean  normalized inverse row solves the cost-sensitivity recursion
 docs/production/notation.md           production-geometry notation and models
 experiments/sparse_demand/            LP primal/dual certificate driver and tests
 experiments/hidden_intermediates/     facets of splitting-tree economies

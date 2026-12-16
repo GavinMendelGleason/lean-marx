@@ -47,7 +47,7 @@ $$
 
 The transpose takes a supplier cost shock to its customers. We remove product 35 from the recursion because its price is fixed by the experiment. Otherwise the same shock could feed back into its own price. Imported inputs carry no further shock here. A rank test is insensitive to the size of a common positive shock.
 
-**Numerical and formal check.** Let $L=(I-A)^{-1}$. The normalized row $L_{ej}/L_{ee}$ for $j\in N$ satisfies the same recurrence by $L=I+LA$. The maximum absolute discrepancy from Austria's published table 34 was below $7\times10^{-11}$. The spectral radius of $A$ was 0.616. The independent verification script also sums the paths iteratively. A useful Lean theorem would prove this normalized-row identity assuming the inverse witnesses and a nonzero diagonal entry. That identity is independent of the empirical pass-through assumption.
+**Numerical and formal check.** Let $L=(I-A)^{-1}$. The normalized row $L_{ej}/L_{ee}$ for $j\in N$ satisfies the same recurrence by $L=I+LA$. The maximum absolute discrepancy from Austria's published table 34 was below $7\times10^{-11}$. The spectral radius of $A$ was 0.616. The independent verification script also sums the paths iteratively. `normalizedRow_matrix` in `LeanMarx/Production/NormalizedRow.lean` proves this normalized-row identity assuming the inverse witnesses and a nonzero diagonal entry. That identity is independent of the empirical pass-through assumption.
 
 ## 3. Results
 
