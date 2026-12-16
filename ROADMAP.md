@@ -37,6 +37,10 @@ its import and its `#print axioms` lines; merges are textual glue.
 - **G4 Hidden intermediates** — binary splitting trees project exactly to the capped cube.
 - **G5 Splitting-cost experiment** — facets and minimum sufficient `k` against tree shape and cost.
 - **G6 Transport spreads** — largest spread equals shortest directed distance.
+- **G7 Additive-valuation error** — `0 ≤ uᵀd − C(d) ≤ ‖d‖∞ Δ` with `Δ = Σ C(eᵢ) − C(1)`;
+  sharp on the capped cube; the one-valuation diagnostic is its `Δ = 0` case. Stated for
+  the support function; its reading as a minimum-labour cost rests on LP duality, which is
+  checked numerically, not proved.
 
 ```json
 {
@@ -186,6 +190,25 @@ its import and its `#print axioms` lines; merges are textual glue.
         "#print axioms within the allowed set"
       ],
       "commit": "production: equate transport spreads with shortest distances"
+    },
+    {
+      "id": "G7",
+      "title": "Error bound for the additive labour valuation",
+      "outcome": "For a nonempty compact P ⊆ ℝⁿ with support function C, u = (C(e₁), …, C(eₙ)) and Δ = Σᵢ C(eᵢ) − C(1), every d ≥ 0 satisfies 0 ≤ uᵀd − C(d) ≤ ‖d‖∞ · Δ; Δ ≥ 0; the bound is attained with equality by the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k} at d = 1 for every 1 ≤ k ≤ n; and Δ = 0 gives C(d) = uᵀd for all d ≥ 0, recovering the last clause of one_valuation_diagnostic.",
+      "dependsOn": [],
+      "ownedPaths": ["LeanMarx/Production/AdditiveError.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "overlap": "advisory",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "profile": "Standard",
+      "workflow": "lean-proof",
+      "evidence": [
+        "lake build green",
+        "bound proved for general compact nonempty P and arbitrary d ≥ 0, n",
+        "sharpness: equality n − k proved for the capped cube at d = 1 using SharpExample",
+        "zero-error corollary derived from the bound and shown to imply the one_valuation_diagnostic clause",
+        "#print axioms within the allowed set"
+      ],
+      "commit": "production: bound the error of the additive labour valuation"
     }
   ]
 }
