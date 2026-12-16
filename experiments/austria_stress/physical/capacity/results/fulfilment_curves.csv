@@ -1,0 +1,15 @@
+family,cut_fraction,scenario,lambda
+energy,0.05,energy_cut_5,1.25
+paper,0.05,paper_cut_5,1.25
+energy,0.1,energy_cut_10,1.25
+paper,0.1,paper_cut_10,1.25
+energy,0.2,energy_cut_20,1.25
+paper,0.2,paper_cut_20,1.25
+variant,,baseline,1.25
+variant,,inventory_low,1.25
+variant,,inventory_high,1.25
+variant,,imports_low,1.25
+variant,,imports_high,1.25
+variant,,delivery_high,1.25
+variant,,capacity_low,0.9
+variant,,substitution_high,1.25

@@ -1,0 +1,2941 @@
+{
+  "metadata": {
+    "scope": "scenario-only",
+    "scope_note": "Scenario calculations on the stored physical inventory; ranges and cuts are labelled scenarios and are not empirical claims about Austria.",
+    "period": "month",
+    "reference_year": 2025,
+    "geography": "AT",
+    "inventory": {
+      "path": "experiments/austria_stress/physical/inventory/data/inventory.json",
+      "sha256": "71239422842008509a21f20335a67c6ce8287ecff642c9a91f9e3b24049bb239",
+      "scenarios": [
+        "baseline",
+        "inventory_low",
+        "inventory_high",
+        "imports_low",
+        "imports_high",
+        "delivery_high",
+        "capacity_low",
+        "energy_cut_5",
+        "energy_cut_10",
+        "energy_cut_20",
+        "substitution_high"
+      ]
+    },
+    "solver": {
+      "method": "highs"
+    },
+    "cut_fractions": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "paper_grades": [
+      "PP_GR",
+      "PP_HS",
+      "PP_PK",
+      "PP_O"
+    ],
+    "resource_loss_fraction": 0.05
+  },
+  "scenarios": {
+    "baseline": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "inventory_low": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 10654.34,
+        "pulp_other": 6672.20775,
+        "recover_paper": 152316.793917,
+        "paper_graphic": 98794.5,
+        "paper_household": 11010.1666667,
+        "paper_packaging": 226876.0,
+        "paper_other": 12470.7916667,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "inventory_high": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 0.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "imports_low": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "imports_high": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "delivery_high": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "capacity_low": {
+      "lambda": 0.9,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 0.0,
+        "paper_graphic": 90000.0,
+        "paper_household": 9000.0,
+        "paper_packaging": 200000.0,
+        "paper_other": 10000.0,
+        "printing": 18000.0
+      },
+      "objective": 0.9,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "energy_cut_5": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "energy_cut_10": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 0.0,
+        "paper_graphic": 80741.1666667,
+        "paper_household": 5075.16666667,
+        "paper_packaging": 180207.666667,
+        "paper_other": 6096.20833333,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "energy_cut_20": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 0.0,
+        "paper_graphic": 80741.1666667,
+        "paper_household": 5075.16666667,
+        "paper_packaging": 180207.666667,
+        "paper_other": 6096.20833333,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "substitution_high": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "paper_cut_5": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "paper_cut_10": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    },
+    "paper_cut_20": {
+      "lambda": 1.25,
+      "x": {
+        "pulp_wood": 0.0,
+        "pulp_other": 0.0,
+        "recover_paper": 200000.0,
+        "paper_graphic": 110000.0,
+        "paper_household": 12000.0,
+        "paper_packaging": 250000.0,
+        "paper_other": 14000.0,
+        "printing": 25000.0
+      },
+      "objective": 1.25,
+      "status": 0,
+      "success": true,
+      "resource_duals": {
+        "energy_tj": 0.0,
+        "capacity:pulp_wood": 0.0,
+        "capacity:pulp_other": 0.0,
+        "capacity:recover_paper": 0.0,
+        "capacity:paper_graphic": 0.0,
+        "capacity:paper_household": 0.0,
+        "capacity:paper_packaging": 0.0,
+        "capacity:paper_other": 0.0,
+        "capacity:printing": 5e-05
+      },
+      "supply_duals": {
+        "PL": 0.0,
+        "PLO": 0.0,
+        "RCP": 0.0,
+        "PP_GR": 0.0,
+        "PP_HS": 0.0,
+        "PP_PK": 0.0,
+        "PP_O": 0.0,
+        "printed_products": 5e-05
+      }
+    }
+  },
+  "cut_curves": [
+    {
+      "family": "energy",
+      "cut_fraction": 0.05,
+      "scenario": "energy_cut_5",
+      "lambda": 1.25
+    },
+    {
+      "family": "paper",
+      "cut_fraction": 0.05,
+      "scenario": "paper_cut_5",
+      "lambda": 1.25
+    },
+    {
+      "family": "energy",
+      "cut_fraction": 0.1,
+      "scenario": "energy_cut_10",
+      "lambda": 1.25
+    },
+    {
+      "family": "paper",
+      "cut_fraction": 0.1,
+      "scenario": "paper_cut_10",
+      "lambda": 1.25
+    },
+    {
+      "family": "energy",
+      "cut_fraction": 0.2,
+      "scenario": "energy_cut_20",
+      "lambda": 1.25
+    },
+    {
+      "family": "paper",
+      "cut_fraction": 0.2,
+      "scenario": "paper_cut_20",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "baseline",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "inventory_low",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "inventory_high",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "imports_low",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "imports_high",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "delivery_high",
+      "lambda": 1.25
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "capacity_low",
+      "lambda": 0.9
+    },
+    {
+      "family": "variant",
+      "cut_fraction": null,
+      "scenario": "substitution_high",
+      "lambda": 1.25
+    }
+  ],
+  "relaxations": {
+    "baseline": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "inventory_low": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "inventory_high": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "imports_low": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "imports_high": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "delivery_high": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "capacity_low": {
+      "already_full": false,
+      "lambda": 0.9,
+      "smallest": {
+        "name": "capacity:printing",
+        "kind": "resource",
+        "base": 18000.0,
+        "delta": 2000.0,
+        "relative_increase": 0.111111111111
+      },
+      "relaxation_rows": [
+        {
+          "name": "energy_tj",
+          "kind": "resource",
+          "base": 5333.52141667,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:pulp_wood",
+          "kind": "resource",
+          "base": 150000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:pulp_other",
+          "kind": "resource",
+          "base": 90000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:recover_paper",
+          "kind": "resource",
+          "base": 160000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:paper_graphic",
+          "kind": "resource",
+          "base": 90000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:paper_household",
+          "kind": "resource",
+          "base": 9000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:paper_packaging",
+          "kind": "resource",
+          "base": 200000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:paper_other",
+          "kind": "resource",
+          "base": 10000.0,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "capacity:printing",
+          "kind": "resource",
+          "base": 18000.0,
+          "delta": 2000.0,
+          "relative_increase": 0.111111111111,
+          "feasible": true
+        },
+        {
+          "name": "PL",
+          "kind": "product",
+          "base": 113754.583333,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "PLO",
+          "kind": "product",
+          "base": 71755.25,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "RCP",
+          "kind": "product",
+          "base": 270205.083333,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "PP_GR",
+          "kind": "product",
+          "base": -35607.8333333,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "PP_HS",
+          "kind": "product",
+          "base": 9762.33333333,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "PP_PK",
+          "kind": "product",
+          "base": -63536.8333333,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "PP_O",
+          "kind": "product",
+          "base": 9840.25,
+          "delta": null,
+          "relative_increase": null,
+          "feasible": false
+        },
+        {
+          "name": "printed_products",
+          "kind": "product",
+          "base": 0.0,
+          "delta": 2000.0,
+          "relative_increase": null,
+          "feasible": true
+        }
+      ]
+    },
+    "energy_cut_5": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "energy_cut_10": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "energy_cut_20": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "substitution_high": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "paper_cut_5": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "paper_cut_10": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    },
+    "paper_cut_20": {
+      "already_full": true,
+      "lambda": 1.25,
+      "smallest": null,
+      "relaxation_rows": []
+    }
+  },
+  "shadow_prices": [
+    {
+      "scenario": "baseline",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "baseline",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_low",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "inventory_high",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_low",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "imports_high",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "delivery_high",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "energy_tj",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:pulp_wood",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:pulp_other",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:recover_paper",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:paper_graphic",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:paper_household",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:paper_packaging",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:paper_other",
+      "lambda": 0.9,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "capacity_low",
+      "resource": "capacity:printing",
+      "lambda": 0.9,
+      "dual": 5e-05,
+      "fd_plus": 5.00000000002e-05,
+      "fd_minus": 5.00000000002e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_5",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_10",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "energy_cut_20",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "substitution_high",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_5",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_10",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "energy_tj",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:pulp_wood",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:pulp_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:recover_paper",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:paper_graphic",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:paper_household",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:paper_packaging",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:paper_other",
+      "lambda": 1.25,
+      "dual": 0.0,
+      "fd_plus": 0.0,
+      "fd_minus": 0.0,
+      "kink": false,
+      "matches_bracket": true
+    },
+    {
+      "scenario": "paper_cut_20",
+      "resource": "capacity:printing",
+      "lambda": 1.25,
+      "dual": 5e-05,
+      "fd_plus": 4.99999999999e-05,
+      "fd_minus": 4.99999999999e-05,
+      "kink": false,
+      "matches_bracket": true
+    }
+  ],
+  "robust_choke_points": {
+    "energy_tj": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:pulp_wood": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:pulp_other": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:recover_paper": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:paper_graphic": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:paper_household": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:paper_packaging": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:paper_other": {
+      "robust": false,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.9,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.25,
+          "reduction": 0.0,
+          "reduces": false
+        }
+      }
+    },
+    "capacity:printing": {
+      "robust": true,
+      "variants": {
+        "baseline": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "inventory_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "inventory_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "imports_low": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "imports_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "delivery_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "capacity_low": {
+          "base_lambda": 0.9,
+          "loss_lambda": 0.855,
+          "reduction": 0.045,
+          "reduces": true
+        },
+        "energy_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "energy_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "energy_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "substitution_high": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "paper_cut_5": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "paper_cut_10": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        },
+        "paper_cut_20": {
+          "base_lambda": 1.25,
+          "loss_lambda": 1.1875,
+          "reduction": 0.0625,
+          "reduces": true
+        }
+      }
+    }
+  }
+}
