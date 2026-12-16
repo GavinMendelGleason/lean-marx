@@ -1,175 +1,191 @@
-# Roadmap: the geometry of production — first review point
+# Roadmap: observable price geometry, sparse projections and hidden intermediates
 
-Source: `docs/production-geometry-research-handoff.md`, sections 1–3 (work packages 1, 2, 4
-and the first review point). Sections 4–6 are a later roadmap built on this one.
+Source: `docs/production-geometry-research-handoff.md`, section 4 (work packages 3 and the
+second review point). Builds on the production model in `LeanMarx/Production/Basic.lean`,
+the support function in `LeanMarx/Production/Leontief.lean`, the capped cube in
+`LeanMarx/Production/SharpExample.lean` and the LP driver in `experiments/sparse_demand/`.
 
 ## Decisions
 
-- Production model and notation are fixed once, in `LeanMarx/Production/Basic.lean` and
-  `docs/production/notation.md`; every later theorem cites that model.
-- Cost functions are an explicit structure on demands `Fin n → ℝ` with the four assumptions
-  (nonnegative, monotone, subadditive, positively homogeneous) stated on nonnegative
-  demands. The sparse bound is stated as `k * C d ≤ n * D d` with explicit casts.
-- No general LP duality enters the sparse-bound proof dependencies.
-- The LP experiment is Python with exact rational certificates for named examples; the
-  dev shell gains Python with NumPy and SciPy.
-- Allowed axioms: `propext`, `Classical.choice`, `Quot.sound` (recorded in `AGENTS.md`).
+- The observable object is the downward closure `K` of the admissible price set; every
+  theorem states which observation model (all nonnegative demands, demands of support at
+  most `k`, or demands with an endowment) it uses.
+- The facet criterion is stated for a finite irredundant half-space representation of
+  `K`; no general polyhedral facet theory is built.
+- Eliminating intermediate goods means projecting the admissible price set onto the
+  final-good coordinates.
+- Positive splitting costs are studied computationally only; any pattern found is
+  formalised in a later roadmap.
+- Allowed axioms: `propext`, `Classical.choice`, `Quot.sound` (`AGENTS.md`).
 
 ## Interfaces
 
 | Id | Name | Owner | Surface |
 | --- | --- | --- | --- |
-| PCOST | cost-function structure, restriction `d_S`, support | F1 | `LeanMarx/Production/Basic.lean` |
+| OBSK | downward closure `K` and its separation characterisation | G1 | `LeanMarx/Production/Observable.lean` |
+| SPARSEK | sparse-order closure `K_k` and its projection characterisation | G3A | `LeanMarx/Production/Projections.lean` |
 
-`LeanMarx.lean` (the library root import list) is shared by F1–F4 as an advisory surface:
-each adds one import line and the merges are textual glue.
+`LeanMarx.lean` and `LeanMarxAudit.lean` are shared advisory surfaces: each Lean item adds
+its import and its `#print axioms` lines; merges are textual glue.
 
 ## Items
 
-- **F1 Foundations** — the model, notation table, cost-function structure.
-- **F2 Leontief baseline** — greatest price and the one-valuation diagnostic.
-- **F3 Sparse bound** — fractional-cover lemma and `k C(d) ≤ n D(d)` (needs F1).
-- **F4 Sharp example** — capped cube economies attain `n/k` for every `n, k` (needs F1).
-- **F5 LP experiment** — deterministic primal/dual driver with independent certificate checks.
+- **G1 Observable object** — `K = {q ≥ 0 : qᵀd ≤ C(d) ∀ d ≥ 0}` by separation.
+- **G2 Indistinguishable economies and bundle distances** — square vs triangle; `d_P`.
+- **G3A Sparse projections** — `K_k` equals the intersection over `k`-coordinate projections (needs G1).
+- **G3B Facet criterion** — `K_k = K` iff every upper facet normal has support at most `k` (needs G3A).
+- **G4 Hidden intermediates** — binary splitting trees project exactly to the capped cube.
+- **G5 Splitting-cost experiment** — facets and minimum sufficient `k` against tree shape and cost.
+- **G6 Transport spreads** — largest spread equals shortest directed distance.
 
 ```json
 {
   "version": 2,
-  "collector": "dag/production-geometry",
-  "base": "89bc06b",
+  "collector": "dag/observable-geometry",
+  "base": "81bcc2e",
   "merge": "merge",
   "delivery": "pr",
   "ci": "advisory",
-  "gate": "nix develop -c lake build && nix develop -c python experiments/sparse_demand/driver.py --check",
+  "gate": "nix develop -c lake build && nix develop -c lake env lean LeanMarxAudit.lean && nix develop -c python experiments/sparse_demand/driver.py --check && nix develop -c python experiments/hidden_intermediates/driver.py --check",
   "interfaces": [
     {
-      "id": "PCOST",
-      "name": "cost-function structure, demand restriction and support",
-      "owner": "F1",
-      "surface": [
-        "LeanMarx/Production/Basic.lean"
-      ]
-    }
-  ],
-  "settlements": [
+      "id": "OBSK",
+      "name": "downward closure K of the admissible prices and its separation characterisation",
+      "owner": "G1",
+      "surface": ["LeanMarx/Production/Observable.lean"]
+    },
     {
-      "interface": "PCOST",
-      "commit": "5318f872a99932e6cf70c5dd7058b20c6363d351",
-      "reason": "F1 merged via PR #1"
+      "id": "SPARSEK",
+      "name": "sparse-order closure K_k and its coordinate-projection characterisation",
+      "owner": "G3A",
+      "surface": ["LeanMarx/Production/Projections.lean"]
     }
   ],
+  "settlements": [],
   "items": [
     {
-      "id": "F1",
-      "title": "Production model, notation and cost-function structure",
-      "outcome": "LeanMarx/Production/Basic.lean defines the production model (A, B, M = B - A, labour ℓ, admissible prices P) and a CostFunction structure on demands Fin n → ℝ carrying nonnegativity, monotonicity, subadditivity and positive homogeneity on nonnegative demands, plus restriction d_S and support; docs/production/notation.md tabulates every symbol and states which model each later theorem uses; AGENTS.md records the allowed axiom set.",
+      "id": "G1",
+      "title": "Downward closure and its separation characterisation",
+      "outcome": "For a nonempty compact price set P ⊆ ℝⁿ≥0 with support function C, the downward closure K = {q ≥ 0 : ∃ p ∈ P, q ≤ p} equals {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0}; stated for a general compact P and instantiated for a ProductionModel whose admissible set is bounded, so a full nonnegative demand oracle determines exactly K.",
       "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/Basic.lean",
-        "docs/production/notation.md",
-        "AGENTS.md",
-        "LeanMarx.lean"
-      ],
+      "ownedPaths": ["LeanMarx/Production/Observable.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
       "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean import list is shared with F2, F3, F4",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
       "workflow": "lean-proof",
       "evidence": [
         "lake build green",
-        "non-triviality witness: Economy I cost (sum of quantities) is a CostFunction",
+        "separation step proved with the negative components of the normal replaced by zero",
+        "witness: the capped cube and [0,1]^2 instantiate every hypothesis",
         "#print axioms within the allowed set"
       ],
-      "commit": "production: define the production model and cost functions"
+      "commit": "production: characterise the observable price set"
     },
     {
-      "id": "F2",
-      "title": "Leontief greatest price and the one-valuation diagnostic",
-      "outcome": "For B = I, A ≥ 0 with (I - Aᵀ) invertible and nonnegative inverse, p* = (I - Aᵀ)⁻¹ℓ is the greatest feasible price and C(d) = p*ᵀd for d ≥ 0; for a compact price set with C its support function, u ∈ P ↔ C(1) = Σ C(eᵢ) ↔ C(d) = uᵀd for all d ≥ 0, where uᵢ = C(eᵢ).",
+      "id": "G2",
+      "title": "Indistinguishable economies and bundle distances",
+      "outcome": "P = [0,1]^2 and P' = {0 ≤ p₁ ≤ p₂ ≤ 1} (from the zero-labour conversion of good 2 into good 1) have equal support functions on every d ≥ 0; d_P(x,y) = max_{p∈P} |pᵀ(x-y)| is a seminorm whose kernel is the orthogonal complement of span P; d_P((2,0),(0,1)) = 2 and d_P'((2,0),(0,1)) = 1, so distances between bundles separate economies that nonnegative demand costs cannot.",
       "dependsOn": [],
-      "ownedPaths": [
-        "LeanMarx/Production/Leontief.lean",
-        "LeanMarx.lean"
-      ],
+      "ownedPaths": ["LeanMarx/Production/Indistinguishable.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
       "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean import list is shared with F1, F3, F4",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
       "workflow": "lean-proof",
       "evidence": [
         "lake build green",
-        "witness: a 2-good Leontief instance satisfies every hypothesis",
+        "P' derived as the admissible set of an explicit ProductionModel with the conversion activity",
+        "triangle inequality and kernel characterisation proved for general compact P",
         "#print axioms within the allowed set"
       ],
-      "commit": "production: prove the Leontief greatest-price criterion"
+      "commit": "production: separate indistinguishable economies by bundle distance"
     },
     {
-      "id": "F3",
-      "title": "Sparse-order bound via fractional covers",
-      "outcome": "A fractional-cover lemma (d ≤ Σ αⱼ zⱼ with αⱼ ≥ 0 gives C d ≤ Σ αⱼ C zⱼ) and the theorem: for cost functions C, D agreeing on every nonnegative demand with support of size at most k, 1 ≤ k ≤ n, k * C d ≤ n * D d and k * D d ≤ n * C d for every nonnegative d, quantified over general C, D and d, with no LP duality in its dependencies.",
-      "dependsOn": [
-        "F1"
-      ],
-      "consumes": [
-        "PCOST"
-      ],
-      "ownedPaths": [
-        "LeanMarx/Production/SparseBound.lean",
-        "LeanMarx.lean"
-      ],
+      "id": "G3A",
+      "title": "Sparse-order closure via coordinate projections",
+      "outcome": "K_k = {q ≥ 0 : qᵀd ≤ C(d) for all d ≥ 0 with |supp d| ≤ k} equals the set of q ≥ 0 whose restriction to every k-element coordinate set lies in the projection of K onto those coordinates; K ⊆ K_k, K_k is antitone in k and K_n = K.",
+      "dependsOn": ["G1"],
+      "consumes": ["OBSK"],
+      "ownedPaths": ["LeanMarx/Production/Projections.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
       "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean import list is shared with F1, F2, F4",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
       "profile": "Standard",
       "workflow": "lean-proof",
       "evidence": [
         "lake build green",
-        "witness: hypotheses instantiated by the F4-style economies or Economy I with itself",
-        "#print axioms within the allowed set",
-        "counting identity Σ_{|S|=k} d_S = C(n-1,k-1) d proved"
-      ],
-      "commit": "production: bound costs from sparse orders"
-    },
-    {
-      "id": "F4",
-      "title": "Sharp capped-cube example for every n and k",
-      "outcome": "For every 1 ≤ k ≤ n, Economy I (cost = sum of quantities) and Economy II (support function of the capped cube {p ∈ [0,1]ⁿ : Σ p ≤ k}) are CostFunctions that agree on every nonnegative demand of support at most k, while C_I(1) = n and C_II(1) = k, so the n/k factor is attained; the n = 3, k = 2 table values are checked.",
-      "dependsOn": [
-        "F1"
-      ],
-      "consumes": [
-        "PCOST"
-      ],
-      "ownedPaths": [
-        "LeanMarx/Production/SharpExample.lean",
-        "LeanMarx.lean"
-      ],
-      "overlap": "advisory",
-      "overlapNote": "LeanMarx.lean import list is shared with F1, F2, F3",
-      "profile": "Standard",
-      "workflow": "lean-proof",
-      "evidence": [
-        "lake build green",
-        "sharpness proved for arbitrary n, k without sorting",
+        "witness: for the capped cube with k < n, the all-ones vector lies in K_k but not in K",
         "#print axioms within the allowed set"
       ],
-      "commit": "production: show the sparse bound is sharp"
+      "commit": "production: characterise sparse-order closures by projections"
     },
     {
-      "id": "F5",
-      "title": "Deterministic LP experiment with certificate checks",
-      "outcome": "experiments/sparse_demand/driver.py solves primal and dual for Economy II (net matrix [I | 1], labour (1,…,1,k)) for n = 3..8, k = 1..n-1, all nonempty binary demands (3,045 pairs) plus unequal, fractional, zero, tie and k = n demands; it checks x, p ≥ 0, Mx ≥ d, Mᵀp ≤ ℓ and ℓᵀx = pᵀd independently of solver status with explicit absolute and relative tolerances, compares against min(k,|S|) and the sum of the k largest quantities, uses exact rational certificates for the named examples, records maximum violations and gaps, and writes the smallest failing case with its witnesses and solver version; --check exits nonzero on any failure.",
-      "dependsOn": [],
-      "ownedPaths": [
-        "experiments/",
-        "flake.nix",
-        "flake.lock"
+      "id": "G3B",
+      "title": "Facet criterion for recovery from sparse orders",
+      "outcome": "For K = {q ≥ 0 : wᵢᵀq ≤ bᵢ, i ∈ I} given by a finite irredundant family of upper inequalities with wᵢ ≥ 0 and full-dimensional K, K_k = K if and only if every wᵢ has support of size at most k; coordinate lower bounds are treated separately.",
+      "dependsOn": ["G3A"],
+      "consumes": ["OBSK", "SPARSEK"],
+      "ownedPaths": ["LeanMarx/Production/Facets.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "overlap": "advisory",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "profile": "Standard",
+      "workflow": "lean-proof",
+      "evidence": [
+        "lake build green",
+        "irredundancy stated as a hypothesis with a witness that the capped cube family satisfies it",
+        "corollary: the capped cube with k < n needs observation order n",
+        "#print axioms within the allowed set"
       ],
+      "commit": "production: prove the facet criterion for sparse recovery"
+    },
+    {
+      "id": "G4",
+      "title": "Binary splitting trees hide the capped cube",
+      "outcome": "For every 1 ≤ k and every binary tree with n leaves, the economy with a root intermediate costing k labour, zero-labour splits of each intermediate into its two children, and single-good techniques of labour 1 has admissible price set whose projection onto the n final goods is exactly the capped cube {p ∈ [0,1]ⁿ : Σ pᵢ ≤ k}; every activity has at most two outputs.",
+      "dependsOn": [],
+      "ownedPaths": ["LeanMarx/Production/HiddenIntermediates.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "overlap": "advisory",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "profile": "Standard",
+      "workflow": "lean-proof",
+      "evidence": [
+        "lake build green",
+        "proved for an arbitrary binary tree by induction, not for a fixed n",
+        "witness: the balanced tree with n = 4, k = 2",
+        "#print axioms within the allowed set"
+      ],
+      "commit": "production: show binary splitting hides the capped cube"
+    },
+    {
+      "id": "G5",
+      "title": "Splitting-cost experiment on projected price sets",
+      "outcome": "experiments/hidden_intermediates/driver.py builds splitting-tree economies (balanced and caterpillar trees, n ≤ 8, splitting cost c ∈ {0, 1/4, 1/2, 1}, plus cyclic variants), eliminates intermediate prices, enumerates the upper facets of the projected price set with exact rational arithmetic, and reports the minimum sufficient observation order k against shape, depth and c; --check reproduces the zero-cost capped cube and exits nonzero on any failed certificate, saving the smallest failing case.",
+      "dependsOn": [],
+      "ownedPaths": ["experiments/hidden_intermediates/"],
       "profile": "Standard",
       "workflow": "build-first",
       "evidence": [
-        "driver --check exits 0 and reports 3,045 binary pairs",
-        "a scenario that injects a wrong certificate makes --check exit nonzero",
-        "exact rational certificates for the n = 3, k = 2 table"
+        "zero-cost runs reproduce the capped cube facet list for every tree",
+        "facets certified by exact primal/dual certificates, not solver status",
+        "injected wrong-facet test fails --check",
+        "report table of minimum sufficient k by shape, depth and c"
       ],
-      "commit": "experiments: add the sparse-demand LP certificate driver"
+      "commit": "experiments: measure facets of splitting-tree economies"
+    },
+    {
+      "id": "G6",
+      "title": "Transport spreads equal shortest directed distances",
+      "outcome": "On a finite strongly connected directed network with conversion costs c_ij ≥ 0, the price constraints p_j - p_i ≤ c_ij give sup{p_t - p_s} equal to the shortest directed distance from s to t, attained by the distances from s.",
+      "dependsOn": [],
+      "ownedPaths": ["LeanMarx/Production/Transport.lean", "LeanMarx.lean", "LeanMarxAudit.lean"],
+      "overlap": "advisory",
+      "overlapNote": "LeanMarx.lean and LeanMarxAudit.lean are shared with every Lean item",
+      "profile": "Standard",
+      "workflow": "lean-proof",
+      "evidence": [
+        "lake build green",
+        "witness: a three-node cycle with distinct costs",
+        "#print axioms within the allowed set"
+      ],
+      "commit": "production: equate transport spreads with shortest distances"
     }
   ]
 }
