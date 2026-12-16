@@ -319,7 +319,8 @@ private lemma sum_leaf_eq_leafPriceSum {t : BTree} (q : BTree.Leaf t → ℝ) :
               rw [ihl (fun x => q (.left x)), ihr (fun y => q (.right y))]
         _ = BTree.leafPriceSum (.node l r) q := rfl
 
-private lemma sum_ite_mul_one {t : BTree} (a : BTree.Node t) (p : BTree.Node t → ℝ) :
+private lemma sum_ite_mul_one {t : BTree} [DecidableEq (BTree.Node t)]
+    (a : BTree.Node t) (p : BTree.Node t → ℝ) :
     (∑ g : BTree.Node t, (if g = a then (1 : ℝ) else 0) * p g) = p a := by
   classical
   have h : ∀ g : BTree.Node t,
