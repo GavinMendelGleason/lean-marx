@@ -1,0 +1,149 @@
+{
+  "extracts": [
+    {
+      "fetch_date_utc": "2026-12-16T17:38:33Z",
+      "path": "experiments/austria_stress/timing/panel/data/sts_inppd_m.json",
+      "publication_revision_limits": "The Eurostat JSON-stat dissemination response exposes dataset-level updated/dissemination timestamps and latest-vintage values only; it does not expose per-observation publication dates, a release calendar, or vintage/revision history.",
+      "response_format": "JSON-stat 2.0",
+      "response_metadata": {
+        "class": "dataset",
+        "extension": {
+          "agencyId": "ESTAT",
+          "annotation": [
+            {
+              "date": "2010-03-17T21:41:25+0100",
+              "type": "CREATED"
+            },
+            {
+              "title": "<adms:identifier xmlns:adms=\"http://www.w3.org/ns/adms#\" xmlns:skos=\"http://www.w3.org/2004/02/skos/core.html\" xmlns:dct=\"http://purl.org/dc/terms/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><adms:Identifier rdf:about=\"https://doi.org/10.2908/STS_INPPD_M\"><skos:notation rdf:datatype=\"http://purl.org/spar/datacite/doi\">10.2908/STS_INPPD_M</skos:notation><dct:creator rdf:resource=\"http://publications.europa.eu/resource/authority/corporate-body/ESTAT\"/><dct:issued rdf:datatype=\"http://www.w3.org/2001/XMLSchema#date\">2023-01-23</dct:issued></adms:Identifier></adms:identifier>",
+              "type": "DISSEMINATION_DOI_XML"
+            },
+            {
+              "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_STS_main_20240223.pdf",
+              "title": "text-category",
+              "type": "DISSEMINATION_EXPLANATORY_LINK"
+            },
+            {
+              "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_STS_main_20240223.pdf",
+              "title": "text-category",
+              "type": "DISSEMINATION_EXPLANATORY_LINK"
+            },
+            {
+              "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_STS_main_20240223.pdf",
+              "text": "Information note: base year",
+              "title": "text-category",
+              "type": "DISSEMINATION_EXPLANATORY_LINK"
+            },
+            {
+              "title": "DATASET",
+              "type": "DISSEMINATION_OBJECT_TYPE"
+            },
+            {
+              "date": "2026-12-16T11:00:00+0100",
+              "type": "DISSEMINATION_TIMESTAMP_DATA"
+            },
+            {
+              "date": "2026-12-16T11:00:00+0100",
+              "type": "DISSEMINATION_TIMESTAMP_GLOBAL"
+            },
+            {
+              "date": "2026-12-16T11:00:00+0100",
+              "type": "DISSEMINATION_TIMESTAMP_PLANNED"
+            },
+            {
+              "href": "https://ec.europa.eu/eurostat/cache/metadata/en/sts_esms.htm",
+              "title": "Explanatory texts (metadata)",
+              "type": "ESMS_HTML"
+            },
+            {
+              "href": "https://ec.europa.eu/eurostat/api/dissemination/files?file=metadata/sts_esms.sdmx.zip",
+              "title": "Explanatory texts (metadata)",
+              "type": "ESMS_SDMX"
+            },
+            {
+              "title": "7317419",
+              "type": "OBS_COUNT"
+            },
+            {
+              "title": "2026-11",
+              "type": "OBS_PERIOD_OVERALL_LATEST"
+            },
+            {
+              "title": "1975-01",
+              "type": "OBS_PERIOD_OVERALL_OLDEST"
+            },
+            {
+              "text": "Eurostat",
+              "type": "SOURCE_INSTITUTIONS"
+            },
+            {
+              "date": "2026-12-16T11:00:00+0100",
+              "type": "UPDATE_DATA"
+            },
+            {
+              "date": "2026-12-05T11:00:00+0100",
+              "type": "UPDATE_STRUCTURE"
+            }
+          ],
+          "datastructure": {
+            "agencyId": "ESTAT",
+            "id": "STS_INPPD_M",
+            "version": "201.0"
+          },
+          "description": "<p>Domestic industrial producer price indices measure the monthly development of transaction prices for the monthly industrial output of economic activities on the domestic market. Data are broken down by NACE Rev. 2 activities and Main Industrial Groupings and expressed as indices and percentage changes.</p>",
+          "id": "STS_INPPD_M",
+          "lang": "EN",
+          "positions-with-no-data": {
+            "freq": [],
+            "geo": [],
+            "indic_bt": [],
+            "nace_r2": [],
+            "s_adj": [],
+            "time": [],
+            "unit": []
+          },
+          "version": "1.0"
+        },
+        "id": [
+          "freq",
+          "indic_bt",
+          "nace_r2",
+          "s_adj",
+          "unit",
+          "geo",
+          "time"
+        ],
+        "label": "Producer prices in industry, domestic market - monthly data",
+        "publication_revision_limits": "The Eurostat JSON-stat dissemination response exposes dataset-level updated/dissemination timestamps and latest-vintage values only; it does not expose per-observation publication dates, a release calendar, or vintage/revision history.",
+        "size": [
+          1,
+          1,
+          22,
+          1,
+          1,
+          1,
+          120
+        ],
+        "source": "ESTAT",
+        "status_present": false,
+        "top_level_keys": [
+          "class",
+          "dimension",
+          "extension",
+          "id",
+          "label",
+          "size",
+          "source",
+          "updated",
+          "value",
+          "version"
+        ],
+        "updated": "2026-12-16T11:00:00+0100",
+        "version": "2.0"
+      },
+      "sha256": "45fe84a4f21eb19f32781039c24900726b030a696a5dbd29dc24ce2333facab0",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?format=JSON&lang=en&geo=AT&sinceTimePeriod=2016-01&untilTimePeriod=2025-12&nace_r2=C10&nace_r2=C13&nace_r2=C14&nace_r2=C15&nace_r2=C16&nace_r2=C17&nace_r2=C18&nace_r2=C20&nace_r2=C21&nace_r2=C22&nace_r2=C23&nace_r2=C24&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C30&nace_r2=C31&nace_r2=C32&nace_r2=C33&nace_r2=D35&indic_bt=PRC_PRR_DOM&s_adj=NSA&unit=I21"
+    }
+  ],
+  "schema_version": 1
+}
