@@ -47,6 +47,8 @@ CHECK_NAMES = (
 
 FIRST_CASE_ID = "binary-n3-k1-S0"
 
+SUITE_RANK = {"binary": 0, "general": 1, "exact": 2}
+
 
 def tolerance(scale):
     """Return the absolute-plus-relative tolerance for a problem scale."""
@@ -212,6 +214,7 @@ def exact_table():
         row = {
             "suite": "exact",
             "case_id": f"exact-n3-k2-row{index}",
+            "row_index": index,
             "n": 3,
             "k": 2,
             "demand": list(template["demand"]),
@@ -239,6 +242,19 @@ def canonical_lp_cases():
             if k <= n - 1:
                 yield from _binary_cases_for(n, k)
             yield from general_by_nk.get((n, k), ())
+
+
+def _case_order_key(case):
+    """Return the canonical ordering key for a binary, general or exact case."""
+    suite = case["suite"]
+    if suite == "binary":
+        subset = tuple(case["subset"])
+        within = (len(subset), subset)
+    elif suite == "general":
+        within = GENERAL_DEMAND_KINDS.index(case["kind"])
+    else:
+        within = case["row_index"]
+    return (case["n"], case["k"], SUITE_RANK[suite], within)
 
 
 def solve_primal(matrix, labour, demand):
@@ -388,48 +404,172 @@ def verify_certificate(matrix, labour, demand, primal_x, dual_p, expected):
     }
 
 
-def _verify_exact_economy(matrix, labour, demand, primal_x, dual_p, cost):
-    x_nonnegative = all(value >= 0 for value in primal_x)
-    p_nonnegative = all(value >= 0 for value in dual_p)
-    primal_feasible = True
-    for row_index, row in enumerate(matrix):
-        produced = sum(
+def _exact_check_entry(violation, scale):
+    violation = Fraction(violation)
+    scale = Fraction(scale)
+    return {
+        "violation": float(violation),
+        "scale": float(scale),
+        "tolerance": 0.0,
+        "passed": bool(violation == 0),
+    }
+
+
+def _exact_economy_residuals(
+    matrix, labour, demand, primal_x, dual_p, cost
+):
+    """Return exact rational check entries and certificate values."""
+    zero = Fraction(0)
+    one = Fraction(1)
+    x_violation = max(zero, -min(primal_x))
+    x_scale = max(one, max(abs(value) for value in primal_x))
+    p_violation = max(zero, -min(dual_p))
+    p_scale = max(one, max(abs(value) for value in dual_p))
+    produced = [
+        sum(
             (row[col] * primal_x[col] for col in range(len(primal_x))),
-            Fraction(0),
+            zero,
         )
-        if produced < demand[row_index]:
-            primal_feasible = False
-            break
-    dual_feasible = True
-    for col in range(len(labour)):
-        priced = sum(
+        for row in matrix
+    ]
+    primal_violation = max(
+        [zero] + [demand[index] - produced[index]
+                  for index in range(len(demand))]
+    )
+    primal_scale = max(
+        one,
+        max(abs(value) for value in demand),
+        max(abs(value) for value in produced),
+    )
+    priced = [
+        sum(
             (
                 matrix[row_index][col] * dual_p[row_index]
                 for row_index in range(len(dual_p))
             ),
-            Fraction(0),
+            zero,
         )
-        if priced > labour[col]:
-            dual_feasible = False
-            break
+        for col in range(len(labour))
+    ]
+    dual_violation = max(
+        [zero] + [priced[index] - labour[index]
+                  for index in range(len(labour))]
+    )
+    dual_scale = max(
+        one,
+        max(abs(value) for value in labour),
+        max(abs(value) for value in priced),
+    )
     primal_cost = sum(
         (labour[col] * primal_x[col] for col in range(len(primal_x))),
-        Fraction(0),
+        zero,
     )
     dual_cost = sum(
         (demand[row_index] * dual_p[row_index]
          for row_index in range(len(dual_p))),
-        Fraction(0),
+        zero,
     )
-    objective_matches = (
-        primal_cost == cost and dual_cost == cost and primal_cost == dual_cost
+    gap_violation = abs(primal_cost - dual_cost)
+    gap_scale = max(one, abs(primal_cost), abs(dual_cost))
+    primal_objective_violation = abs(primal_cost - cost)
+    primal_objective_scale = max(one, abs(cost), abs(primal_cost))
+    dual_objective_violation = abs(dual_cost - cost)
+    dual_objective_scale = max(one, abs(cost), abs(dual_cost))
+    entries = {
+        "x_nonnegative": _exact_check_entry(x_violation, x_scale),
+        "p_nonnegative": _exact_check_entry(p_violation, p_scale),
+        "primal_feasible": _exact_check_entry(
+            primal_violation, primal_scale
+        ),
+        "dual_feasible": _exact_check_entry(dual_violation, dual_scale),
+        "duality_gap": _exact_check_entry(gap_violation, gap_scale),
+        "primal_objective_vs_expected": _exact_check_entry(
+            primal_objective_violation, primal_objective_scale
+        ),
+        "dual_objective_vs_expected": _exact_check_entry(
+            dual_objective_violation, dual_objective_scale
+        ),
+    }
+    ordered = {name: entries[name] for name in CHECK_NAMES}
+    return ordered, primal_cost, dual_cost
+
+
+def _verify_exact_economy(matrix, labour, demand, primal_x, dual_p, cost):
+    entries, _, _ = _exact_economy_residuals(
+        matrix, labour, demand, primal_x, dual_p, cost
     )
-    return (
-        x_nonnegative
-        and p_nonnegative
-        and primal_feasible
-        and dual_feasible
-        and objective_matches
+    return all(entry["passed"] for entry in entries.values())
+
+
+def _exact_case_failure_report(row):
+    """Build the schema-shaped failure detail for a failing exact table row."""
+    demand = row["demand"]
+    for economy_name in ("economy_I", "economy_II"):
+        economy = row[economy_name]
+        entries, primal_cost, dual_cost = _exact_economy_residuals(
+            economy["M"],
+            economy["labour"],
+            demand,
+            economy["primal_x"],
+            economy["dual_p"],
+            economy["cost"],
+        )
+        failed_checks = [
+            name for name in CHECK_NAMES if not entries[name]["passed"]
+        ]
+        if not failed_checks:
+            continue
+        message = "exact rational certificate (no solver)"
+        return {
+            "suite": "exact",
+            "case_id": row["case_id"],
+            "n": row["n"],
+            "k": row["k"],
+            "demand": [float(value) for value in demand],
+            "demand_exact": _fraction_strings(demand),
+            "subset": None,
+            "matrices": {
+                "M": [
+                    [float(value) for value in line]
+                    for line in economy["M"]
+                ],
+                "labour": [float(value) for value in economy["labour"]],
+            },
+            "witnesses": {
+                "primal_x": [
+                    float(value) for value in economy["primal_x"]
+                ],
+                "dual_p": [
+                    float(value) for value in economy["dual_p"]
+                ],
+                "primal_value": float(primal_cost),
+                "dual_value": float(dual_cost),
+            },
+            "solver_status": {
+                "primal": {
+                    "success": bool(
+                        entries["x_nonnegative"]["passed"]
+                        and entries["primal_feasible"]["passed"]
+                    ),
+                    "status": 0,
+                    "message": message,
+                },
+                "dual": {
+                    "success": bool(
+                        entries["p_nonnegative"]["passed"]
+                        and entries["dual_feasible"]["passed"]
+                    ),
+                    "status": 0,
+                    "message": message,
+                },
+            },
+            "residuals": entries,
+            "failed_checks": failed_checks,
+            "expected_objective": float(economy["cost"]),
+            "objective_gap": float(abs(primal_cost - dual_cost)),
+        }
+    raise RuntimeError(
+        f"exact case {row['case_id']} failed without a failing economy check"
     )
 
 
@@ -502,20 +642,11 @@ def case_failure_report(
     primal_value = certificate["primal_value"]
     dual_value = certificate["dual_value"]
     expected_float = float(expected)
-    primal_gap = (
-        None if primal_value is None
-        else abs(primal_value - expected_float)
+    objective_gap = (
+        None
+        if primal_value is None or dual_value is None
+        else abs(primal_value - dual_value)
     )
-    dual_gap = (
-        None if dual_value is None
-        else abs(dual_value - expected_float)
-    )
-    gap_values = [value for value in (primal_gap, dual_gap) if value is not None]
-    objective_gap = {
-        "primal": primal_gap,
-        "dual": dual_gap,
-        "max": max(gap_values) if gap_values else None,
-    }
     return {
         "suite": case["suite"],
         "case_id": case["case_id"],
@@ -544,7 +675,6 @@ def case_failure_report(
         "residuals": certificate["checks"],
         "failed_checks": certificate["failed_checks"],
         "expected_objective": expected_float,
-        "expected_objective_exact": str(expected),
         "objective_gap": objective_gap,
     }
 
@@ -629,6 +759,8 @@ def run_experiment(injection="none"):
         "failed_cases": 0,
     }
     smallest_failure = None
+    smallest_failure_key = None
+    failed_cases = []
 
     for case in canonical_lp_cases():
         suite = case["suite"]
@@ -733,13 +865,19 @@ def run_experiment(injection="none"):
                 counts["general_cases_passed"] += 1
         else:
             counts["failed_cases"] += 1
-            if smallest_failure is None:
+            failure_key = _case_order_key(case)
+            failed_cases.append((failure_key, case["case_id"]))
+            if (
+                smallest_failure_key is None
+                or failure_key < smallest_failure_key
+            ):
                 detail = case_failure_report(
                     case, matrix, labour, demand, primal_x, dual_p,
                     solver_status, certificate, expected,
                 )
                 detail["failed_checks"] = failed_checks
                 smallest_failure = detail
+                smallest_failure_key = failure_key
 
     exact_rows = list(exact_table())
     exact_results = verify_exact_table(exact_rows)
@@ -748,17 +886,17 @@ def run_experiment(injection="none"):
         1 for row in exact_results if row.get("checks_passed")
     )
     counts["failed_cases"] += len(exact_results) - counts["exact_rows_passed"]
-    if smallest_failure is None:
-        for row in exact_results:
-            if not row.get("checks_passed"):
-                smallest_failure = {
-                    "suite": "exact",
-                    "case_id": row.get("case_id"),
-                    "n": row.get("n"),
-                    "k": row.get("k"),
-                    "failed_checks": row.get("failed_checks", []),
-                }
-                break
+    for row, result in zip(exact_rows, exact_results):
+        if result.get("checks_passed"):
+            continue
+        failure_key = _case_order_key(row)
+        failed_cases.append((failure_key, row["case_id"]))
+        if (
+            smallest_failure_key is None
+            or failure_key < smallest_failure_key
+        ):
+            smallest_failure = _exact_case_failure_report(row)
+            smallest_failure_key = failure_key
 
     counts["total_cases"] = (
         counts["binary_pairs_checked"]
@@ -771,6 +909,10 @@ def run_experiment(injection="none"):
     for entry in max_gaps.values():
         _finalize_max_entry(entry)
 
+    failed_case_ids = [
+        case_id
+        for _, case_id in sorted(failed_cases, key=lambda item: item[0])
+    ]
     status = "pass" if counts["failed_cases"] == 0 else "fail"
     smallest_summary = None
     if smallest_failure is not None:
@@ -782,7 +924,8 @@ def run_experiment(injection="none"):
             "failed_checks": smallest_failure["failed_checks"],
         }
 
-    return {
+    solver_metadata = _solver_metadata()
+    report = {
         "schema_version": 1,
         "status": status,
         "injection": injection,
@@ -793,7 +936,7 @@ def run_experiment(injection="none"):
         "exact_certificates": exact_results,
         "smallest_failing_case": smallest_summary,
         "failure_report_path": None,
-        "solver": _solver_metadata(),
+        "solver": solver_metadata,
         "seed": None,
         "seed_note": SEED_NOTE,
         "determinism": {
@@ -805,6 +948,21 @@ def run_experiment(injection="none"):
             "timestamp_free": True,
         },
     }
+    failure_report = None
+    if failed_case_ids:
+        failure_report = {
+            "schema_version": 1,
+            "status": "fail",
+            "failure_count": len(failed_case_ids),
+            "smallest_failing_case": smallest_failure,
+            "failed_case_ids": failed_case_ids,
+            "solver": solver_metadata,
+            "seed": None,
+            "seed_note": SEED_NOTE,
+            "injection": injection,
+            "tolerances": {"abs": ABS_TOL, "rel": REL_TOL},
+        }
+    return report, failure_report
 
 
 def write_json(path, payload):
@@ -945,7 +1103,10 @@ def main(argv=None):
         validate_output_path(args.json_path)
         validate_output_path(args.report_path)
         validate_output_path(args.failure_report)
-        report = run_experiment(args.injection)
+        report, failure_report = run_experiment(args.injection)
+        if failure_report is not None:
+            report["failure_report_path"] = args.failure_report
+            write_json(args.failure_report, failure_report)
         text = human_report(report)
         if args.json_path is not None:
             write_json(args.json_path, report)
