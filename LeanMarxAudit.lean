@@ -10,6 +10,8 @@ import LeanMarx
 #print axioms LeanMarx.Production.economyTwoCost_eq_economyOneCost
 #print axioms LeanMarx.Production.sharp_example
 #print axioms LeanMarx.Production.table_n3_k2
+#print axioms LeanMarx.Production.transport_spread_eq_distance
+#print axioms LeanMarx.Production.threeNodeCycle_witness
 #print axioms LeanMarx.exists_labourValue
 #print axioms LeanMarx.unique_labourValue
 #print axioms LeanMarx.ProductionTable.existsUnique_labourValue

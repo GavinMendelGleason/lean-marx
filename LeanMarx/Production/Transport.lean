@@ -23,7 +23,7 @@ inductive Walk {V : Type u} (E : V → V → Prop) : V → V → Type u where
 def Walk.cost {V : Type*} {E : V → V → Prop} (c : V → V → ℝ) :
     {i j : V} → Walk E i j → ℝ
   | _, _, .nil _ => 0
-  | _, _, @Walk.snoc _ _ _ j k w h => Walk.cost c w + c j k
+  | _, _, @Walk.snoc _ _ _ j k w _h => Walk.cost c w + c j k
 
 /-- Every ordered pair of vertices is joined by a directed walk. -/
 def StronglyConnected {V : Type*} (N : TransportNetwork V) : Prop :=
