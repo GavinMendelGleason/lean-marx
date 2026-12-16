@@ -86,6 +86,11 @@ Waves: {A1, A2, A5} → {A3, A6} → {A4}.
       "interface": "IOTAB",
       "commit": "b0fa83b753d552f6c6caf480a7c6838bfeb009b2",
       "reason": "loader landed via #19"
+    },
+    {
+      "interface": "PANEL",
+      "commit": "6ce22306afd0d2cdd9c6bc022805c14abde1b718",
+      "reason": "design frozen at 128dee9; panel landed via #20"
     }
   ],
   "items": [
