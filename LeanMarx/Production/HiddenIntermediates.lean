@@ -158,7 +158,6 @@ theorem BTree.counts (t : BTree) :
         change Fintype.card (BTree.Leaf .leaf ⊕ BTree.Internal .leaf) = _
         rw [Fintype.card_sum]
       rw [hsum, card_leaf_leaf, card_internal_leaf]
-      norm_num
     · rw [BTree.activityCount, card_activity_tree]
       simp [BTree.internalCount, BTree.leafCount, card_leaf_leaf, card_internal_leaf]
   | node l r ihl ihr =>
@@ -320,6 +319,17 @@ private lemma sum_leaf_eq_leafPriceSum {t : BTree} (q : BTree.Leaf t → ℝ) :
               rw [ihl (fun x => q (.left x)), ihr (fun y => q (.right y))]
         _ = BTree.leafPriceSum (.node l r) q := rfl
 
+private lemma sum_ite_mul_one {t : BTree} (a : BTree.Node t) (p : BTree.Node t → ℝ) :
+    (∑ g : BTree.Node t, (if g = a then (1 : ℝ) else 0) * p g) = p a := by
+  classical
+  have h : ∀ g : BTree.Node t,
+      (if g = a then (1 : ℝ) else 0) * p g =
+        (if g = a then p g else 0) := by
+    intro g
+    split_ifs <;> ring
+  simp_rw [h]
+  simp [Finset.sum_ite_eq']
+
 private lemma treeModel_col_root (t : BTree) (p : BTree.Node t → ℝ) :
     (∑ g : BTree.Node t,
         (BTree.makeEntry t .root g - BTree.useEntry t .root g) * p g) =
@@ -327,12 +337,11 @@ private lemma treeModel_col_root (t : BTree) (p : BTree.Node t → ℝ) :
   classical
   have h : ∀ g : BTree.Node t,
       (BTree.makeEntry t .root g - BTree.useEntry t .root g) * p g =
-        (if g = BTree.rootNode t then p g else 0) := by
+        (if g = BTree.rootNode t then (1 : ℝ) else 0) * p g := by
     intro g
-    by_cases hg : g = BTree.rootNode t <;>
-      simp [BTree.makeEntry, BTree.useEntry, hg]
+    simp [BTree.makeEntry, BTree.useEntry]
   simp_rw [h]
-  rw [Finset.sum_ite_eq']
+  exact sum_ite_mul_one _ p
 
 private lemma treeModel_col_split (t : BTree) (v : BTree.Internal t) (p : BTree.Node t → ℝ) :
     (∑ g : BTree.Node t,
@@ -340,19 +349,28 @@ private lemma treeModel_col_split (t : BTree) (v : BTree.Internal t) (p : BTree.
       p (BTree.Internal.leftChild t v) + p (BTree.Internal.rightChild t v) -
         p (Sum.inr v) := by
   classical
-  have h : ∀ g : BTree.Node t,
+  have hsub : ∀ g : BTree.Node t,
       (BTree.makeEntry t (.split v) g - BTree.useEntry t (.split v) g) * p g =
-        (if g = BTree.Internal.leftChild t v then p g else 0) +
-        (if g = BTree.Internal.rightChild t v then p g else 0) -
-        (if g = Sum.inr v then p g else 0) := by
+        BTree.makeEntry t (.split v) g * p g - BTree.useEntry t (.split v) g * p g := by
     intro g
-    by_cases h1 : g = BTree.Internal.leftChild t v <;>
-      by_cases h2 : g = BTree.Internal.rightChild t v <;>
-      by_cases h3 : g = Sum.inr v <;>
-      simp [BTree.makeEntry, BTree.useEntry, h1, h2, h3] <;> ring
-  simp_rw [h]
-  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  simp only [Finset.sum_ite_eq']
+    exact sub_mul _ _ _
+  have hmake : ∀ g : BTree.Node t,
+      BTree.makeEntry t (.split v) g * p g =
+        (if g = BTree.Internal.leftChild t v then (1 : ℝ) else 0) * p g +
+        (if g = BTree.Internal.rightChild t v then (1 : ℝ) else 0) * p g := by
+    intro g
+    simp only [BTree.makeEntry]
+    ring
+  have huse : ∀ g : BTree.Node t,
+      BTree.useEntry t (.split v) g * p g =
+        (if g = Sum.inr v then (1 : ℝ) else 0) * p g := by
+    intro g
+    simp only [BTree.useEntry]
+  simp_rw [hsub]
+  rw [Finset.sum_sub_distrib]
+  simp_rw [hmake, huse]
+  rw [Finset.sum_add_distrib]
+  rw [sum_ite_mul_one, sum_ite_mul_one, sum_ite_mul_one]
 
 private lemma treeModel_col_technique (t : BTree) (x : BTree.Leaf t) (p : BTree.Node t → ℝ) :
     (∑ g : BTree.Node t,
@@ -361,12 +379,11 @@ private lemma treeModel_col_technique (t : BTree) (x : BTree.Leaf t) (p : BTree.
   classical
   have h : ∀ g : BTree.Node t,
       (BTree.makeEntry t (.technique x) g - BTree.useEntry t (.technique x) g) * p g =
-        (if g = Sum.inl x then p g else 0) := by
+        (if g = Sum.inl x then (1 : ℝ) else 0) * p g := by
     intro g
-    by_cases hg : g = Sum.inl x <;>
-      simp [BTree.makeEntry, BTree.useEntry, hg]
+    simp [BTree.makeEntry, BTree.useEntry]
   simp_rw [h]
-  rw [Finset.sum_ite_eq']
+  exact sum_ite_mul_one _ p
 
 private lemma treeModel_mulVec_apply (t : BTree) (k : ℕ) (p : BTree.Node t → ℝ)
     (a : BTree.Activity t) :
@@ -376,9 +393,25 @@ private lemma treeModel_mulVec_apply (t : BTree) (k : ℕ) (p : BTree.Node t →
       ∑ g : BTree.Node t,
         (BTree.makeEntry t a g - BTree.useEntry t a g) * p g := by
   classical
-  rw [Matrix.mulVec_apply_eq_sum]
-  simp only [Matrix.transpose_apply, treeModel, ProductionModel.M, Matrix.sub_apply]
-  simp only [Equiv.symm_apply_apply]
+  have hm : ∀ i : Fin (BTree.nodeCount t),
+      (treeModel t k).M i (BTree.activityEquiv t a) =
+        BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) -
+          BTree.useEntry t a ((BTree.nodeEquiv t).symm i) := by
+    intro i
+    have hM : (treeModel t k).M i (BTree.activityEquiv t a) =
+        (treeModel t k).B i (BTree.activityEquiv t a) -
+          (treeModel t k).A i (BTree.activityEquiv t a) := by
+      simp only [ProductionModel.M, Matrix.sub_apply]
+    rw [hM]
+    have hB : (treeModel t k).B i (BTree.activityEquiv t a) =
+        BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) := by
+      simp only [treeModel, Equiv.symm_apply_apply]
+    have hA : (treeModel t k).A i (BTree.activityEquiv t a) =
+        BTree.useEntry t a ((BTree.nodeEquiv t).symm i) := by
+      simp only [treeModel, Equiv.symm_apply_apply]
+    rw [hB, hA]
+  rw [Matrix.mulVec_apply_eq_sum, Matrix.transpose_apply]
+  simp_rw [hm]
   rw [← Equiv.sum_comp (BTree.nodeEquiv t)
     (fun i : Fin (BTree.nodeCount t) =>
       (BTree.makeEntry t a ((BTree.nodeEquiv t).symm i) -
@@ -398,6 +431,7 @@ theorem treeModel_admissible_iff (t : BTree) (k : ℕ) (p : BTree.Node t → ℝ
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro g
       have h := h0 (BTree.nodeEquiv t g)
+      dsimp only at h
       rwa [Equiv.symm_apply_apply] at h
     · have h := hle (BTree.activityEquiv t .root)
       rw [treeModel_mulVec_apply t k p .root, treeModel_col_root] at h
@@ -438,10 +472,6 @@ theorem treeModel_admissible_iff (t : BTree) (k : ℕ) (p : BTree.Node t → ℝ
 theorem BTree.sum_leaves_le_root (t : BTree) (p : BTree.Node t → ℝ) (hsplit : ∀ v : BTree.Internal t, p (BTree.Internal.leftChild t v) + p (BTree.Internal.rightChild t v) ≤ p (Sum.inr v)) : (∑ x : BTree.Leaf t, p (Sum.inl x)) ≤ p (BTree.rootNode t) := by
   induction t with
   | leaf =>
-      have hq : (fun x : BTree.Leaf .leaf => p (Sum.inl x)) = fun _ => p (Sum.inl .here) := by
-        funext x
-        cases x
-        rfl
       rw [sum_leaf_eq_leafPriceSum]
       simp [BTree.leafPriceSum, BTree.rootNode]
   | node l r ihl ihr =>
@@ -468,9 +498,10 @@ theorem BTree.sum_leaves_le_root (t : BTree) (p : BTree.Node t → ℝ) (hsplit 
               = ∑ z : BTree.Leaf l ⊕ BTree.Leaf r,
                   p (Sum.inl (BTree.Leaf.nodeEquivSum.symm z)) :=
                 (Equiv.sum_comp BTree.Leaf.nodeEquivSum.symm _).symm
-          _ = (∑ x : BTree.Leaf l, p (Sum.inl (Sum.inl x))) +
-                (∑ y : BTree.Leaf r, p (Sum.inl (Sum.inr y))) := by
+          _ = (∑ x : BTree.Leaf l, p (Sum.inl (BTree.Leaf.left x))) +
+                (∑ y : BTree.Leaf r, p (Sum.inl (BTree.Leaf.right y))) := by
                 rw [Fintype.sum_sum_type]
+                simp [BTree.Leaf.nodeEquivSum]
           _ = (∑ x : BTree.Leaf l, pl (Sum.inl x)) +
                 (∑ y : BTree.Leaf r, pr (Sum.inl y)) := rfl
       calc
@@ -486,19 +517,24 @@ private lemma subtreePrice_rootNode (t : BTree) (q : BTree.Leaf t → ℝ) :
   cases t <;> rfl
 
 private lemma subtreePrice_leaf (t : BTree) (q : BTree.Leaf t → ℝ) (x : BTree.Leaf t) :
-    BTree.subtreePrice t q (Sum.inl x) = q x := rfl
+    BTree.subtreePrice t q (Sum.inl x) = q x := by
+  cases t <;> rfl
 
 private lemma subtreePrice_leftEmb {l r : BTree} (q : BTree.Leaf (.node l r) → ℝ)
     (g : BTree.Node l) :
     BTree.subtreePrice (.node l r) q (BTree.Node.leftEmb g) =
       BTree.subtreePrice l (fun x => q (.left x)) g := by
-  rcases g with x | v <;> rfl
+  rcases g with x | v
+  · simp only [BTree.Node.leftEmb, subtreePrice_leaf]
+  · simp [BTree.Node.leftEmb, BTree.subtreePrice]
 
 private lemma subtreePrice_rightEmb {l r : BTree} (q : BTree.Leaf (.node l r) → ℝ)
     (g : BTree.Node r) :
     BTree.subtreePrice (.node l r) q (BTree.Node.rightEmb g) =
       BTree.subtreePrice r (fun y => q (.right y)) g := by
-  rcases g with x | v <;> rfl
+  rcases g with x | v
+  · simp only [BTree.Node.rightEmb, subtreePrice_leaf]
+  · simp [BTree.Node.rightEmb, BTree.subtreePrice]
 
 private lemma leafPriceSum_nonneg : (t : BTree) → (q : BTree.Leaf t → ℝ) →
     (∀ x, 0 ≤ q x) → 0 ≤ BTree.leafPriceSum t q
@@ -622,7 +658,7 @@ theorem tree_projection_eq_cappedCube (t : BTree) {k : ℕ} (hk : 1 ≤ k) : lea
         BTree.subtreePrice t q ((BTree.nodeEquiv t).symm i), ?_, ?_⟩
     · exact (treeModel_admissible_iff t k (BTree.subtreePrice t q)).mpr hadm
     · intro i
-      have hleaf : BTree.leafEmbed t i =
+      have hleaf : leafEmbed t i =
           BTree.nodeEquiv t (Sum.inl ((BTree.leafEquiv t).symm i)) := rfl
       rw [hleaf, Equiv.symm_apply_apply, subtreePrice_leaf]
       simp [q]
