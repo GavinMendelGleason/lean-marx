@@ -9,6 +9,14 @@ import LeanMarx
 #print axioms LeanMarx.Production.sparse_bound_symm
 #print axioms LeanMarx.Production.economyTwoCost_eq_economyOneCost
 #print axioms LeanMarx.Production.sharp_example
+#print axioms LeanMarx.Production.BTree.counts
+#print axioms LeanMarx.Production.treeModel_admissible_iff
+#print axioms LeanMarx.Production.BTree.sum_leaves_le_root
+#print axioms LeanMarx.Production.BTree.subtreePrice_admissible
+#print axioms LeanMarx.Production.tree_projection_eq_cappedCube
+#print axioms LeanMarx.Production.treeModel_atMostTwoOutputs
+#print axioms LeanMarx.Production.balanced4_projection_eq_cappedCube
+#print axioms LeanMarx.Production.balanced4_witness
 #print axioms LeanMarx.Production.table_n3_k2
 #print axioms LeanMarx.Production.transport_spread_eq_distance
 #print axioms LeanMarx.Production.threeNodeCycle_witness
