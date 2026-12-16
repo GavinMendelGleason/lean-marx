@@ -10,6 +10,8 @@ import LeanMarx
 #print axioms LeanMarx.Production.economyTwoCost_eq_economyOneCost
 #print axioms LeanMarx.Production.sharp_example
 #print axioms LeanMarx.Production.table_n3_k2
+#print axioms LeanMarx.Production.transport_spread_eq_distance
+#print axioms LeanMarx.Production.threeNodeCycle_witness
 #print axioms LeanMarx.Production.conversionModel_P_eq_trianglePriceSet
 #print axioms LeanMarx.Production.priceSupport_square_eq_conversion
 #print axioms LeanMarx.Production.bundleSeminorm_attained
