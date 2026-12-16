@@ -1,0 +1,1103 @@
+{
+  "schema_version": 1,
+  "period": "month",
+  "reference_year": 2025,
+  "geography": "AT",
+  "grades": [
+    {
+      "id": "PL",
+      "label": "Wood pulp",
+      "prod_wd": "PL",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PL", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PL", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PL", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "PLO",
+      "label": "Other pulp",
+      "prod_wd": "PLO",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PLO", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PLO", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PLO", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "RCP",
+      "label": "Recovered paper",
+      "prod_wd": "RCP",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "RCP", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "RCP", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "RCP", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "PP_GR",
+      "label": "Graphic papers",
+      "prod_wd": "PP_GR",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_GR", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_GR", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_GR", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "PP_HS",
+      "label": "Household and sanitary paper",
+      "prod_wd": "PP_HS",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_HS", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_HS", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_HS", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "PP_PK",
+      "label": "Packaging paper and board",
+      "prod_wd": "PP_PK",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_PK", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_PK", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_PK", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "PP_O",
+      "label": "Other paper and board",
+      "prod_wd": "PP_O",
+      "flows": {
+        "production": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_O", "stk_flow": "PRD", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "imports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_O", "stk_flow": "IMP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        },
+        "exports": {
+          "unit": "t/year",
+          "source": {
+            "extract": "for_pp",
+            "dataset": "FOR_PP",
+            "filters": { "freq": "A", "unit": "THS_T", "prod_wd": "PP_O", "stk_flow": "EXP", "geo": "AT", "time": "2025" },
+            "source_unit": "THS_T",
+            "scale": 1000,
+            "month_divisor": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "printed_products",
+      "label": "Printed products",
+      "prod_wd": null,
+      "flows": null
+    }
+  ],
+  "activities": [
+    {
+      "id": "pulp_wood",
+      "label": "Wood pulp production",
+      "output_product": "PL",
+      "primary": true,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "pulp_other",
+      "label": "Other pulp production",
+      "output_product": "PLO",
+      "primary": true,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "recover_paper",
+      "label": "Recovered paper grading",
+      "output_product": "RCP",
+      "primary": true,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "paper_graphic",
+      "label": "Graphic paper making",
+      "output_product": "PP_GR",
+      "primary": false,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "paper_household",
+      "label": "Household and sanitary paper making",
+      "output_product": "PP_HS",
+      "primary": false,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "paper_packaging",
+      "label": "Packaging paper and board making",
+      "output_product": "PP_PK",
+      "primary": false,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "paper_other",
+      "label": "Other paper and board making",
+      "output_product": "PP_O",
+      "primary": false,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    },
+    {
+      "id": "printing",
+      "label": "Printing",
+      "output_product": "printed_products",
+      "primary": false,
+      "output_per_activity_unit": {
+        "unit": "t/t",
+        "scenario": {
+          "label": "activity_unit",
+          "range": { "low": 1, "base": 1, "high": 1 },
+          "rationale": "One activity unit yields one tonne of product output."
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "inventory_coverage_days": {
+      "PL": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "PLO": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "RCP": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "PP_GR": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "PP_HS": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "PP_PK": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      },
+      "PP_O": {
+        "unit": "days",
+        "scenario": {
+          "label": "inventory_coverage",
+          "range": { "low": 30, "base": 45, "high": 60 },
+          "rationale": "Operating stock covers 30 to 60 days of domestic monthly use; baseline 45 days."
+        }
+      }
+    },
+    "imports_arriving_share": {
+      "PL": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "PLO": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "RCP": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "PP_GR": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "PP_HS": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "PP_PK": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      },
+      "PP_O": {
+        "unit": "share",
+        "scenario": {
+          "label": "import_availability",
+          "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+          "rationale": "Monthly-average imports arriving within the month; 80% to 120% of the annual/12 uniform-flow proxy."
+        }
+      }
+    },
+    "export_commitment_share": {
+      "PL": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "PLO": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "RCP": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "PP_GR": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "PP_HS": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "PP_PK": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      },
+      "PP_O": {
+        "unit": "share",
+        "scenario": {
+          "label": "export_commitment",
+          "range": { "low": 0.7, "base": 1.0, "high": 1.0 },
+          "rationale": "Share of monthly-average exports committed within the month; baseline commits the full monthly flow."
+        }
+      }
+    },
+    "delivery_commitments_share": {
+      "PL": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "PLO": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "RCP": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "PP_GR": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "PP_HS": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "PP_PK": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      },
+      "PP_O": {
+        "unit": "share",
+        "scenario": {
+          "label": "delivery_commitments",
+          "range": { "low": 0.6, "base": 0.8, "high": 1.0 },
+          "rationale": "Share of monthly domestic use already committed to deliveries; 60% to 100% with baseline 80%."
+        }
+      }
+    },
+    "loss_waste_share": {
+      "paper_graphic": {
+        "unit": "share",
+        "scenario": {
+          "label": "conversion_loss",
+          "range": { "low": 0.02, "base": 0.04, "high": 0.08 },
+          "rationale": "Graphic paper trim and conversion loss is between 2% and 8% of output; baseline 4%."
+        }
+      },
+      "paper_household": {
+        "unit": "share",
+        "scenario": {
+          "label": "conversion_loss",
+          "range": { "low": 0.02, "base": 0.03, "high": 0.08 },
+          "rationale": "Household paper trim and conversion loss is between 2% and 8% of output; baseline 3%."
+        }
+      },
+      "paper_packaging": {
+        "unit": "share",
+        "scenario": {
+          "label": "conversion_loss",
+          "range": { "low": 0.02, "base": 0.05, "high": 0.08 },
+          "rationale": "Packaging paper trim and conversion loss is between 2% and 8% of output; baseline 5%."
+        }
+      },
+      "paper_other": {
+        "unit": "share",
+        "scenario": {
+          "label": "conversion_loss",
+          "range": { "low": 0.02, "base": 0.04, "high": 0.08 },
+          "rationale": "Other paper and board trim and conversion loss is between 2% and 8% of output; baseline 4%."
+        }
+      }
+    },
+    "recipe_shares": {
+      "paper_graphic": {
+        "PL": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.2, "base": 0.25, "high": 0.3 },
+            "rationale": "Graphic paper wood-pulp share is 20% to 30%; baseline 25%, with baseline recipe shares summing to one."
+          }
+        },
+        "PLO": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.08, "base": 0.1, "high": 0.12 },
+            "rationale": "Graphic paper other-pulp share is 8% to 12%; baseline 10%, with baseline recipe shares summing to one."
+          }
+        },
+        "RCP": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.6, "base": 0.65, "high": 0.7 },
+            "rationale": "Graphic paper recovered-paper share is 60% to 70%; baseline 65%, with baseline recipe shares summing to one."
+          }
+        }
+      },
+      "paper_household": {
+        "PL": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.35, "base": 0.4, "high": 0.45 },
+            "rationale": "Household paper wood-pulp share is 35% to 45%; baseline 40%, with baseline recipe shares summing to one."
+          }
+        },
+        "PLO": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.3, "base": 0.35, "high": 0.4 },
+            "rationale": "Household paper other-pulp share is 30% to 40%; baseline 35%, with baseline recipe shares summing to one."
+          }
+        },
+        "RCP": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.2, "base": 0.25, "high": 0.3 },
+            "rationale": "Household paper recovered-paper share is 20% to 30%; baseline 25%, with baseline recipe shares summing to one."
+          }
+        }
+      },
+      "paper_packaging": {
+        "PL": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.02, "base": 0.05, "high": 0.08 },
+            "rationale": "Packaging paper wood-pulp share is 2% to 8%; baseline 5%, with baseline recipe shares summing to one."
+          }
+        },
+        "PLO": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.03, "base": 0.05, "high": 0.07 },
+            "rationale": "Packaging paper other-pulp share is 3% to 7%; baseline 5%, with baseline recipe shares summing to one."
+          }
+        },
+        "RCP": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.85, "base": 0.9, "high": 0.95 },
+            "rationale": "Packaging paper recovered-paper share is 85% to 95%; baseline 90%, with baseline recipe shares summing to one."
+          }
+        }
+      },
+      "paper_other": {
+        "PL": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.15, "base": 0.2, "high": 0.25 },
+            "rationale": "Other paper wood-pulp share is 15% to 25%; baseline 20%, with baseline recipe shares summing to one."
+          }
+        },
+        "PLO": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.15, "base": 0.2, "high": 0.25 },
+            "rationale": "Other paper other-pulp share is 15% to 25%; baseline 20%, with baseline recipe shares summing to one."
+          }
+        },
+        "RCP": {
+          "unit": "share",
+          "scenario": {
+            "label": "fibre_recipe",
+            "range": { "low": 0.5, "base": 0.6, "high": 0.7 },
+            "rationale": "Other paper recovered-paper share is 50% to 70%; baseline 60%, with baseline recipe shares summing to one."
+          }
+        }
+      }
+    },
+    "printing_paper_input": {
+      "unit": "t/t",
+      "scenario": {
+        "label": "printing_input",
+        "range": { "low": 1.02, "base": 1.05, "high": 1.1 },
+        "rationale": "Tonnes of graphic paper consumed per tonne of printed products including 2% to 10% spoilage; baseline 1.05."
+      }
+    },
+    "printing_baseline_output": {
+      "unit": "t/month",
+      "scenario": {
+        "label": "printing_output",
+        "range": { "low": 15000, "base": 20000, "high": 25000 },
+        "rationale": "Printed-products output and final demand in the baseline month is 15 to 25 thousand tonnes; central estimate 20 thousand tonnes."
+      }
+    },
+    "energy_allocation_shares": {
+      "pulp_wood": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.1, "base": 0.12, "high": 0.14 },
+            "rationale": "Wood-pulp share of sector final energy is 10% to 14%; baseline 12%, with baseline activity shares summing to one."
+        }
+      },
+      "pulp_other": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.06, "base": 0.08, "high": 0.1 },
+            "rationale": "Other-pulp share of sector final energy is 6% to 10%; baseline 8%, with baseline activity shares summing to one."
+        }
+      },
+      "recover_paper": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.03, "base": 0.05, "high": 0.07 },
+            "rationale": "Recovered-paper share of sector final energy is 3% to 7%; baseline 5%, with baseline activity shares summing to one."
+        }
+      },
+      "paper_graphic": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.12, "base": 0.14, "high": 0.16 },
+            "rationale": "Graphic-paper share of sector final energy is 12% to 16%; baseline 14%, with baseline activity shares summing to one."
+        }
+      },
+      "paper_household": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.03, "base": 0.05, "high": 0.07 },
+            "rationale": "Household-paper share of sector final energy is 3% to 7%; baseline 5%, with baseline activity shares summing to one."
+        }
+      },
+      "paper_packaging": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.28, "base": 0.3, "high": 0.32 },
+            "rationale": "Packaging-paper share of sector final energy is 28% to 32%; baseline 30%, with baseline activity shares summing to one."
+        }
+      },
+      "paper_other": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.02, "base": 0.04, "high": 0.06 },
+            "rationale": "Other-paper share of sector final energy is 2% to 6%; baseline 4%, with baseline activity shares summing to one."
+        }
+      },
+      "printing": {
+        "unit": "share",
+        "scenario": {
+          "label": "energy_allocation",
+            "range": { "low": 0.2, "base": 0.22, "high": 0.24 },
+            "rationale": "Printing share of sector final energy is 20% to 24%; baseline 22%, with baseline activity shares summing to one."
+        }
+      }
+    },
+    "energy_total": {
+      "unit": "TJ/year",
+      "source": {
+        "extract": "nrg_bal_c",
+        "dataset": "NRG_BAL_C",
+        "filters": { "freq": "A", "nrg_bal": "FC_IND_PPP_E", "siec": "TOTAL", "unit": "TJ", "geo": "AT", "time": "2025" },
+        "source_unit": "TJ",
+        "scale": 1,
+        "month_divisor": 1
+      }
+    },
+    "capacity": {
+      "pulp_wood": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 150000, "base": 180000, "high": 220000 },
+          "rationale": "Wood-pulp capacity is 150 to 220 thousand tonnes per month; baseline 180 thousand tonnes is above current output."
+        }
+      },
+      "pulp_other": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 90000, "base": 110000, "high": 130000 },
+          "rationale": "Other-pulp capacity is 90 to 130 thousand tonnes per month; baseline 110 thousand tonnes is above current output."
+        }
+      },
+      "recover_paper": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 160000, "base": 200000, "high": 240000 },
+          "rationale": "Recovered-paper capacity is 160 to 240 thousand tonnes per month; baseline 200 thousand tonnes is above current output."
+        }
+      },
+      "paper_graphic": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 90000, "base": 110000, "high": 135000 },
+          "rationale": "Graphic-paper capacity is 90 to 135 thousand tonnes per month; baseline 110 thousand tonnes is above current output."
+        }
+      },
+      "paper_household": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 9000, "base": 12000, "high": 15000 },
+          "rationale": "Household-paper capacity is 9 to 15 thousand tonnes per month; baseline 12 thousand tonnes is above current output."
+        }
+      },
+      "paper_packaging": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 200000, "base": 250000, "high": 300000 },
+          "rationale": "Packaging-paper capacity is 200 to 300 thousand tonnes per month; baseline 250 thousand tonnes is above current output."
+        }
+      },
+      "paper_other": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 10000, "base": 14000, "high": 17000 },
+          "rationale": "Other-paper capacity is 10 to 17 thousand tonnes per month; baseline 14 thousand tonnes is above current output."
+        }
+      },
+      "printing": {
+        "unit": "t/month",
+        "scenario": {
+          "label": "capacity",
+          "range": { "low": 18000, "base": 25000, "high": 30000 },
+          "rationale": "Printing capacity is 18 to 30 thousand tonnes per month; baseline 25 thousand tonnes is above current output."
+        }
+      }
+    },
+    "energy_available_share": {
+      "unit": "share",
+      "scenario": {
+        "label": "energy_availability",
+        "range": { "low": 0.8, "base": 1.0, "high": 1.2 },
+        "rationale": "Monthly sector energy available relative to the annual/12 average; 20% cut to 20% surplus, with 5%, 10% and 20% cuts as fixed factors inside the range."
+      }
+    },
+    "substitution": [
+      {
+        "id": "graphic_rcp_to_pl",
+        "activity": "paper_graphic",
+        "from_input": "RCP",
+        "to_input": "PL",
+        "label": "substitution",
+        "share_of_fibre": {
+          "unit": "share",
+          "derived_from": [
+            "parameters.recipe_shares.paper_graphic.RCP",
+            "parameters.recipe_shares.paper_graphic.PL"
+          ],
+          "scenario": {
+            "label": "substitution",
+            "range": { "low": 0.0, "base": 0.0, "high": 0.1 },
+            "rationale": "Up to 10% of graphic-paper fibre can shift from recovered paper to wood pulp; baseline no shift."
+          }
+        }
+      },
+      {
+        "id": "packaging_rcp_to_pl",
+        "activity": "paper_packaging",
+        "from_input": "RCP",
+        "to_input": "PL",
+        "label": "substitution",
+        "share_of_fibre": {
+          "unit": "share",
+          "derived_from": [
+            "parameters.recipe_shares.paper_packaging.RCP",
+            "parameters.recipe_shares.paper_packaging.PL"
+          ],
+          "scenario": {
+            "label": "substitution",
+            "range": { "low": 0.0, "base": 0.0, "high": 0.08 },
+            "rationale": "Up to 8% of packaging-paper fibre can shift from recovered paper to wood pulp; baseline no shift."
+          }
+        }
+      }
+    ]
+  },
+  "scenario_labels": {
+    "activity_unit": {
+      "unit": "t/t",
+      "rationale": "Activity level is measured in tonnes of product output; one activity unit yields one tonne of product.",
+      "adjusts_sourced_quantity": false
+    },
+    "inventory_coverage": {
+      "unit": "days",
+      "rationale": "Days of domestic monthly use held as usable stock; annual flows are divided by twelve as a monthly proxy and stock drawdown is a scenario range.",
+      "adjusts_sourced_quantity": true
+    },
+    "import_availability": {
+      "unit": "share",
+      "rationale": "Share of monthly-average imports physically arriving within the month; annual trade is divided by twelve as a uniform-flow proxy.",
+      "adjusts_sourced_quantity": true
+    },
+    "export_commitment": {
+      "unit": "share",
+      "rationale": "Share of monthly-average exports contractually committed during the month.",
+      "adjusts_sourced_quantity": true
+    },
+    "delivery_commitments": {
+      "unit": "share",
+      "rationale": "Share of monthly domestic use already committed to deliveries within the month.",
+      "adjusts_sourced_quantity": true
+    },
+    "conversion_loss": {
+      "unit": "share",
+      "rationale": "Material loss and trim waste per tonne of paper or board output.",
+      "adjusts_sourced_quantity": true
+    },
+    "fibre_recipe": {
+      "unit": "share",
+      "rationale": "Input shares of wood pulp, other pulp and recovered paper per tonne of paper or board before loss.",
+      "adjusts_sourced_quantity": true
+    },
+    "printing_input": {
+      "unit": "t/t",
+      "rationale": "Tonnes of graphic paper consumed per tonne of printed products including spoilage.",
+      "adjusts_sourced_quantity": true
+    },
+    "printing_output": {
+      "unit": "t/month",
+      "rationale": "Printed-products output and final demand in the baseline month; no Eurostat supply row exists for printed products.",
+      "adjusts_sourced_quantity": true
+    },
+    "energy_allocation": {
+      "unit": "share",
+      "rationale": "Share of sector final energy allocated to each activity; shares sum to one and scale the sourced sector total.",
+      "adjusts_sourced_quantity": true
+    },
+    "capacity": {
+      "unit": "t/month",
+      "rationale": "Installed activity capacity in tonnes per month; baselines are at least current monthly output.",
+      "adjusts_sourced_quantity": true
+    },
+    "energy_availability": {
+      "unit": "share",
+      "rationale": "Monthly sector energy available relative to the annual/12 average; fixed factors for 5%, 10% and 20% cuts lie within the range.",
+      "adjusts_sourced_quantity": true
+    },
+    "substitution": {
+      "unit": "share",
+      "rationale": "Share of an activity's fibre input shifted from one fibre grade to another, bounded by recipe availability.",
+      "adjusts_sourced_quantity": true
+    }
+  },
+  "scenarios": {
+    "baseline": {
+      "activity_unit": "base",
+      "inventory_coverage": "base",
+      "import_availability": "base",
+      "export_commitment": "base",
+      "delivery_commitments": "base",
+      "conversion_loss": "base",
+      "fibre_recipe": "base",
+      "printing_input": "base",
+      "printing_output": "base",
+      "energy_allocation": "base",
+      "capacity": "base",
+      "energy_availability": "base",
+      "substitution": "base"
+    },
+    "inventory_low": {
+      "inventory_coverage": "low"
+    },
+    "inventory_high": {
+      "inventory_coverage": "high"
+    },
+    "imports_low": {
+      "import_availability": "low"
+    },
+    "imports_high": {
+      "import_availability": "high"
+    },
+    "delivery_high": {
+      "delivery_commitments": "high"
+    },
+    "capacity_low": {
+      "capacity": "low"
+    },
+    "energy_cut_5": {
+      "energy_availability": 0.95
+    },
+    "energy_cut_10": {
+      "energy_availability": 0.9
+    },
+    "energy_cut_20": {
+      "energy_availability": 0.8
+    },
+    "substitution_high": {
+      "substitution": "high"
+    }
+  }
+}
