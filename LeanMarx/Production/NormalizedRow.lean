@@ -40,10 +40,10 @@ theorem normalizedRow_matrix {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Concrete non-trivial 3×3 instance: `A` is strictly lower triangular with
 rational entries, `L = 1 + A + A²` is its inverse, `e = 1`, and `h = (1/2, 0)`. -/
-def exampleA : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def exampleA : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 0, 0; 1 / 2, 0, 0; 1 / 4, 1 / 2, 0]
 
-def exampleL : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def exampleL : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1, 0, 0; 1 / 2, 1, 0; 1 / 2, 1 / 2, 1]
 
 def exampleE : Fin 3 := 1
