@@ -99,7 +99,7 @@ In Economy I cost is the sum of all quantities. In Economy II it is the sum of t
 
 Every pair of goods has the same projected feasible price set in these two economies. A test involving all three exposes the economy of scope.
 
-**Status.** The proof above is a working mathematical argument. Its ingredients are standard fractional covering and the support function of a capped cube. Investigate prior art before making a novelty claim. The Lean proof and the general research questions below remain project work.
+**Status.** The proof above is a working mathematical argument. Its ingredients are standard fractional covering and the support function of a capped cube. Investigate prior art before making a novelty claim. The Lean proofs of the bound and of sharpness are in `LeanMarx/Production/SparseBound.lean` and `LeanMarx/Production/SharpExample.lean`; the general research questions below remain project work.
 
 ## 3. Reproduce the first experiment
 

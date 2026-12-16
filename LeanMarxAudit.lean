@@ -2,6 +2,14 @@ import LeanMarx
 
 /-! Axiom audit for the main results. Run `lake env lean LeanMarxAudit.lean`. -/
 
+#print axioms LeanMarx.Leontief.leontief_greatest_price
+#print axioms LeanMarx.Leontief.leontiefCost_eq_dot
+#print axioms LeanMarx.Leontief.one_valuation_diagnostic
+#print axioms LeanMarx.Production.sparse_bound
+#print axioms LeanMarx.Production.sparse_bound_symm
+#print axioms LeanMarx.Production.economyTwoCost_eq_economyOneCost
+#print axioms LeanMarx.Production.sharp_example
+#print axioms LeanMarx.Production.table_n3_k2
 #print axioms LeanMarx.exists_labourValue
 #print axioms LeanMarx.unique_labourValue
 #print axioms LeanMarx.ProductionTable.existsUnique_labourValue
