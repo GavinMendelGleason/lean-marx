@@ -175,8 +175,8 @@ from experiments.austria_stress.common import (
 ```
 
 - `load_product_table(path) -> ProductTable` — reads one stored Statistics
-  Austria xlsx workbook (table 32 or table 34 layout) from an explicit local
-  path, validates 74 unique product codes and a finite numeric 74×74 matrix.
+  Austria xlsx workbook (table 32 or table 34 layout: header row 6, columns
+  3..76, 74 products) from an explicit local path.
   `ProductTable.product_codes` is a tuple of 74 codes in table order with
   surrounding whitespace stripped; `ProductTable.coefficients` is a float64
   array of shape `(74, 74)` where `[i, j]` is domestic product `i` input per
@@ -184,9 +184,9 @@ from experiments.austria_stress.common import (
 - `MANUFACTURING_DIVISIONS` — tuple of the 21 division codes in fixed order:
   C10, C13, C14, C15, C16, C17, C18, C20 through C33.
 - `manufacturing_crosswalk(product_codes) -> dict[str, int]` — maps each of the
-  21 divisions to its 0-based product index, accepting two-digit (`"10"`) or
-  `C`-prefixed codes; raises `ValueError` on a missing or duplicate match.
-  Excluded divisions are absent while all products remain in the table.
+  21 divisions to its 0-based product index in the loaded two-digit product
+  labels (for example `"10"`); raises `ValueError` on a missing or duplicate
+  match. Excluded divisions are absent while all products remain in the table.
 - `read_eurostat_extract(path) -> EurostatExtract` — parses one stored Eurostat
   JSON-stat 2.0 response from an explicit local path using the standard library.
   `EurostatExtract.dimensions` lists dimension names in `id` order;

@@ -40,7 +40,7 @@ def manufacturing_crosswalk(
     """Map each manufacturing division to its index in ``product_codes``.
 
     A division such as ``C10`` corresponds to the two-digit product code
-    ``10``; both ``10`` and ``C10`` forms are accepted in ``product_codes``.
+    ``10`` in ``product_codes``.
     Raises ``ValueError`` when a matching product is missing or duplicated.
     """
 
@@ -51,7 +51,7 @@ def manufacturing_crosswalk(
         matches = [
             index
             for index, code in enumerate(codes)
-            if code == two_digit or code == division
+            if code == two_digit
         ]
         if not matches:
             raise ValueError(
