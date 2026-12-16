@@ -74,6 +74,11 @@ its import and its `#print axioms` lines; merges are textual glue.
       "interface": "OBSK",
       "commit": "da6b89bb2a5136fc42fcf5ba598675b056f8af1d",
       "reason": "G1 merged via PR #9 (requires convex P)"
+    },
+    {
+      "interface": "SPARSEK",
+      "commit": "59758df66f8e40b3a6069a785072d1e7964fa5d6",
+      "reason": "G3A merged via PR #13 (requires convex P)"
     }
   ],
   "items": [
