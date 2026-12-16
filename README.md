@@ -21,7 +21,11 @@ The toolchain comes from Nix; Mathlib is pinned by revision in
 ```bash
 nix develop -c lake exe cache get   # prebuilt Mathlib oleans
 nix develop -c lake build
+nix develop -i -k HOME -c python experiments/sparse_demand/driver.py --check
 ```
+
+The dev shell also provides Python 3 with NumPy and SciPy for the LP
+experiment in `experiments/sparse_demand/` (see its `README.md`).
 
 `nix develop` supplies `elan` and the build tools from nixpkgs, pinned by
 `flake.lock`; `lean-toolchain` selects the official Lean 4.35.0 release, which
@@ -962,6 +966,26 @@ S = L (1 − v·b).
 when the wage is below the value of labour power. It is a claim on the
 surplus product, not a price residual.
 
+## Production geometry: what sparse orders reveal
+
+`LeanMarx/Production/` follows `docs/production-geometry-research-handoff.md`
+sections 1–2. Cost functions `C, D` on demands are nonnegative, monotone,
+subadditive and positively homogeneous (`CostFunction`). If they agree on every
+nonnegative demand that involves at most `k` goods, then for every nonnegative
+demand `d`
+
+```
+k · C(d) ≤ n · D(d)   and   k · D(d) ≤ n · C(d)      (sparse_bound, sparse_bound_symm)
+```
+
+The factor is sharp: separate production of each good (cost = sum of quantities)
+and the same economy plus one joint activity making every good for `k` labour
+(cost = support function of the capped cube) agree on all such sparse demands
+but cost `n` and `k` on the all-ones demand (`sharp_example`). The Leontief
+baseline (`LeanMarx.Leontief`) proves that `(I − Aᵀ)⁻¹ℓ` is the greatest feasible
+price and that one labour valuation suffices exactly when
+`C(1) = Σ C(eᵢ)` (`one_valuation_diagnostic`). Notation: `docs/production/notation.md`.
+
 ## Layout
 
 ```
@@ -982,6 +1006,12 @@ LeanMarx/WealthPump.lean     entry decomposition, active sector, throughput
 LeanMarx/SocialMetabolism.lean  labour values, price gaps, rent, supply/demand
 LeanMarx/Demand.lean         income, subsistence floors, Stone–Geary demand, saving
 LeanMarx/RentTheory.lean     rent measurement, monopoly pricing, determined μ
+LeanMarx/Production/Basic.lean        production model (A, B, M = B − A), cost functions
+LeanMarx/Production/Leontief.lean     greatest Leontief price, one-valuation diagnostic
+LeanMarx/Production/SparseBound.lean  costs from sparse orders: k·C(d) ≤ n·D(d)
+LeanMarx/Production/SharpExample.lean capped-cube economy attains the n/k factor
+docs/production/notation.md           production-geometry notation and models
+experiments/sparse_demand/            LP primal/dual certificate driver and tests
 LeanMarx.lean                library root with overview
 LeanMarxDemo.lean            worked tables (single product, joint production)
 LeanMarxAudit.lean           #print axioms audit

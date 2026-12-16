@@ -16,7 +16,10 @@
           # named by `lean-toolchain`.  Using the official release (rather than
           # nixpkgs' own Lean build) matters: oleans are tied to the compiler
           # build, so a differently linked Lean cannot load the Mathlib cache.
-          packages = with pkgs; [ elan git cacert curl gmp zlib ];
+          packages = with pkgs; [
+            elan git cacert curl gmp zlib
+            (python3.withPackages (ps: [ ps.numpy ps.scipy ]))
+          ];
           shellHook = ''
             echo "lean-marx — $(lean --version 2>/dev/null | head -1)"
             echo "  lake exe cache get   fetch prebuilt Mathlib oleans"
