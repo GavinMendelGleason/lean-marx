@@ -61,8 +61,10 @@ theorem conversionModel_P_eq_trianglePriceSet : conversionModel.P = trianglePric
     have hle0 := hle 0
     have hle1 := hle 1
     have hle2 := hle 2
-    simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-      Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two] at hle0 hle1 hle2
+    unfold ProductionModel.M at hle0 hle1 hle2
+    simp only [Matrix.transpose_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, Matrix.sub_apply] at hle0 hle1 hle2
+    simp [conversionModel] at hle0 hle1 hle2
     rw [trianglePriceSet]
     exact ⟨hp0, by linarith, by linarith⟩
   · intro hp
@@ -72,14 +74,20 @@ theorem conversionModel_P_eq_trianglePriceSet : conversionModel.P = trianglePric
     refine ⟨hp0, ?_⟩
     intro j
     fin_cases j
-    · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
+    · unfold ProductionModel.M
+      simp only [Matrix.transpose_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_two, Matrix.sub_apply]
+      simp [conversionModel]
       linarith
-    · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
+    · unfold ProductionModel.M
+      simp only [Matrix.transpose_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_two, Matrix.sub_apply]
+      simp [conversionModel]
       linarith
-    · simp [conversionModel, ProductionModel.M, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Pi.sub_apply, Fin.sum_univ_two]
+    · unfold ProductionModel.M
+      simp only [Matrix.transpose_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_two, Matrix.sub_apply]
+      simp [conversionModel]
       linarith
 
 theorem priceSupport_square_eq_conversion (d : Fin 2 → ℝ) (hd : 0 ≤ d) : priceSupport squarePriceSet d = priceSupport conversionModel.P d := by
