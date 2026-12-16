@@ -4,7 +4,7 @@ Offline, deterministic evaluation of the three nested price models frozen in
 [`../panel/DESIGN.md`](../panel/DESIGN.md). The scorecard reads the stored
 22-division × 120-month Austrian producer-price panel and the 2019 Statistics
 Austria table-32 supplier weights through `../panel/panel.py` and
-`../austria_stress/common`. It fits the models on the initial and fresh fit
+`../../common/`. It fits the models on the initial and fresh fit
 windows, scores the 2022–23 episode and the fresh evaluation window, reports
 paired errors, sensitivity checks, named paper and metals terms, the
 within-customer shuffle, and the decision verdict.
@@ -672,7 +672,8 @@ and `results/scorecard.json`.
 
 Run from the repository root. The commands use the dev-shell Python with a
 clean environment (`nix develop -i -k HOME -c python ...`); inputs are the
-tracked files under `../panel/` and `../common/`.
+tracked files under `../panel/`, `../../common/`, and
+`../../pilot/extracts/statistik_austria/E_tab32.xlsx`.
 
 Regenerate all 14 stored result files deterministically:
 
