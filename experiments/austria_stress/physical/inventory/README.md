@@ -18,6 +18,7 @@ Directory layout:
 | `inventory.py` | Offline loader, `PhysicalSystem` builder and balance report |
 | `tests/test_inventory.py` | Manifest, schema, provenance, unit, extract recomputation and API checks |
 | `tests/test_balances.py` | Sourced, grade, energy, activity, monthly and scenario balance checks |
+| `tests/test_monthly_interface_contract.py` | Derived monthly quantities, loaded manifest context and grade nonnegativity checks |
 
 ## Sources
 
@@ -252,8 +253,8 @@ dimensionless.
 
 The loader's `check_balances` returns rows with fields `id`, `description`,
 `lhs`, `rhs`, `residual`, `tolerance` and `passed` for equations 1–6 plus
-shape, dtype, finiteness, resource-name, capacity-identity and output-coefficient
-invariants.
+bounds, shape, dtype, finiteness, resource-name, capacity-identity and
+output-coefficient invariants.
 
 ## Scenarios
 
@@ -290,8 +291,16 @@ modules and NumPy; it performs no network access and has no currency handling.
   against `data/manifest.json`, parses the extract and inventory, validates the
   inventory structurally against `schema/inventory.schema.json`, validates
   provenance, scenario labels, ranges, recipe/energy base sums, substitution
-  bounds and scenario selections, and returns the inventory mapping. A path to
-  a copied `data/inventory.json` uses a sibling `manifest.json` when present.
+  bounds and scenario selections, and returns a dict-compatible inventory
+  mapping equal to the raw JSON. A path to a copied `data/inventory.json` uses
+  a sibling `manifest.json` when present, and the validated manifest context
+  (manifest entries, resolved extract paths and parsed extracts) is bound to
+  the returned mapping as a private attribute. `select_scenario`,
+  `build_system`, `check_balances` and internal validation reuse that bound
+  context, so a custom data directory continues to resolve its own manifest
+  metadata and extracts after loading, including after `copy.deepcopy`. Plain
+  dictionaries without a bound context fall back to the repository
+  `MANIFEST_PATH`.
 - `scenario_names(inventory) -> list[str]`: ordered scenario names, including
   `"baseline"` first.
 - `select_scenario(inventory, name="baseline") -> dict`: resolves every
@@ -299,13 +308,21 @@ modules and NumPy; it performs no network access and has no currency handling.
   `grades.PL.flows.production`, `activities.printing.output_per_activity_unit`,
   `parameters.inventory_coverage_days.PL`,
   `parameters.recipe_shares.paper_graphic.RCP`,
-  `parameters.substitution.graphic_rcp_to_pl.share_of_fibre`, and derived
-  `energy_intensity.<activity>`. Each value is
+  `parameters.substitution.graphic_rcp_to_pl.share_of_fibre`, derived
+  `energy_intensity.<activity>`, and for every sourced grade the derived
+  monthly entries `monthly.<grade>.production`, `monthly.<grade>.imports`,
+  `monthly.<grade>.exports`, `monthly.<grade>.domestic_use`,
+  `monthly.<grade>.inventory_drawdown`,
+  `monthly.<grade>.imports_arriving`, `monthly.<grade>.exports_committed`,
+  `monthly.<grade>.delivery_commitments` and
+  `monthly.<grade>.usable_supply`. Each value is
   `{"value": float, "unit": str, "provenance": dict}`. Source provenance
   records extract, dataset, filters, source unit/scale/divisor, citation, URL,
   fetch date and SHA-256; scenario provenance records label, selection, range
   and rationale; derived intensity provenance records type `derived`, label
-  `energy_allocation` and derived-from paths.
+  `energy_allocation` and derived-from paths; each derived monthly entry
+  records type `derived`, unit `t/month`, a rationale and `derived_from`
+  naming the exact resolved keys it uses.
 - `build_system(inventory, scenario="baseline") -> PhysicalSystem`: returns a
   dataclass with fields in this order:
   - `scenario: str`, `period: str` (`"month"`),
@@ -331,14 +348,71 @@ modules and NumPy; it performs no network access and has no currency handling.
     `PP_O`; `D_PP_GR/12 - printing_paper_input * printing_baseline_output` for
     `PP_GR`; and `printing_baseline_output` for `printed_products`.
 - `check_balances(inventory=None, scenario="baseline") -> list[dict]`: executes
-  equations 1–6 and shape/unit invariants and returns the balance rows. With
-  `inventory=None` it loads the default inventory.
+  equations 1–6 and shape/unit invariants and returns the balance rows, using
+  the inventory's bound manifest context when present. With `inventory=None` it
+  loads the default inventory. Grade domestic-use nonnegativity is reported as
+  `grade_domestic_nonnegative.<grade>` with `lhs = P + I - E`, `rhs = 0` and
+  inequality semantics (passing when `lhs >= -tolerance`); no self-cancelling
+  grade equality row is emitted. Printed products are reported through two
+  distinct-operand interface rows: `printed_interface.final_demand` compares
+  `system.f[printed_products]` with the scenario
+  `printing_baseline_output` parameter, and
+  `printed_interface.usable_supply` compares
+  `system.u[printed_products]` with zero.
 - `MissingCellError`: raised when a requested JSON-stat cell is absent from a
   stored extract.
 
 The capacity linear programme can consume the returned system as
 `max_{x >= 0, lambda >= 0} lambda` subject to `M x + u >= lambda f` and
 `R x <= b`.
+
+## Physical interface and data-path map
+
+Every requested outcome quantity resolves either directly from a stored
+`data/inventory.json` row (sourced, or a registered scenario range) or from a
+derived key emitted by `select_scenario`. The table maps each quantity to its
+inventory path or `select_scenario` key, unit, provenance, and the `M, u, R,
+b, f` arrays it feeds.
+
+| Outcome quantity | `data/inventory.json` path | `select_scenario` key | Unit | Provenance |
+|---|---|---|---|---|
+| Supply by grade: production, imports, exports | `grades.<g>.flows.{production,imports,exports}` for the seven sourced grades | `grades.<g>.flows.{production,imports,exports}` | `t/year` | `source` (`FOR_PP`, `THS_T -> t`, SHA-256 in manifest) |
+| Monthly grade production, imports, exports | derived from the sourced flow rows | `monthly.<g>.production`, `monthly.<g>.imports`, `monthly.<g>.exports` | `t/month` | `derived`, `derived_from` the matched sourced flow key |
+| Domestic monthly use | derived from sourced `P, I, E` | `monthly.<g>.domestic_use` = `(P + I - E) / 12` | `t/month` | `derived`, `derived_from` the three sourced flow keys |
+| Inventories (days of cover) | `parameters.inventory_coverage_days.<g>` | `parameters.inventory_coverage_days.<g>`; derived `monthly.<g>.inventory_drawdown` = `coverage_days * domestic_use / 30` | `days`; `t/month` | `scenario` label `inventory_coverage`; `derived` from coverage key and `monthly.<g>.domestic_use` |
+| Imports arriving within a month | `parameters.imports_arriving_share.<g>` | `parameters.imports_arriving_share.<g>`; derived `monthly.<g>.imports_arriving` = `share * imports / 12` | `share`; `t/month` | `scenario` label `import_availability`; `derived` from share and sourced imports keys |
+| Exports committed | `parameters.export_commitment_share.<g>` | `parameters.export_commitment_share.<g>`; derived `monthly.<g>.exports_committed` = `share * exports / 12` | `share`; `t/month` | `scenario` label `export_commitment`; `derived` from share and sourced exports keys |
+| Delivery commitments | `parameters.delivery_commitments_share.<g>` | `parameters.delivery_commitments_share.<g>`; derived `monthly.<g>.delivery_commitments` = `share * domestic_use` | `share`; `t/month` | `scenario` label `delivery_commitments`; `derived` from share and `monthly.<g>.domestic_use` |
+| Usable supply components | derived from the monthly components | `monthly.<g>.imports_arriving`, `monthly.<g>.inventory_drawdown`, `monthly.<g>.exports_committed`, `monthly.<g>.delivery_commitments` | `t/month` | `derived`, each naming its resolved inputs |
+| Usable supply by grade | derived | `monthly.<g>.usable_supply` = `imports_arriving + inventory_drawdown - exports_committed - delivery_commitments`; equals `u[g]` | `t/month` | `derived`, `derived_from` the four monthly component keys |
+| Printing output / final demand | `parameters.printing_baseline_output` | `parameters.printing_baseline_output`; equals `f[printed_products]` | `t/month` | `scenario` label `printing_output` |
+| Energy per tonne | `parameters.energy_allocation_shares.<activity>`, `parameters.energy_total` | `energy_intensity.<activity>` = `share * (energy_total / 12) / baseline_output_month` | `TJ/t` | `derived` from shared energy and monthly output keys |
+| Energy total and limit | `parameters.energy_total`, `parameters.energy_available_share` | `parameters.energy_total`, `parameters.energy_available_share`; `b[energy_tj]` = `share * energy_total / 12` | `TJ/year`, `share`; `TJ/month` | `source` (`NRG_BAL_C`, `TJ`) and `scenario` label `energy_availability` |
+| Capacity | `parameters.capacity.<activity>` | `parameters.capacity.<activity>`; `b[capacity:<activity>]` | `t/month` | `scenario` label `capacity` |
+| Substitution possibilities | `parameters.substitution.<id>.share_of_fibre` plus `parameters.recipe_shares.<activity>.<fibre>` | `parameters.substitution.<id>.share_of_fibre`, `parameters.recipe_shares.<activity>.<fibre>` | `share` | `scenario` label `substitution` / `fibre_recipe`; recipe-shift rules in equation 6 |
+
+`M`, `u`, `R`, `b` and `f` shapes and units (all `float64`):
+
+- `M` shape `(8 products, 8 activities)`, `t output / t activity`; sourced
+  grade supply feeds `u` and `f`, while recipes, printing input and
+  substitution feed `M`.
+- `u` shape `(8,)`, `t/month`; for each sourced grade
+  `u[i] = monthly.<grade>.usable_supply` and for `printed_products`
+  `u[i] = 0`.
+- `R` shape `(9 resources, 8 activities)`; row `0` is `energy_intensity`
+  (`TJ/t`), rows `1..8` are the capacity identity.
+- `b` shape `(9,)`; `b[0]` is the monthly energy limit (`TJ/month`) and
+  `b[1+i]` is capacity (`t/month`).
+- `f` shape `(8,)`, `t/month`; zero for `PL`, `PLO`, `RCP`;
+  `monthly.<g>.domestic_use` for `PP_HS`, `PP_PK`, `PP_O`;
+  `monthly.PP_GR.domestic_use - printing_paper_input * printing_baseline_output`
+  for `PP_GR`; and `printing_baseline_output` for `printed_products`.
+
+The capacity linear programme is
+`max_{x >= 0, lambda >= 0} lambda` subject to `M x + u >= lambda f`,
+`R x <= b`, and `x >= 0`, where `x` is activity level in `t/month` and
+`lambda` is the largest fraction of the baseline demand basket `f` that
+activity levels can cover within the monthly energy and capacity limits.
 
 ## Limitations and interpretation
 
@@ -350,9 +424,17 @@ The capacity linear programme can consume the returned system as
   rather than observations.
 - **Provisional and suppressed data.** `FOR_PP` statuses are provisional, and
   eleven leaf production cells listed above are absent; only complete parent
-  and selected grade codes are used. `NRG_BAL_C` has nine absent leaf fuel
-  cells treated as zero in the energy leaf check. The energy split across
-  activities is not observed in the extract and is a labelled scenario share.
+  and selected grade codes are used, and requesting an absent cell raises
+  `MissingCellError`. `NRG_BAL_C` has nine absent leaf fuel cells treated as
+  zero in the energy leaf check. The energy split across activities is not
+  observed in the extract and is a labelled scenario share.
+- **Uniform monthly flow proxy.** Every monthly grade production, import,
+  export, domestic-use, arriving-import, drawdown, committed-export and
+  delivery quantity divides an annual flow by twelve; no within-year
+  seasonality or monthly storage dynamics are modelled.
+- **Derived interface is linear in the scenario inputs.** Substitution of
+  labelled scenario parameters is bounded by recipe availability and does not
+  represent lags, contracts or price responses.
 - **No euro-to-tonne conversion.** The extracts carry physical units only
   (`THS_T`, `TJ`). No table, field, unit or loader branch converts euros,
   currency, prices or expenditure into tonnes or energy; monetary inputs are
@@ -367,6 +449,7 @@ Execute from the repository root with the dev-shell Python:
 ```bash
 nix develop -i -k HOME -c python experiments/austria_stress/physical/inventory/tests/test_inventory.py
 nix develop -i -k HOME -c python experiments/austria_stress/physical/inventory/tests/test_balances.py
+nix develop -i -k HOME -c python experiments/austria_stress/physical/inventory/tests/test_monthly_interface_contract.py
 nix develop -i -k HOME -c python experiments/austria_stress/physical/inventory/inventory.py --scenario baseline --check
 ```
 

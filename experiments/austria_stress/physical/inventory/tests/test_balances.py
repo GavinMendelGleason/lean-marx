@@ -89,7 +89,6 @@ def check_sourced_balances():
         imports = for_pp_flow(for_pp, grade, "IMP")
         exports = for_pp_flow(for_pp, grade, "EXP")
         domestic = production + imports - exports
-        assert abs((production + imports - exports) - domestic) <= 1e-9
         assert domestic >= 0.0, f"negative domestic use for {grade}"
 
     for stk_flow in ("PRD", "IMP", "EXP"):
@@ -191,6 +190,81 @@ def monthly_residual(product, selected, system, outputs):
     return lhs - rhs
 
 
+def verify_derived_monthly(name, selected, system):
+    printing_output = selected["parameters.printing_baseline_output"]["value"]
+    printing_input = selected["parameters.printing_paper_input"]["value"]
+    for grade in SOURCED_GRADES:
+        production = selected[f"grades.{grade}.flows.production"]["value"]
+        imports = selected[f"grades.{grade}.flows.imports"]["value"]
+        exports = selected[f"grades.{grade}.flows.exports"]["value"]
+        coverage_days = selected[
+            f"parameters.inventory_coverage_days.{grade}"
+        ]["value"]
+        import_share = selected[
+            f"parameters.imports_arriving_share.{grade}"
+        ]["value"]
+        export_share = selected[
+            f"parameters.export_commitment_share.{grade}"
+        ]["value"]
+        delivery_share = selected[
+            f"parameters.delivery_commitments_share.{grade}"
+        ]["value"]
+        domestic_month = (production + imports - exports) / 12.0
+        expected = {
+            "production": production / 12.0,
+            "imports": imports / 12.0,
+            "exports": exports / 12.0,
+            "domestic_use": domestic_month,
+            "inventory_drawdown": coverage_days * domestic_month / 30.0,
+            "imports_arriving": import_share * imports / 12.0,
+            "exports_committed": export_share * exports / 12.0,
+            "delivery_commitments": delivery_share * domestic_month,
+        }
+        expected["usable_supply"] = (
+            expected["imports_arriving"]
+            + expected["inventory_drawdown"]
+            - expected["exports_committed"]
+            - expected["delivery_commitments"]
+        )
+        for quantity, expected_value in expected.items():
+            key = f"monthly.{grade}.{quantity}"
+            assert key in selected, f"{name}: missing derived key {key}"
+            entry = selected[key]
+            assert entry["unit"] == "t/month", f"{name}: {key} unit {entry['unit']!r}"
+            provenance = entry["provenance"]
+            assert provenance.get("type") == "derived", f"{name}: {key} provenance"
+            derived_from = provenance.get("derived_from")
+            assert isinstance(derived_from, list) and derived_from
+            for source_key in derived_from:
+                assert source_key in selected, (
+                    f"{name}: {key} derived_from unresolved {source_key!r}"
+                )
+            assert abs(entry["value"] - expected_value) <= 1e-9 * max(
+                1.0, abs(expected_value)
+            ), (
+                f"{name}: {key} value {entry['value']!r} != "
+                f"independent recomputation {expected_value!r}"
+            )
+        row = list(system.products).index(grade)
+        assert abs(float(system.u[row]) - expected["usable_supply"]) <= 1e-9 * max(
+            1.0, abs(expected["usable_supply"])
+        ), f"{name}: build_system.u[{grade}] disagrees with derived usable_supply"
+        if grade in ("PL", "PLO", "RCP"):
+            expected_f = 0.0
+        elif grade == "PP_GR":
+            expected_f = domestic_month - printing_input * printing_output
+        else:
+            expected_f = domestic_month
+        assert abs(float(system.f[row]) - expected_f) <= 1e-9 * max(
+            1.0, abs(expected_f)
+        ), f"{name}: build_system.f[{grade}] != independently derived {expected_f!r}"
+    printed_row = list(system.products).index("printed_products")
+    assert abs(float(system.f[printed_row]) - printing_output) <= 1e-9 * max(
+        1.0, abs(printing_output)
+    )
+    assert float(system.u[printed_row]) == 0.0
+
+
 def check_all_scenarios():
     inventory = inv_mod.load_inventory()
     names = inv_mod.scenario_names(inventory)
@@ -200,6 +274,7 @@ def check_all_scenarios():
         selected = inv_mod.select_scenario(inventory, name)
         system = inv_mod.build_system(inventory, name)
         outputs = activity_outputs_month(inventory, selected)
+        verify_derived_monthly(name, selected, system)
 
         # Activity mass conservation and substitution preservation.
         for aid in ACTIVITIES:
@@ -322,6 +397,26 @@ def check_all_scenarios():
             for key in ("id", "description", "lhs", "rhs", "residual", "tolerance", "passed"):
                 assert key in row
             assert row["passed"], f"balance row failed in {name}: {row}"
+        rows_by_id = {row["id"]: row for row in rows}
+        for grade in SOURCED_GRADES:
+            row_id = f"grade_domestic_nonnegative.{grade}"
+            assert row_id in rows_by_id, f"{name}: missing {row_id}"
+            grade_row = rows_by_id[row_id]
+            assert grade_row["rhs"] == 0.0, f"{name}: {row_id} rhs != 0"
+            production = selected[f"grades.{grade}.flows.production"]["value"]
+            imports = selected[f"grades.{grade}.flows.imports"]["value"]
+            exports = selected[f"grades.{grade}.flows.exports"]["value"]
+            assert abs(grade_row["lhs"] - (production + imports - exports)) <= 1e-6
+        assert not any(
+            row_id.startswith("grade_balance.") for row_id in rows_by_id
+        ), f"{name}: stale grade_balance.* row present"
+        assert "monthly_balance.printed_products" not in rows_by_id
+        for row_id in (
+            "printed_interface.final_demand",
+            "printed_interface.usable_supply",
+        ):
+            assert row_id in rows_by_id, f"{name}: missing {row_id}"
+            assert rows_by_id[row_id]["passed"], f"{name}: {row_id} failed"
 
     assert baseline_residuals is not None
     for product, residual in baseline_residuals.items():

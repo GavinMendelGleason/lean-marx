@@ -128,6 +128,23 @@ class MissingCellError(Exception):
     """Raised when a requested JSON-stat cell is absent from a stored extract."""
 
 
+class _Inventory(dict):
+    """Inventory mapping carrying the manifest context it was validated with."""
+
+    _manifest_context: tuple[
+        dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]
+    ] | None = None
+
+
+def _bound_context(
+    inventory: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    context = getattr(inventory, "_manifest_context", None)
+    if context is not None:
+        return context
+    return _load_manifest(MANIFEST_PATH)
+
+
 @dataclass
 class PhysicalSystem:
     scenario: str
@@ -503,7 +520,7 @@ def _validate_inventory(
     schema = _read_json(SCHEMA_PATH)
     _validate_schema(inventory, schema)
     if context is None:
-        context = _load_manifest(MANIFEST_PATH)
+        context = _bound_context(inventory)
     manifest, entries, extracts = context
 
     for key in (
@@ -763,7 +780,9 @@ def load_inventory(path: str | Path | None = None) -> dict[str, Any]:
     context = _load_manifest(manifest_path)
     inventory = _read_json(inventory_path)
     _validate_inventory(inventory, context)
-    return inventory
+    bound = _Inventory(inventory)
+    bound._manifest_context = context
+    return bound
 
 
 def scenario_names(inventory: dict[str, Any]) -> list[str]:
@@ -839,7 +858,7 @@ def select_scenario(
     if name not in SCENARIO_NAMES:
         raise ValueError(f"scenario {name!r} is not in SCENARIO_NAMES")
     scenario_map = scenarios[name]
-    context = _load_manifest(MANIFEST_PATH)
+    context = _bound_context(inventory)
     resolved: dict[str, dict[str, Any]] = {}
 
     for grade in inventory["grades"]:
@@ -900,6 +919,98 @@ def select_scenario(
         sid = entry["id"]
         resolved[f"parameters.substitution.{sid}.share_of_fibre"] = _select_quantity(
             entry["share_of_fibre"], scenario_map, context
+        )
+
+    for gid in SOURCED_GRADES:
+        production_key = f"grades.{gid}.flows.production"
+        imports_key = f"grades.{gid}.flows.imports"
+        exports_key = f"grades.{gid}.flows.exports"
+        coverage_key = f"parameters.inventory_coverage_days.{gid}"
+        import_share_key = f"parameters.imports_arriving_share.{gid}"
+        export_share_key = f"parameters.export_commitment_share.{gid}"
+        delivery_share_key = f"parameters.delivery_commitments_share.{gid}"
+
+        def add_monthly(
+            quantity: str,
+            value: float,
+            derived_from: list[str],
+            rationale: str,
+        ) -> None:
+            resolved[f"monthly.{gid}.{quantity}"] = {
+                "value": float(value),
+                "unit": "t/month",
+                "provenance": {
+                    "type": "derived",
+                    "derived_from": derived_from,
+                    "rationale": rationale,
+                },
+            }
+
+        production = resolved[production_key]["value"]
+        imports = resolved[imports_key]["value"]
+        exports = resolved[exports_key]["value"]
+        add_monthly(
+            "production",
+            production / 12.0,
+            [production_key],
+            "Annual sourced production divided by twelve for a uniform month.",
+        )
+        add_monthly(
+            "imports",
+            imports / 12.0,
+            [imports_key],
+            "Annual sourced imports divided by twelve for a uniform month.",
+        )
+        add_monthly(
+            "exports",
+            exports / 12.0,
+            [exports_key],
+            "Annual sourced exports divided by twelve for a uniform month.",
+        )
+        domestic_use = (production + imports - exports) / 12.0
+        add_monthly(
+            "domestic_use",
+            domestic_use,
+            [production_key, imports_key, exports_key],
+            "Annual domestic supply P + I - E divided by twelve for a uniform month.",
+        )
+        add_monthly(
+            "inventory_drawdown",
+            resolved[coverage_key]["value"] * domestic_use / 30.0,
+            [coverage_key, f"monthly.{gid}.domestic_use"],
+            "Coverage days times monthly domestic use over a thirty-day month.",
+        )
+        add_monthly(
+            "imports_arriving",
+            resolved[import_share_key]["value"] * imports / 12.0,
+            [import_share_key, imports_key],
+            "Share of average monthly imports arriving within the month.",
+        )
+        add_monthly(
+            "exports_committed",
+            resolved[export_share_key]["value"] * exports / 12.0,
+            [export_share_key, exports_key],
+            "Share of average monthly exports already committed in the month.",
+        )
+        add_monthly(
+            "delivery_commitments",
+            resolved[delivery_share_key]["value"] * domestic_use,
+            [delivery_share_key, f"monthly.{gid}.domestic_use"],
+            "Share of monthly domestic use already committed to deliveries.",
+        )
+        add_monthly(
+            "usable_supply",
+            resolved[f"monthly.{gid}.imports_arriving"]["value"]
+            + resolved[f"monthly.{gid}.inventory_drawdown"]["value"]
+            - resolved[f"monthly.{gid}.exports_committed"]["value"]
+            - resolved[f"monthly.{gid}.delivery_commitments"]["value"],
+            [
+                f"monthly.{gid}.imports_arriving",
+                f"monthly.{gid}.inventory_drawdown",
+                f"monthly.{gid}.exports_committed",
+                f"monthly.{gid}.delivery_commitments",
+            ],
+            "Arriving imports plus inventory drawdown minus committed exports and deliveries.",
         )
 
     printing_output = resolved["parameters.printing_baseline_output"]["value"]
@@ -1016,27 +1127,26 @@ def build_system(
     printing_output = value("parameters.printing_baseline_output")
     for gid in SOURCED_GRADES:
         row = product_index[gid]
-        production = value(f"grades.{gid}.flows.production")
-        imports = value(f"grades.{gid}.flows.imports")
-        exports = value(f"grades.{gid}.flows.exports")
         if unit(f"grades.{gid}.flows.production") != "t/year":
             raise ValueError(f"grade {gid} production must be in t/year")
-        domestic_annual = production + imports - exports
-        domestic_month = domestic_annual / 12.0
-        imports_share = value(f"parameters.imports_arriving_share.{gid}")
-        coverage_days = value(f"parameters.inventory_coverage_days.{gid}")
-        export_share = value(f"parameters.export_commitment_share.{gid}")
-        delivery_share = value(f"parameters.delivery_commitments_share.{gid}")
-        imports_arriving = imports_share * imports / 12.0
-        inventory_drawdown = coverage_days * domestic_month / 30.0
-        exports_month = export_share * exports / 12.0
-        delivery_commitments = delivery_share * domestic_month
-        u[row] = (
-            imports_arriving
-            + inventory_drawdown
-            - exports_month
-            - delivery_commitments
-        )
+        for quantity in (
+            "production",
+            "imports",
+            "exports",
+            "domestic_use",
+            "inventory_drawdown",
+            "imports_arriving",
+            "exports_committed",
+            "delivery_commitments",
+            "usable_supply",
+        ):
+            key = f"monthly.{gid}.{quantity}"
+            if unit(key) != "t/month":
+                raise ValueError(
+                    f"{key} unit {unit(key)!r} expected 't/month'"
+                )
+        domestic_month = value(f"monthly.{gid}.domestic_use")
+        u[row] = value(f"monthly.{gid}.usable_supply")
         if gid in ("PL", "PLO", "RCP"):
             f[row] = 0.0
         elif gid == "PP_GR":
@@ -1125,15 +1235,14 @@ def _check_balances(
         production = value(f"grades.{gid}.flows.production")
         imports = value(f"grades.{gid}.flows.imports")
         exports = value(f"grades.{gid}.flows.exports")
-        domestic = production + imports - exports
         rows.append(
             _make_row(
-                f"grade_balance.{gid}",
-                "Annual grade supply P + I - E equals domestic use D and D >= 0",
+                f"grade_domestic_nonnegative.{gid}",
+                "Annual grade supply P + I - E is nonnegative domestic use",
                 production + imports - exports,
-                domestic,
+                0.0,
                 1e-6,
-                passed=(abs((production + imports - exports) - domestic) <= 1e-6 and domestic >= -1e-9),
+                inequality=True,
             )
         )
     for flow, flow_label in (
@@ -1263,54 +1372,46 @@ def _check_balances(
             )
 
     # Equation 4: monthly supply-use balance for every product.
+    printed_row = PRODUCTS.index("printed_products")
+    rows.append(
+        _make_row(
+            "printed_interface.final_demand",
+            "Printed-products final demand equals the scenario printing output parameter",
+            float(system.f[printed_row]),
+            value("parameters.printing_baseline_output"),
+            1e-6,
+        )
+    )
+    rows.append(
+        _make_row(
+            "printed_interface.usable_supply",
+            "Printed-products usable supply is zero because it is scenario-only",
+            float(system.u[printed_row]),
+            0.0,
+            1e-6,
+        )
+    )
     for product in PRODUCTS:
         row_index = PRODUCTS.index(product)
         if product == "printed_products":
-            production_month = value("parameters.printing_baseline_output")
-            imports_arriving = 0.0
-            inventory_drawdown = 0.0
-            exports_month = 0.0
-            delivery_commitments = 0.0
-            intermediate = 0.0
-            final_demand = float(system.f[row_index])
-            lhs = production_month + imports_arriving + inventory_drawdown
-            rhs = (
-                exports_month
-                + delivery_commitments
-                + intermediate
-                + final_demand
-            )
-            rows.append(
-                _make_row(
-                    f"monthly_balance.{product}",
-                    "Scenario printed-products output covers its final demand basket",
-                    lhs,
-                    rhs,
-                    1e-6,
-                    inequality=True,
-                )
-            )
             continue
-        production = value(f"grades.{product}.flows.production")
-        imports = value(f"grades.{product}.flows.imports")
-        exports = value(f"grades.{product}.flows.exports")
-        domestic_month = (production + imports - exports) / 12.0
-        production_month = production / 12.0
-        imports_arriving = (
-            value(f"parameters.imports_arriving_share.{product}") * imports / 12.0
-        )
-        inventory_drawdown = (
-            value(f"parameters.inventory_coverage_days.{product}")
-            * domestic_month
-            / 30.0
-        )
-        exports_month = (
-            value(f"parameters.export_commitment_share.{product}") * exports / 12.0
-        )
-        delivery_commitments = (
-            value(f"parameters.delivery_commitments_share.{product}")
-            * domestic_month
-        )
+        for quantity in (
+            "production",
+            "imports_arriving",
+            "inventory_drawdown",
+            "exports_committed",
+            "delivery_commitments",
+        ):
+            key = f"monthly.{product}.{quantity}"
+            if selected[key]["unit"] != "t/month":
+                raise ValueError(
+                    f"{key} unit {selected[key]['unit']!r} expected 't/month'"
+                )
+        production_month = value(f"monthly.{product}.production")
+        imports_arriving = value(f"monthly.{product}.imports_arriving")
+        inventory_drawdown = value(f"monthly.{product}.inventory_drawdown")
+        exports_month = value(f"monthly.{product}.exports_committed")
+        delivery_commitments = value(f"monthly.{product}.delivery_commitments")
         intermediate = 0.0
         for aid in ACTIVITIES:
             coefficient = min(float(system.M[row_index, ACTIVITIES.index(aid)]), 0.0)
@@ -1514,7 +1615,7 @@ def check_balances(
         inventory = load_inventory()
     if not isinstance(inventory, dict):
         raise TypeError("inventory must be a mapping")
-    context = _load_manifest(MANIFEST_PATH)
+    context = _bound_context(inventory)
     _validate_inventory(inventory, context)
     if scenario not in inventory["scenarios"]:
         raise ValueError(f"unknown scenario {scenario!r}")

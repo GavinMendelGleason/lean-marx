@@ -486,6 +486,97 @@ def check_inventory_data():
             pass
 
 
+def check_manifest_context_binding():
+    sentinel_citation = "Copied manifest sentinel citation"
+    sentinel_url = "https://sentinel.invalid/copied_for_pp"
+    sentinel_fetch_date = "1998-03-04"
+    manifest = read_json(MANIFEST_PATH)
+    with tempfile.TemporaryDirectory() as tmp:
+        copied_data = Path(tmp) / "data"
+        shutil.copytree(DATA_DIR, copied_data)
+        manifest_path = copied_data / "manifest.json"
+        copied_manifest = read_json(manifest_path)
+        for entry in copied_manifest["extracts"]:
+            if entry["id"] == "for_pp":
+                entry["citation"] = sentinel_citation
+                entry["url"] = sentinel_url
+                entry["fetch_date"] = sentinel_fetch_date
+        manifest_path.write_text(
+            json.dumps(copied_manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        copied_inventory = inv_mod.load_inventory(copied_data / "inventory.json")
+        assert copied_inventory == read_json(copied_data / "inventory.json")
+        selected = inv_mod.select_scenario(copied_inventory, "baseline")
+        provenance = selected["grades.PL.flows.production"]["provenance"]
+        assert provenance["citation"] == sentinel_citation
+        assert provenance["url"] == sentinel_url
+        assert provenance["fetch_date"] == sentinel_fetch_date
+        for_pp_entry = next(
+            entry for entry in manifest["extracts"] if entry["id"] == "for_pp"
+        )
+        assert provenance["sha256"] == for_pp_entry["sha256"]
+        system = inv_mod.build_system(copied_inventory, "baseline")
+        assert system.period == "month"
+        rows = inv_mod.check_balances(copied_inventory, "baseline")
+        assert rows and all(row["passed"] for row in rows)
+        copied_inventory_deep = copy.deepcopy(copied_inventory)
+        deep_provenance = inv_mod.select_scenario(
+            copied_inventory_deep, "baseline"
+        )["grades.PL.flows.production"]["provenance"]
+        assert deep_provenance["citation"] == sentinel_citation
+
+
+def check_missing_cell_error():
+    manifest, entries, extracts = load_manifest_and_extracts()
+    for_pp = extracts["for_pp"]
+    filters = {
+        "freq": "A",
+        "unit": "THS_T",
+        "prod_wd": "PL_MC_SCH",
+        "stk_flow": "PRD",
+        "geo": "AT",
+        "time": "2025",
+    }
+    try:
+        inv_mod._resolve_cell(for_pp, filters)
+    except inv_mod.MissingCellError:
+        return
+    raise AssertionError("expected MissingCellError for absent PL_MC_SCH PRD cell")
+
+
+def check_derived_monthly_smoke():
+    inventory = inv_mod.load_inventory()
+    monthly_quantities = (
+        "production",
+        "imports",
+        "exports",
+        "domestic_use",
+        "inventory_drawdown",
+        "imports_arriving",
+        "exports_committed",
+        "delivery_commitments",
+        "usable_supply",
+    )
+    for name in inv_mod.scenario_names(inventory):
+        selected = inv_mod.select_scenario(inventory, name)
+        for grade in ("PL", "PLO", "RCP", "PP_GR", "PP_HS", "PP_PK", "PP_O"):
+            for quantity in monthly_quantities:
+                key = f"monthly.{grade}.{quantity}"
+                assert key in selected, f"{name}: missing derived key {key}"
+                entry = selected[key]
+                assert entry["unit"] == "t/month", f"{key}: unexpected unit"
+                assert isinstance(entry["value"], float) and np.isfinite(entry["value"])
+                provenance = entry["provenance"]
+                assert provenance["type"] == "derived", f"{key}: not derived"
+                assert str(provenance.get("rationale", "")).strip()
+                derived_from = provenance.get("derived_from")
+                assert isinstance(derived_from, list) and derived_from
+                for source_key in derived_from:
+                    assert source_key in selected, (
+                        f"{key}: derived_from names unresolved key {source_key!r}"
+                    )
+
+
 def check_loader_api():
     inventory = inv_mod.load_inventory()
     names = inv_mod.scenario_names(inventory)
@@ -604,6 +695,9 @@ def main():
     check_manifest_missing_hash()
     check_inventory_data()
     check_loader_api()
+    check_manifest_context_binding()
+    check_missing_cell_error()
+    check_derived_monthly_smoke()
     print("test_inventory: all checks passed")
     return 0
 
