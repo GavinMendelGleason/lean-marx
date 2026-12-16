@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "extracts": [
+    {
+      "path": "experiments/kliman/data/extracts/statistik_austria/E_tab27.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T20:27:48Z",
+      "sha256": "c716f530898700ba8b1284006f86ee374fe4c120d1d25cb8acf98d008bdf8646",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab27.xlsx"
+    },
+    {
+      "path": "experiments/kliman/data/extracts/statistik_austria/E_tab29.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T20:27:48Z",
+      "sha256": "9855b10b8016e142786485dc2d4ed7e5bb5e4720be0b7a18c3f4312a660a9115",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab29.xlsx"
+    },
+    {
+      "path": "experiments/kliman/data/extracts/statistik_austria/E_tab32.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T20:27:48Z",
+      "sha256": "bb3001723e65a8b4d52d4a6ddd9f263c90c844fb9309c303ca0541c7f9b8e399",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab32.xlsx"
+    },
+    {
+      "path": "experiments/kliman/data/extracts/statistik_austria/E_tab34.xlsx",
+      "source_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "fetch_date_utc": "2026-12-16T20:27:48Z",
+      "sha256": "7208dda8e50281749cc89cdab74860e4d9a52db7704b3dc57a5a8ef2c468670f",
+      "response_format": "XLSX",
+      "source_archive_url": "https://www.statistik.at/fileadmin/user_upload/Online_Input-Output-Tabelle.zip",
+      "archive_sha256": "cdcd9469d0275e3d81d6193f26ce89b8f54de1d895dd5954df4b47758c71e4fe",
+      "archive_member": "Online_Input-Output-Tabellen/E_tab34.xlsx"
+    }
+  ]
+}
