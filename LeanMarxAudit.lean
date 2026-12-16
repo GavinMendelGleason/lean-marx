@@ -10,6 +10,12 @@ import LeanMarx
 #print axioms LeanMarx.Production.economyTwoCost_eq_economyOneCost
 #print axioms LeanMarx.Production.sharp_example
 #print axioms LeanMarx.Production.table_n3_k2
+#print axioms LeanMarx.Production.exists_separating_normal
+#print axioms LeanMarx.Production.downwardClosure_eq_observableSet
+#print axioms LeanMarx.Production.P_downwardClosure_eq_observableSet
+#print axioms LeanMarx.Production.cappedCube_witness
+#print axioms LeanMarx.Production.unitSquare2_witness
+#print axioms LeanMarx.Production.unitModel_witness
 #print axioms LeanMarx.exists_labourValue
 #print axioms LeanMarx.unique_labourValue
 #print axioms LeanMarx.ProductionTable.existsUnique_labourValue
