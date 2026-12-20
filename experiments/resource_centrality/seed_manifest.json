@@ -1,0 +1,67 @@
+{
+  "generator": {
+    "cases": [
+      "joint",
+      "single",
+      "concentrated"
+    ],
+    "degrees": [
+      2,
+      4,
+      8,
+      12
+    ],
+    "m": 24,
+    "n": 12
+  },
+  "input_sha256": {
+    "docs/labour-resource-comparison-plan.md": "75a09712025d82e69bc66b2ee569a4489c76a9e22b21d752d2f7e4b359453700",
+    "docs/random-feasible-economies.zip": "d102ca2ef473e8908badb4832c2f01abf3e7c35a6d4e8378b82e6d4ec9c22106",
+    "docs/sparse-von-neumann.zip": "9235757582498ea8dd5c082967ff4a65e11692ac0b46ab720edf117c12b8365a"
+  },
+  "outputs": {
+    "bootstrap.csv": "654bfcef36e8ceed97fb2c2bc86a723b9e636bb03e3d5481b6b2009f01b14f75",
+    "economies.csv": "095725e9716a265cf26754f69cd21f95bd3293ad19b281c93f902f2453b66b34",
+    "faces.csv": "04dcbc1ccee1588927f262246ed86961ab658b1874be5dfd85cca31f8a0c878f",
+    "faces.csv.gz": "1e02e857eaef82f011512e779e09ec1f9605c6d68a71755ad059019e66153e94",
+    "matched.csv": "f8b6673a062badfed6fbeecac8836860caec2ea90e44f5abef15599cd1582508",
+    "resources.csv": "33271db9e364c5e0ed00af18725b5d008d3ebcd85bd2581c450da88bb2c23b1d",
+    "resources.csv.gz": "40c85264592ef3d0427f004ea78df408144897cf008f7ece3d361babf87c1635",
+    "summary.json": "c34953300e76e3d960d03c17f316232ce212c1d7ec62b7762781d0c06c9c0558"
+  },
+  "scenario_counts": {
+    "('existing', 'common_support', 'simple', 'uniform')": 1000,
+    "('existing', 'concentrated', 'near_max', 'uniform')": 800,
+    "('existing', 'concentrated', 'simple', 'uniform')": 800,
+    "('existing', 'joint', 'near_max', 'uniform')": 800,
+    "('existing', 'joint', 'simple', 'one_good:0')": 400,
+    "('existing', 'joint', 'simple', 'one_good:1')": 400,
+    "('existing', 'joint', 'simple', 'one_good:10')": 400,
+    "('existing', 'joint', 'simple', 'one_good:11')": 400,
+    "('existing', 'joint', 'simple', 'one_good:2')": 400,
+    "('existing', 'joint', 'simple', 'one_good:3')": 400,
+    "('existing', 'joint', 'simple', 'one_good:4')": 400,
+    "('existing', 'joint', 'simple', 'one_good:5')": 400,
+    "('existing', 'joint', 'simple', 'one_good:6')": 400,
+    "('existing', 'joint', 'simple', 'one_good:7')": 400,
+    "('existing', 'joint', 'simple', 'one_good:8')": 400,
+    "('existing', 'joint', 'simple', 'one_good:9')": 400,
+    "('existing', 'joint', 'simple', 'uneven')": 800,
+    "('existing', 'joint', 'simple', 'uniform')": 800,
+    "('existing', 'single', 'near_max', 'uniform')": 800,
+    "('existing', 'single', 'simple', 'uniform')": 800,
+    "('fresh', 'joint', 'near_max', 'uniform')": 4000,
+    "('fresh', 'joint', 'simple', 'uniform')": 4000
+  },
+  "seeds": {
+    "bootstrap": 20261223,
+    "existing": 20261220,
+    "fresh": 20261222
+  },
+  "software": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.3",
+    "scipy": "1.18.1"
+  }
+}

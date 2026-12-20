@@ -1,0 +1,116 @@
+{
+  "caveat": "Monetary supplier rows contain base-year price information; the single observed table has no substitution data, so indispensability under alternative techniques is unobserved.",
+  "panels": {
+    "all_63": {
+      "best_group": "G46",
+      "best_group_cv": 0.4897490140330324,
+      "eligible_input_groups": 62,
+      "excluded_groups": [
+        "T"
+      ],
+      "groups_beating_hours": {
+        "G46": 0.4897490140330324,
+        "G47": 0.5827211301460317,
+        "K65": 0.49625395758326946,
+        "L": 0.5918166106072298
+      },
+      "hours_beats_groups": 58,
+      "hours_cv": 0.624289739273529,
+      "median_group_cv": 1.9927357022688965,
+      "n": 63,
+      "resources": {
+        "compensation": {
+          "cv": 0.40614842429559006,
+          "max": 1.0,
+          "min": 0.07808056690736892
+        },
+        "crude": {
+          "cv": 5.5682266586566,
+          "max": 0.06539633802322263,
+          "min": 0.0
+        },
+        "electricity": {
+          "cv": 1.2454321989810584,
+          "max": 0.0032083555444318117,
+          "min": 0.0
+        },
+        "energy_purpose": {
+          "cv": 1.4688895603105203,
+          "max": 0.01883257048036381,
+          "min": 0.0
+        },
+        "hours": {
+          "cv": 0.624289739273529,
+          "max": 0.056767981126156164,
+          "min": 0.0020352608742581087
+        },
+        "net_energy": {
+          "cv": 1.4241125290807157,
+          "max": 0.01919847394661431,
+          "min": 0.0
+        },
+        "petroleum": {
+          "cv": 2.714879081635638,
+          "max": 0.01860449759990463,
+          "min": 0.0
+        }
+      }
+    },
+    "broad_60": {
+      "best_group": "G46",
+      "best_group_cv": 0.4675502398386675,
+      "eligible_input_groups": 62,
+      "excluded_groups": [
+        "T"
+      ],
+      "groups_beating_hours": {
+        "G46": 0.4675502398386675,
+        "G47": 0.5524048790249865,
+        "K65": 0.47439693792535126
+      },
+      "hours_beats_groups": 59,
+      "hours_cv": 0.553076302110663,
+      "median_group_cv": 1.872157346741803,
+      "n": 60,
+      "resources": {
+        "compensation": {
+          "cv": 0.35045662217818396,
+          "max": 0.8451809768765436,
+          "min": 0.14970928623593763
+        },
+        "crude": {
+          "cv": 1.7339824074500565,
+          "max": 0.00536486520750618,
+          "min": 4.758146614348554e-05
+        },
+        "electricity": {
+          "cv": 1.247770165557545,
+          "max": 0.0032083555444318117,
+          "min": 7.68649827384242e-05
+        },
+        "energy_purpose": {
+          "cv": 1.5052816663905884,
+          "max": 0.01883257048036381,
+          "min": 0.00024263422729703236
+        },
+        "hours": {
+          "cv": 0.553076302110663,
+          "max": 0.056767981126156164,
+          "min": 0.0048683837047868725
+        },
+        "net_energy": {
+          "cv": 1.478212023598879,
+          "max": 0.01919847394661431,
+          "min": 0.0002512488692437704
+        },
+        "petroleum": {
+          "cv": 2.896464088406179,
+          "max": 0.01860449759990463,
+          "min": 6.465718385247055e-05
+        }
+      }
+    }
+  },
+  "source": "docs/random-feasible-economies.zip data (2019 Austrian domestic table)",
+  "spectral_radius": 0.5830723121183209
+}
