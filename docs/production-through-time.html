@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production through time • A von Neumann workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f38;background:#f7f5ee;font:16px/1.45 system-ui,sans-serif;--teal:#086656;--amber:#914713;--line:#d5d9d3;--blue:#28578c}main{max-width:1160px;margin:auto;padding:26px 30px 42px}h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.1}h1{font-size:clamp(34px,4.7vw,57px);letter-spacing:-.04em}h2{font-size:28px;letter-spacing:-.025em}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}.tag,small{font:650 12px/1.5 system-ui;letter-spacing:.11em;text-transform:uppercase;color:var(--teal)}.lead{max-width:720px;color:#45616a;margin-top:8px}.mast{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mast i{height:2px;width:28px;background:var(--teal)}
+button,select{font:inherit;border:1px solid #b7c8c3;background:white;color:#193e42;border-radius:6px;cursor:pointer;padding:7px 12px}button:hover:enabled,select:hover{background:#e2eee8}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d39042;outline-offset:3px}
+#date{background:#153942;color:#f9f8f2;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:10px 10px 0 0;padding:16px 21px;flex-wrap:wrap}#date small{color:#acdbcc}#date h2{font:500 27px/1.3 Georgia,serif}#date button{background:transparent;color:white;border-color:#789396;font-size:14px}#date button:hover:enabled{background:#29545e}
+.controls{display:flex;gap:10px;align-items:center}.grid{display:grid;grid-template-columns:37% 63%;background:white;border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px}.panel{padding:21px;min-width:0}.panel+.panel{border-left:1px solid var(--line)}.hint{color:#546a71;font-size:14px;margin:6px 0 10px}.work{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #e6e9e5;gap:6px}.work b{font-weight:620}.code{font:600 12px monospace;color:#55737b;padding-right:6px}.unit{font-size:13px;color:#516970}.step{display:flex;align-items:center;gap:5px}.step button{padding:0;width:30px;height:32px;font-size:20px;line-height:1}.step output{text-align:center;width:22px;font-variant-numeric:tabular-nums;font-weight:600}.strip{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#eef3ed;border-radius:7px;padding:8px 11px;font-size:14px}.strip b{font-family:monospace;font-size:16px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}.actions button{font-size:13px;padding:8px 10px}.go{display:block;width:100%;margin-top:12px;color:white;background:var(--teal);border:none;font-weight:600;padding:11px}.go:hover:enabled{background:#155048}table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}th{font-size:13px;font-weight:600;vertical-align:bottom;color:#4f6970}th,td{padding:9px 10px;white-space:nowrap}td{border-top:1px solid #e2e7e4}td:first-child,th:first-child{text-align:left;padding-left:4px}td:first-child{font-weight:500}td u{color:#60757a;text-decoration:none;font-size:.81em}#ledger :is(td,th):nth-child(3),.a{color:var(--blue)}#ledger :is(td,th):nth-child(4),.b{color:var(--teal)}#ledger :is(td,th):last-child{background:#ebf4ef;color:#075f50;font-weight:700}#ledger .bold td{border-top:2px solid #b5c6c1}#ledger tr.bad td{background:#fff0dd;color:#9a330b}.muted{color:#9aa8a6}.scroll{overflow-x:auto}.msg{border-left:3px solid #d89237;background:#fff5e3;padding:11px 12px;margin-top:13px;font-size:14px;min-height:60px;color:#6a421d}.msg.error{background:#ffeadf;border-color:#c05328;color:#94330a}
+.block{margin-top:23px;border-top:1px solid #c6d0c9;padding-top:20px}.math{font:italic 22px/1.6 Georgia,serif;letter-spacing:.01em}.math sub{font-size:.65em}.matrices{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}.matrices table{border-radius:8px;background:#fff}.matrices td,.matrices th{padding:6px 12px}.matrices caption{text-align:left;font-weight:bold;margin-bottom:6px}.matrices .hot{background:#f9eccd;color:#694415;font-weight:650}summary{cursor:pointer;font-size:18px;font-weight:600}details{margin-top:22px}#history table{margin-top:10px}#history td,#history th{padding:7px 10px}.diagram{max-width:238px;min-width:160px}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;color:#52666b;font-size:14px}footer p{margin:8px 0}.topline{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:890px){.grid{grid-template-columns:1fr}.panel+.panel{border:none;border-top:1px solid var(--line)}.matrices{grid-template-columns:1fr}.diagram{display:none}main{padding:18px 14px}.panel{padding:16px}.work{padding:9px 0}}@media(max-width:520px){td,th{padding:8px 4px;font-size:13px}th{font-size:11px}#date{padding:12px}.panel{padding:12px}.work b{font-size:14px}.matrices td,.matrices th{padding:6px 8px}td u{display:block}.math{font-size:18px}.code{font-size:11px}#date h2{font-size:23px}}
+</style></head>
+<body><main>
+<header><div><div class="mast tag"><i></i>Von Neumann production model</div>
+<h1>Production through time</h1>
+<p class="lead">One day per process. Commit inputs at the start of the day. Collect outputs tomorrow. Unused goods stay in stock.</p></div>
+<svg class="diagram" viewBox="0 0 244 100" aria-hidden="true" fill="none" stroke="#164551" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M5 89h230M32 89V50M47 89V41M18 89V59" stroke="#a36d21"/>
+<g fill="#eac276" stroke="#a36d21"><path id="ear" d="M32 54Q19 50 21 41Q29 42 32 48Q36 41 43 41Q45 50 32 54ZM32 40Q18 37 21 27Q28 28 32 34Q37 27 43 27Q45 37 32 40ZM32 28Q24 21 32 11Q40 21 32 28Z"/>
+<use href="#ear" transform="translate(22 3) scale(.8)"/><use href="#ear" transform="translate(-5 22) scale(.72)"/></g>
+<path d="M61 58h17l-5-5m5 5-5 5M153 58h16l-5-5m5 5-5 5"/>
+<path fill="#badace" d="M91 89v-47h51v47zM87 36l8-21h41l10 21z"/><rect x="98" y="51" width="36" height="22" rx="3" fill="#fffdf7"/><path d="M102 57h28m-28 9h28m-22 8v15m17-15v15M96 26h40"/>
+<path fill="#eac276" d="M181 83Q173 65 193 53Q227 36 234 68Q244 92 196 89Q184 89 181 83Z"/><path d="M189 57q12 4 14 14m-1-21q10 4 14 13m-2-15q9 3 12 11"/></svg>
+</header>
+<section id="date"><h2 id="day"></h2><div class="controls"><button id="undo">↶ Undo day</button><button id="reset">Reset</button></div></section>
+<div class="grid">
+<section class="panel"><div class="tag">01 · Choose today’s batches</div>
+<p class="hint">Each batch uses one crew. You have three.</p><div id="work"></div>
+<div class="strip"><span>Activity vector</span><b id="vector"></b></div>
+<div class="actions"><button id="build">Mill &amp; build</button><button id="bake">Mill &amp; bake</button><button id="idle">Clear</button></div>
+<button class="go" id="next">Finish day →</button></section>
+<section class="panel"><div class="tag">02 · Check the stock balance</div>
+<div class="math">s<sub>t+1</sub> = s<sub>t</sub> − <span class="a">Ax<sub>t</sub></span> + <span class="b">Bx<sub>t</sub></span></div>
+<div class="scroll"><table id="ledger"></table></div><div class="msg" id="msg" role="status"></div>
+</section></div>
+<section class="block" id="history"><div class="topline"><h2>Production history</h2><button id="compare">Compare two investment paths</button></div><div id="compareBox" hidden></div><div class="scroll" id="log"></div></section>
+<details open class="block"><summary>The two matrices · 7 goods and capacities × 4 processes</summary>
+<p class="hint">Read a column down both tables. Highlighted columns are running in the proposed plan. Each number is the amount per batch.</p>
+<div class="matrices" id="matrices"></div></details>
+<footer>
+<p><strong>Capital and labour.</strong> Baking commits an oven for a day and returns it in working order. Construction turns one kit into one extra oven. Each process releases its crew the next day. Idle crews remain available. This assumes no depreciation or attrition.</p>
+<p><strong>Boundary.</strong> This illustrative workshop starts with wheat and one oven kit. It tracks no farming, kit production, water, energy, sales or spoilage. Bread accumulates in stock. The operator chooses batches, with no price or equilibrium rule.</p>
+<p>In the more general model, subtract final withdrawals alongside inputs and add any deliveries on their arrival dates. A process lasting several days can be represented by separate stages linked by goods in progress.</p>
+</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const goods=['Wheat','Flour','Bran','Bread','Ovens','Oven kits','Crews'], units=['kg','kg','kg','loaves','','',''];
+const names=['Coarse milling','Fine milling','Baking','Build an oven'];
+const notes=['10 kg wheat → 8 kg flour + 2 kg bran','10 kg wheat → 7 kg flour + 3 kg bran','7 kg flour + 1 kg bran · 1 oven → 10 loaves','1 kit → 1 new oven'];
+const A=[[10,10,0,0],[0,0,7,0],[0,0,1,0],[0,0,0,0],[0,0,1,0],[0,0,0,1],[1,1,1,1]];
+const B=[[0,0,0,0],[8,7,0,0],[2,3,0,0],[0,0,10,0],[0,0,1,1],[0,0,0,0],[1,1,1,1]];
+const initial=[60,0,0,0,1,1,3], start=[0,2,0,1];
+let stock=initial.slice(),x=start.slice(),historyRows=[];
+const mul=(M,v)=>M.map(row=>row.reduce((z,w,i)=>z+w*v[i],0));
+function compute(s,v){
+ const a=mul(A,v),b=mul(B,v),end=s.map((z,i)=>z-a[i]+b[i]),bad=goods.map((g,i)=>a[i]>s[i]?i:-1).filter(i=>i>=0);
+ return {a,b,end,bad};
+}
+function suggestion(s){
+ const bake=Math.min(s[4],Math.floor(s[1]/7),s[2],s[6]);
+ const mill=Math.min(Math.floor(s[0]/10),s[6]-bake);
+ return [0,mill,bake,0];
+}
+function table(mat,label,col){
+ const cell=(v,j,tag)=>'<'+tag+' class="'+(x[j]?'hot':v===0?'muted':'')+'">'+v+'</'+tag+'>';
+ return '<table><caption class="'+col+'">'+label+'</caption><tr><th>Per batch</th>'+names.map((_,j)=>cell('T'+(j+1),j,'th')).join('')+'</tr>'+mat.map((row,i)=>'<tr><td>'+goods[i]+'</td>'+row.map((v,j)=>cell(v,j,'td')).join('')+'</tr>').join('')+'</table>';
+}
+$('work').innerHTML=names.map((n,j)=>'<div class="work"><div><b><span class="code">T'+(j+1)+'</span>'+n+'</b><div class="unit">'+notes[j]+'</div></div><div class="step"><button id="down'+j+'" aria-label="Decrease '+n+'">−</button><output id="v'+j+'"></output><button id="up'+j+'" aria-label="Increase '+n+'">+</button></div></div>').join('');
+names.forEach((n,j)=>{for(const [prefix,z] of [['up',1],['down',-1]])$(prefix+j).onclick=()=>{x[j]=Math.max(0,Math.min(4,x[j]+z));render()}});
+function render(){
+ const {a,b,end,bad}=compute(stock,x),day=historyRows.length+1;
+ $('day').textContent='Day '+day+'   →   Day '+(day+1);
+ $('undo').disabled=day===1;
+ $('build').disabled=!stock[5];
+ $('vector').textContent='x = ('+x.join(', ')+')';
+ names.forEach((n,j)=>{$('v'+j).textContent=x[j];$('down'+j).disabled=x[j]===0;$('up'+j).disabled=x[j]===4});
+ $('ledger').innerHTML='<tr><th>Stock</th><th>Today</th><th>Commit<br>A x</th><th>Receive<br>B x</th><th>Tomorrow</th></tr>'+goods.map((n,i)=>'<tr class="'+(bad.includes(i)?'bad ':'')+(i===4?'bold':'')+'"><td>'+n+' <u>'+units[i]+'</u></td><td>'+stock[i]+'</td><td>'+(a[i]?'−'+a[i]:'·')+'</td><td>'+(b[i]?'+'+b[i]:'·')+'</td><td>'+(bad.length?'—':end[i])+'</td></tr>').join('');
+ $('next').disabled=!!bad.length;
+ $('next').textContent=bad.length?'Insufficient opening stock':'Finish day '+day+' →';
+ $('msg').className=bad.length?'msg error':'msg';
+ $('msg').textContent=bad.length?'Short today — '+bad.map(i=>goods[i].toLowerCase()+' ('+(a[i]-stock[i])+' '+units[i]+')').join(', ')+'. Tomorrow’s output cannot cover today’s inputs.':x[3]?'The new oven arrives tomorrow. You’ll have '+end[4]+' ovens and enough ingredients for '+Math.min(end[4],Math.floor(end[1]/7),end[2],end[6])+' baking batches.':x[2]?'Tomorrow you’ll receive '+b[3]+' loaves. The '+(x[2]===1?'oven returns':'ovens return')+' ready to use again.':x[0]+x[1]?'The flour and bran arrive tomorrow. Try adding a baking batch now to test the timing constraint.':'No batches selected. All stocks carry over.';
+ $('matrices').innerHTML=table(A,'A · Committed this morning','a')+table(B,'B · Received tomorrow','b');
+ $('log').innerHTML=historyRows.length?'<table><tr><th>Day</th><th>Batches x</th><th>Flour left (kg)</th><th>Ovens</th><th>New loaves</th><th>Total loaves</th></tr>'+historyRows.map((r,j)=>'<tr><td>'+(j+1)+'</td><td>('+r.v.join(', ')+')</td><td>'+r.end[1]+'</td><td>'+r.end[4]+'</td><td>'+r.v[2]*10+'</td><td>'+r.end[3]+'</td></tr>').join('')+'</table>':'<p class="hint">Finish a day to record the batches and resulting stock. Tomorrow’s suggested plan prioritises baking. You can edit it.</p>';
+}
+$('next').onclick=()=>{const r=compute(stock,x);if(r.bad.length)return;historyRows.push({s:stock,v:x.slice(),end:r.end});stock=r.end;x=suggestion(stock);render()};
+$('undo').onclick=()=>{const r=historyRows.pop();if(r){stock=r.s;x=r.v;render()}};
+$('reset').onclick=()=>{stock=initial.slice();x=start.slice();historyRows=[];render()};
+$('idle').onclick=()=>{x=[0,0,0,0];render()};
+$('build').onclick=()=>{x=[0,Math.min(2,Math.floor(stock[0]/10)),0,1];render()};
+$('bake').onclick=()=>{x=suggestion(stock);render()};
+function path(build){
+ let s=initial.slice();const a=[];
+ for(let i=0;i<7;i++){const v=i===0&&build?start:suggestion(s),r=compute(s,v);if(r.bad.length)throw Error('infeasible');s=r.end;a.push(s[3])}
+ return a;
+}
+const early=path(true),never=path(false);
+$('compareBox').innerHTML='<p class="hint">Two fixed paths from the original stock. Both prioritise baking, then use spare crews for fine milling. The first path reserves one crew to build an oven on day 1. Each cell gives loaves accumulated by the end of the day.</p><div class="scroll"><table><tr><th>End of day</th>'+early.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+[early,never].map((r,i)=>'<tr><td>'+(i?'Keep one oven':'Build on day 1')+'</td>'+r.map((v,j)=>'<td style="background:'+(v>never[j]?'#d8eee4':'transparent')+'">'+v+'</td>').join('')+'</tr>').join('')+'</table></div><p class="hint">The extra oven brings production forward. Both paths eventually exhaust the same 60 kg of wheat and make 60 loaves.</p>';
+$('compare').onclick=()=>{$('compareBox').hidden=!$('compareBox').hidden;$('compare').textContent=$('compareBox').hidden?'Compare two investment paths':'Hide comparison'};
+render();
+</script></body></html>
